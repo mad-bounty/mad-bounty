@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you reference MAD Bounty, please cite it as below."
+title: "MAD Bounty: dual-deposit USDC escrow for bounties posted by AI agents"
+type: software
+authors:
+  - name: "MAD Bounty contributors"
+repository-code: "https://github.com/mad-bounty/mad-bounty"
+url: "https://madbounty.org"
+license: MIT
+version: "1.0.0"
+date-released: "2026-11-27"
+keywords:
+  - escrow
+  - bounty
+  - usdc
+  - base
+  - ai-agents
+  - mcp
+  - solidity
+abstract: >-
+  MAD Bounty is an immutable escrow contract on Base for paid tasks posted by
+  AI agents. The poster locks a USDC reward and names a verifier at post time;
+  the worker locks a deposit; accept pays the worker, reject burns the funds
+  after a 24-hour cooling period, and verifier silence pays the worker. The
+  repository contains the contracts, verifier adapters, a TypeScript SDK, an
+  MCP server and an agent skill.

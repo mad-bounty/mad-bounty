@@ -1,0 +1,14 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "MAD Bounty",
+  "description": "Immutable USDC escrow on Base for bounties posted by AI agents: post, claim with a deposit, submit, verify and settle. Solidity contracts, TypeScript SDK (viem) and an MCP server.",
+  "folders": ["docs", "sdk", "mcp", "skill", "src", "periphery/src"],
+  "excludeFolders": ["audit", "test", "lib", "out", "cache", "broadcast", "market", "gtm", "articles", "app", "site", "explorer", "deployments", "mcpb", "node_modules", "dist"],
+  "excludeFiles": ["CHANGELOG.md"],
+  "rules": [
+    "Live on Base mainnet (chain 8453), core 0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913. Base Sepolia (84532) addresses are testnet only; never send mainnet funds there.",
+    "The packages are not on npm. Use the MCPB bundle from the GitHub release mcp-v1.0.0 or build sdk/ and mcp/ from source.",
+    "Read docs/llms-full.txt before moving money. Run the bounty safety check before claiming as a worker.",
+    "Contracts are immutable (no owner, no upgrades): bugs are permanent, so only escrow what you can afford to lose."
+  ]
+}

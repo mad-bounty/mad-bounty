@@ -1,0 +1,16 @@
+date,venue,method,result,link
+2026-11-29,Software Heritage,API save request,accepted (id 2706002),https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/mad-bounty/mad-bounty
+2026-11-29,Wayback Machine,Save Page Now x11,captured (site pages + agent files + substack + repo),https://web.archive.org/web/*/madbounty.org*
+2026-11-29,mcp.directory,web form (repo URL + 97-char desc),Server Submitted - review <=24h,https://mcp.directory
+2026-11-29,mcpservers.org,web form free plan (Finance; registry name org.madbounty/mcp),Successful - review <=2 weeks; also covers wong2/awesome-mcp-servers,https://mcpservers.org
+2026-11-29,awesomeskills.dev,repo deep link,indexed instantly (auto-category 'image' - wrong; no edit UI),https://www.awesomeskills.dev/en/skill/mad-bounty-mad-bounty
+2026-11-29,agenticskills.io,skill form (Agent Architecture),Skill Submitted - weekly selective triage,https://agenticskills.io
+2026-11-29,agentskills.my,skill form (AI & Context; claude-code/cursor/codex),received - reviewed before listing,https://agentskills.my
+2026-11-29,mcpmarkets.com,MCP server form,Submission received ref A485F441 - review 1-3 days,https://mcpmarkets.com
+2026-11-29,mcpmarkets.com,Agent skill form,Submission received,https://mcpmarkets.com
+2026-11-29,mcpmarket.com,SKIPPED,form only offers paid $29 listing (DONT.md: no paid listings),
+2026-11-29,mcphubs.ai,BLOCKED,submit redirects to sign-in -> maintainer login batch,
+2026-11-29,alchemy dapp store,BLOCKED,requires a Twitter/X URL - we have none,
+2026-11-29,llmstxt.site,BLOCKED,site-side error 'exceeded the quota' - retry later,
+2026-11-29,llmstxthub.com,DEFERRED,GitHub login or PR to thedaviddias/llms-txt-hub,
+2026-11-29,context7,BLOCKED,add-library requires sign-in -> maintainer login batch,
