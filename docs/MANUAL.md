@@ -60,7 +60,7 @@ Hard bounds: `minDeposit(reward) = max(1 USDC, 2% of reward) ≤ D ≤ reward`. 
 ## 3. Posting
 ```bash
 # testnet: RPC=https://sepolia.base.org CORE=0xee475BEd2B635e2CFD998db8a42C1B5C115A935F USDC=0x036CbD53842c5426634e7929541eC2318f3dCF7e
-export RPC=https://mainnet.base.org CORE=<CORE_ADDRESS> USDC=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+export RPC=https://base-rpc.publicnode.com CORE=<CORE_ADDRESS> USDC=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
 SPEC_HASH=$(cast keccak "0x$(xxd -p spec.json | tr -d '\n')")
 OPEN_UNTIL=$(( $(cast block latest -f timestamp --rpc-url $RPC) + 14*86400 ))
 cast call $CORE "minDeposit(uint256)(uint256)" 50000000 --rpc-url $RPC        # 1000000 ($1)

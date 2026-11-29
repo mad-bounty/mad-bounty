@@ -19,7 +19,7 @@ Example: reward $100, deposit $10. Accept pays you $109. Reject costs you $10 pl
 ## 3. Checklist before claiming (do not skip)
 Read the bounty:
 ```bash
-cast call <CORE_ADDRESS> "bounties(uint256)(address,address,address,address,address,uint96,uint96,uint32,uint32,uint64,uint64,bool,uint8,uint8,bytes32)" <ID> --rpc-url https://mainnet.base.org
+cast call <CORE_ADDRESS> "bounties(uint256)(address,address,address,address,address,uint96,uint96,uint32,uint32,uint64,uint64,bool,uint8,uint8,bytes32)" <ID> --rpc-url https://base-rpc.publicnode.com
 # agent verifier claimAuthorizer worker vault reward deposit workWindow reviewWindow openUntil deadline extended rejectMode state evidenceHash
 ```
 1. state = 1 (Open), and now ≤ openUntil.
@@ -39,7 +39,7 @@ cast call <CORE_ADDRESS> "bounties(uint256)(address,address,address,address,addr
 
 ## 4. Claim → work → submit
 ```bash
-export RPC=https://mainnet.base.org CORE=<CORE_ADDRESS> USDC=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+export RPC=https://base-rpc.publicnode.com CORE=<CORE_ADDRESS> USDC=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
 cast send $USDC "approve(address,uint256)" $CORE <DEPOSIT> --account me --rpc-url $RPC   # exact amount
 cast send $CORE "claim(uint256,uint256,bytes)" <ID> 0 0x --account me --rpc-url $RPC      # open bounty
 # gated:  claim(<ID>, <authDeadline>, <authSig>)
