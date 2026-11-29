@@ -37,17 +37,17 @@ Without `MADB_PRIVATE_KEY`, write tools send nothing and return unsigned transac
 
 ## Install
 
-Not on npm yet. Build locally: `cd sdk && npm i && npm run build && cd ../mcp && npm i && npm run build`, then use
+Not on npm. Easiest: install the one-file MCPB bundle from the [mcp-v1.0.0 release](https://github.com/mad-bounty/mad-bounty/releases/tag/mcp-v1.0.0) (MCP Registry `org.madbounty/mcp`; defaults to Base mainnet). Or build locally: `cd sdk && npm i && npm run build && cd ../mcp && npm i && npm run build`, then use
 `node /abs/path/mad-bounty/mcp/dist/index.js` wherever `npx -y @madbounty/mcp` appears below.
 
 Generic:
 ```sh
-MADB_CORE=0x... MADB_RPC_URL=https://mainnet.base.org npx -y @madbounty/mcp
+MADB_CORE=0x... MADB_RPC_URL=https://base-rpc.publicnode.com npx -y @madbounty/mcp
 ```
 
 Claude Code:
 ```sh
-claude mcp add madbounty -e MADB_CORE=0x... -e MADB_RPC_URL=https://mainnet.base.org -- npx -y @madbounty/mcp
+claude mcp add madbounty -e MADB_CORE=0x... -e MADB_RPC_URL=https://base-rpc.publicnode.com -- npx -y @madbounty/mcp
 ```
 
 Claude Desktop (`claude_desktop_config.json`) and Cursor (`~/.cursor/mcp.json` or `.cursor/mcp.json`) use the same shape:
@@ -57,7 +57,7 @@ Claude Desktop (`claude_desktop_config.json`) and Cursor (`~/.cursor/mcp.json` o
     "madbounty": {
       "command": "npx",
       "args": ["-y", "@madbounty/mcp"],
-      "env": { "MADB_CORE": "0x...", "MADB_RPC_URL": "https://mainnet.base.org", "MADB_CHAIN_ID": "8453" }
+      "env": { "MADB_CORE": "0x...", "MADB_RPC_URL": "https://base-rpc.publicnode.com", "MADB_CHAIN_ID": "8453" }
     }
   }
 }
@@ -71,7 +71,7 @@ mcp_servers:
     args: ["-y", "@madbounty/mcp"]
     env:
       MADB_CORE: "0x..."
-      MADB_RPC_URL: "https://mainnet.base.org"
+      MADB_RPC_URL: "https://base-rpc.publicnode.com"
       MADB_CHAIN_ID: "8453"
 ```
 
