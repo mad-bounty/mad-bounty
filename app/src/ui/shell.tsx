@@ -238,6 +238,8 @@ function Footer({ chain }: { chain: ChainId }) {
           <a href="https://github.com/mad-bounty/mad-bounty">GitHub</a>
           <a href="https://github.com/mad-bounty/mad-bounty/tree/main/sdk">SDK</a>
           <a href="https://github.com/mad-bounty/mad-bounty/tree/main/mcp">MCP server</a>
+          <a href="https://madbounty.substack.com">Blog</a>
+          <a href="https://madbounty.substack.com/subscribe">Subscribe by email</a>
         </div>
         <div class="col">
           <div class="h">Contracts · {c.name}</div>
