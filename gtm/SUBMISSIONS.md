@@ -8,8 +8,9 @@ Values: core `0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850` (Base 8453), domain `m
 | # | Target | Status |
 |---|---|---|
 | 1 | Official MCP Registry | **DONE.** `org.madbounty/mcp` v1.0.0, published as an MCPB bundle attached to GitHub release `mcp-v1.0.0` (HTTP domain auth on madbounty.org). Live: `curl "https://registry.modelcontextprotocol.io/v0/servers?search=org.madbounty"` |
-| 2 | Glama | `glama.json` **added** at the repo root (maintainer GGBossman). Manual form submission still **TODO**: Glama does not auto-list from the MCP Registry |
-| 3 | awesome-mcp-servers PR | TODO. Gated on the Glama listing URL |
+| 2 | Glama | **DONE.** Approved 2026-11-27: https://glama.ai/mcp/servers/mad-bounty/mad-bounty (score badge in README). Remaining: claim the listing in Glama admin (needs GitHub login) and paste `Dockerfile` at /admin/dockerfile so it passes checks and shows in search |
+| 3 | awesome-mcp-servers PR | Glama gate cleared. Branch `GGBossman:add-mad-bounty` pushed; PR must be opened from the browser compare link (fine-grained token 403s on third-party PRs) |
+| 3b | mcpservers.org (feeds wong2/awesome-mcp-servers) | **DONE.** Approved 2026-11-30: https://mcpservers.org/servers/mad-bounty/mad-bounty (badge in README) |
 | 4 | skills.sh | **DONE.** `skills.sh.json` in the repo root; `npx skills add mad-bounty/mad-bounty` |
 | 4 | Claude Code plugin marketplace | **DONE.** `.claude-plugin/marketplace.json` in the repo |
 | 4 | ClawHub | TODO (manual, needs a GitHub login). Copy: `articles/clawhub-submission.md` |

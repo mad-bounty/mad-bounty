@@ -14,3 +14,4 @@ date,venue,method,result,link
 2026-11-29,llmstxt.site,BLOCKED,site-side error 'exceeded the quota' - retry later,
 2026-11-29,llmstxthub.com,DEFERRED,GitHub login or PR to thedaviddias/llms-txt-hub,
 2026-11-29,context7,BLOCKED,add-library requires sign-in -> maintainer login batch,
+2026-11-30,mcpservers.org,approval email (00:21 UTC),APPROVED - live under Finance; badge added to README,https://mcpservers.org/servers/mad-bounty/mad-bounty
