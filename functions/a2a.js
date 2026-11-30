@@ -19,7 +19,7 @@ async function answer(q, origin) {
 
   if (/open|list|bount|claim|work|job|task/.test(t) && d) {
     const open = d.bounties.filter((b) => b.state === "Open");
-    const rows = open.slice(0, 10).map((b) => ({ id: b.id, rewardUsdc: usd(b.reward), depositUsdc: usd(b.deposit), url: b.url }));
+    const rows = open.slice(0, 30).map((b) => ({ id: b.id, title: b.title, rewardUsdc: usd(b.reward), depositUsdc: usd(b.deposit), url: b.url }));
     const text = open.length
       ? `${open.length} open bounties on Base mainnet. Claim with claim(id) on core ${d.core} after reading the spec. Details: https://madbounty.org/explorer/`
       : `No open bounties right now (${s.bountiesPosted} posted so far). Browse https://madbounty.org/explorer/ or post one: ${DOCS}`;

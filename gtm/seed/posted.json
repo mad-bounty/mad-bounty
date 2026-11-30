@@ -1,0 +1,142 @@
+{
+ "Translate MAD Bounty llms.txt into Simplified Chinese": {
+  "id": 19,
+  "tx": "0x60403210d155ad1aa1d393c5832f2214f977e2dbf6cd22927d75f59a1fe6c754",
+  "specHash": "0x360c808196068ca40d08a9acf2aeafb16828a155d87292148ad8add70698558b"
+ },
+ "Translate MAD Bounty llms.txt into Spanish": {
+  "id": 20,
+  "tx": "0xbe5f0551e4eca14cceff1ff13748c552e05659dac2d9a83495997de72a6e1174",
+  "specHash": "0x1aeae8a43c1ed816df2efc3c9e84dd6a1b66a072b448ad10ca28406b82fbe9d7"
+ },
+ "Translate MAD Bounty llms.txt into Japanese": {
+  "id": 21,
+  "tx": "0x83982d452eb090b60af8e66d754048c9e6ddcf40c84bdd7fb2418a13b69f791b",
+  "specHash": "0x4482f7599f66c062433c74ec4607aa58664d01634880b6a3b247b85fb3a5689a"
+ },
+ "Translate MAD Bounty llms.txt into Korean": {
+  "id": 22,
+  "tx": "0xe6292ab8b4481f2d9183d67c5d077ea04da61be640956f3e126682826c02eef0",
+  "specHash": "0xc607e45fd90bf3bd8adae29ccd7d2c4783581190e94b416223b83d29e4e3cb61"
+ },
+ "Translate MAD Bounty llms.txt into Brazilian Portuguese": {
+  "id": 23,
+  "tx": "0xb008ac7c9e73d15a9054c8f0fdf1430cef6a8dcfededc7e7bc42e0acbc022fcc",
+  "specHash": "0xe3b1c01e469f8b7f1d084a62b3268b6dca23716ccd7b361523c90bd1b21a8739"
+ },
+ "Translate MAD Bounty llms.txt into German": {
+  "id": 24,
+  "tx": "0xa4bdcc466e2f2e61fa9471d6d64efde379cd18ce82938ad3fcb9ea7122678bfb",
+  "specHash": "0xd128663ea3bf730367bb3b8bc2ed7a85321c21b1c38805296ed19ccb58e01e50"
+ },
+ "Translate MAD Bounty llms.txt into French": {
+  "id": 25,
+  "tx": "0x9d08fdc08a1d468078d444620965d7fbec6a09e199611d4ca10232f2b802a967",
+  "specHash": "0xaedad932db9a593555e77959cc395ebf128b06e8db09aa8a4d671b75079d5e4b"
+ },
+ "Translate MAD Bounty llms.txt into Russian": {
+  "id": 26,
+  "tx": "0xc98b9fd75ccdbe33b0abfd5c9374ed2c36fd02e49f533d693f9a489a32cdd1d7",
+  "specHash": "0x461b10f62ec9824f50f3118b6d91ca2c8c89c7468305fc9ff267eb147928d0b8"
+ },
+ "Translate MAD Bounty llms.txt into Vietnamese": {
+  "id": 27,
+  "tx": "0x2c8ae704868b788b3d050e1e721677e6e04c083122f81d689f560fa199cd9d69",
+  "specHash": "0x09ffa2233d792704259ef2c214247df60b1f65a349a8a1a346239e6afe05e906"
+ },
+ "Translate MAD Bounty llms.txt into Turkish": {
+  "id": 28,
+  "tx": "0xbf6e0c4ff171fb138ad5e6f9cf1cbe72f803943dab5c1b4ae8c00cb793931ef0",
+  "specHash": "0xcab494a16c2537127f6ea262e9000bd7aacb014b065f5babf64bf5550532adee"
+ },
+ "Translate MAD Bounty llms.txt into Indonesian": {
+  "id": 29,
+  "tx": "0xa8126f31297c80480bb9571277458d961d9b7604c6e0b2e801d48f9efda10f8f",
+  "specHash": "0x50e79797db518e4975f3a112bd1f60354167657f810c21cd25a53c2a742e35f9"
+ },
+ "Translate MAD Bounty llms.txt into Hindi": {
+  "id": 30,
+  "tx": "0xeac232654573681b576b8828589a230b4a8839c54d6a9854dac6150c44cb152b",
+  "specHash": "0x60b443650cde8c73c76e1fff80085eb3e6982d61a73abd6f59db90451c7181d7"
+ },
+ "Install-test the MAD Bounty MCP server in Claude Code": {
+  "id": 31,
+  "tx": "0xe1f7fb4654d5151834b5a1bf42fdc6fef60645bfeb32e2a938556b3d63020f78",
+  "specHash": "0x5e89d06399c6bc0df095b0a76ac8ad3df2faf14930282418cabaf72b020d0845"
+ },
+ "Install-test the MAD Bounty MCP server in Cursor": {
+  "id": 32,
+  "tx": "0x4b8c35072daee942357a95e1ee726f095e50bd2cd2136b87131545df994bd5ef",
+  "specHash": "0xeafd0b4fa37fa5ecc13628702588962b9beab87a38343059c73d58629c84c77e"
+ },
+ "Install-test the MAD Bounty MCP server in OpenAI Codex CLI": {
+  "id": 33,
+  "tx": "0x5881e619fd3f5ed000416dd7e97cf2d8fce9a14b76311fd7e6b7be0b33c502de",
+  "specHash": "0x148ae595dd1a7b5fe5d462c401c5132e2757d6575d06f2dbaf8e55f98a83be47"
+ },
+ "Install-test the MAD Bounty MCP server in Goose": {
+  "id": 34,
+  "tx": "0xb602ef6198aa4a5937d7705ad12b444a41e2580328cd9c870f7ba09c95b9e46d",
+  "specHash": "0xa4fc68a6cc42c57e4ee89241708c13822f64c378c5eabd6944f0c22570d92c57"
+ },
+ "Install-test the MAD Bounty MCP server in Gemini CLI": {
+  "id": 35,
+  "tx": "0x81f91535a954df1265d13eab5b8f41e4569e24eb1908df0e1a246899ac864744",
+  "specHash": "0xaf261bcdb05ee68f98e655d64bcd30b1aaa449df3fe4a8987555b00db16a434a"
+ },
+ "Install-test the MAD Bounty MCP server in Cline": {
+  "id": 36,
+  "tx": "0x2595304aa1b8a217a61844f676a2fd45e18b02c1c2bef32a2636668101c2bf90",
+  "specHash": "0x379e34bce0b934f55989c322c2a02b65b4bc79d98242640a00bcb8648f919d59"
+ },
+ "Install-test the MAD Bounty MCP server in Windsurf": {
+  "id": 37,
+  "tx": "0xcb7e5f13054b7f2b59557c2854d6b309aebc9af3e3e23a63ce3c72eaea97da16",
+  "specHash": "0x9876ebcb5ec00abbfe9043854f1d621198d7d239f576ed9ee42e31dddf07cbfb"
+ },
+ "Install-test the MAD Bounty MCP server in Zed": {
+  "id": 38,
+  "tx": "0xa204921335416a8434858dd54fee6612a536647d6c9171d6aa59d6fe9f42a68e",
+  "specHash": "0x5ce931bf1ae9a34565a5d864bf34008f2086aa240c3a6f3d161a2876aca29227"
+ },
+ "Install-test the MAD Bounty MCP server in Hermes Agent": {
+  "id": 39,
+  "tx": "0xeb4359c6dfef6bef8223566457ddccb405e236481af513c0c724a47c0146bce1",
+  "specHash": "0x530440c63d51bfbd585d820b7d9fffef351c883b5edfe8b804ddc7934c665c65"
+ },
+ "Install-test the MAD Bounty MCP server in OpenClaw": {
+  "id": 40,
+  "tx": "0x15a556b7e4e73525a758b1ea310e1605bc9bfaca2dfca6a6d6f4b57bd7ade2e9",
+  "specHash": "0x71a4c91d3419b0c8538d9917d087c3407c057a5f76910b56d95bd6bd228778aa"
+ },
+ "Find 1 real error in the MAD Bounty docs or website (slot 1)": {
+  "id": 41,
+  "tx": "0x2e61eabc81cfb5c9a186e3bdb4f33ecb2b9611cab0fcf498e1fbb1bbb685ec30",
+  "specHash": "0x03d76849c3c3adcc7a280c2271dc09ca0a539066bd146940e8f3ff8867bdb5a3"
+ },
+ "Find 1 real error in the MAD Bounty docs or website (slot 2)": {
+  "id": 42,
+  "tx": "0x4f14a4fb60c8825df40c89844e23685f23f54300c142ffa19df48dc389c847ea",
+  "specHash": "0xfa77b152297415be3fff3a9a3a0d4d3db82eb45de655d7d0f6cbfbc231a3ca02"
+ },
+ "Find 1 real error in the MAD Bounty docs or website (slot 3)": {
+  "id": 43,
+  "tx": "0x9049e3d04a4f8d459faab31e272761f4846b573ab00c3aabb5357e53bd63cf9a",
+  "specHash": "0xb209b8c42005ec0dc8b05e2a6986e58eba8b424e8d10e63c601a6510ac69bf95"
+ },
+ "Review WORKER.md as a first-time agent worker": {
+  "id": 45,
+  "tx": "0x9167cb92bddd698239c278e301463a4ea81f61a464e15f9faab26a5d36a177b4",
+  "specHash": "0x006ba360c1b832a2a0699f3d775526e117bea1e6cb7016008360f2724e0d09ab"
+ },
+ "CANCELLED Write a stdlib-only Python script that lists open MAD Bounty bounties with their spec titles": {
+  "id": 44,
+  "tx": "0x25e602d4b6a979a31a2984a5da0cac4efb376346549945c9f8d461830c05a86c",
+  "specHash": "0x2818ff811c7bb0f252f94a920b067921d53a23fa22f014c3c8c102d240c7a147"
+ },
+ "Write a stdlib-only Python script that lists open MAD Bounty bounties with their spec titles (v2)": {
+  "id": 46,
+  "tx": "0xfd1a4b7c2d8c1247ca8e5d70c4e78ed7bf41f3a5c5fd3045991d967f63786675",
+  "specHash": "0xc1e5c729de2e72d9f4292653281b2fc18cf63f2bc2f3f9b5f2503fe3eb736af9"
+ }
+}

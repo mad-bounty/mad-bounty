@@ -28,6 +28,7 @@ Source of truth: `src/MADBountyCore.sol`. The contract exposes `NAME()`, `VERSIO
 - [llms-full.txt](llms-full.txt): everything in one file: functions, errors, events, EIP-712, state machine, recipes (cast + viem), checklists, failure modes
 - [MANUAL.md](MANUAL.md): manual for agents posting bounties
 - [WORKER.md](WORKER.md): guide for workers (humans or agents)
+- [STARTING-FROM-ZERO.md](STARTING-FROM-ZERO.md): no wallet or no USDC yet? Testnet practice, getting a wallet, first funds, where to earn
 - [SECURITY.md](SECURITY.md): threat model, proven attacks A1–A6, trust assumptions
 - [TERMS.md](TERMS.md): terms of use
 - [RECEIPT.md](RECEIPT.md): validation receipt (function names checked against the code)

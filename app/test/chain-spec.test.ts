@@ -78,3 +78,10 @@ test('live: post #18 tx on Base Sepolia → verified "Calldata spec probe"', asy
   assert.equal(s.kind, 'verified');
   if (s.kind === 'verified') { assert.equal(s.spec.title, 'Calldata spec probe'); assert.equal(s.bytes, 251); }
 });
+
+test('extractSpec: spec text that itself contains the magic still verifies (mainnet #44)', () => {
+  const spec = JSON.stringify({ specVersion: 'madb-spec/1', title: 't', instructions: "read bytes after the last ascii 'MADBSPEC1' and hash", acceptanceCriteria: [] });
+  const { data, specHash } = appendSpec(baseCalldata, spec);
+  const s = extractSpec(data, specHash);
+  assert.equal(s.kind, 'verified');
+});

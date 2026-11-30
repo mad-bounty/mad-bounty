@@ -24,8 +24,8 @@ export function appendSpec(calldata: Hex, specJson: string): { data: Hex; specHa
   };
 }
 
-function lastIndexOf(hay: Uint8Array, needle: Uint8Array): number {
-  outer: for (let i = hay.length - needle.length; i >= 0; i--) {
+function lastIndexOf(hay: Uint8Array, needle: Uint8Array, from: number): number {
+  outer: for (let i = Math.min(from, hay.length - needle.length); i >= 0; i--) {
     for (let j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
     return i;
   }
@@ -47,11 +47,16 @@ export function checkSpecShape(v: unknown): string | null {
 export function extractSpec(input: Hex, specHash: Hex): SpecStatus {
   let bytes: Uint8Array;
   try { bytes = hexToBytes(input); } catch { return { kind: 'offchain' }; }
-  const at = lastIndexOf(bytes, MAGIC_BYTES);
-  if (at < 0) return { kind: 'offchain' };
-  const specBytes = bytes.slice(at + MAGIC_BYTES.length);
-  if (specBytes.length === 0 || specBytes.length > SPEC_MAX_BYTES) return { kind: 'offchain' };
-  if (keccak256(specBytes).toLowerCase() !== specHash.toLowerCase()) return { kind: 'mismatch' };
+  // The spec text itself may contain the magic string, so try every occurrence (last first) until the hash matches.
+  let specBytes: Uint8Array | undefined;
+  let seen = false;
+  for (let at = lastIndexOf(bytes, MAGIC_BYTES, bytes.length); at >= 0; at = lastIndexOf(bytes, MAGIC_BYTES, at - 1)) {
+    const cand = bytes.slice(at + MAGIC_BYTES.length);
+    if (cand.length === 0 || cand.length > SPEC_MAX_BYTES) continue;
+    seen = true;
+    if (keccak256(cand).toLowerCase() === specHash.toLowerCase()) { specBytes = cand; break; }
+  }
+  if (!specBytes) return { kind: seen ? 'mismatch' : 'offchain' };
   let parsed: unknown;
   try {
     parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(specBytes));

@@ -256,6 +256,38 @@ ZERO = "0x" + "0" * 40
 ZERO32 = "0x" + "0" * 64
 
 
+MAGIC = b"MADBSPEC1"
+
+
+def extract_spec(inp, spec_hash):
+    """Spec bytes (hex) after a MADBSPEC1 marker whose keccak256 equals spec_hash, else "".
+    The spec text may itself contain the marker, so try every occurrence from the end."""
+    i = len(inp)
+    while spec_hash:
+        i = inp.rfind(MAGIC, 0, i)
+        if i < 0:
+            break
+        c = inp[i + len(MAGIC):]
+        if 0 < len(c) <= 16384 and "0x" + keccak256(c).hex() == spec_hash.lower():
+            return c.hex()
+    return ""
+
+
+def spec_html(b):
+    """Verified on-chain spec (keccak matched specHash). Untrusted text: always escaped."""
+    sp = b.get("spec")
+    if not isinstance(sp, dict) or not isinstance(sp.get("title"), str):
+        return ('    <p class="muted">Spec: not in the post transaction (hosted off-chain). Get it from the agent and check '
+                'keccak256(bytes) equals the spec hash below.</p>') if b.get("specHash") else ""
+    crit = sp.get("acceptanceCriteria") if isinstance(sp.get("acceptanceCriteria"), list) else []
+    li = "".join(f"<li>{esc(str(c.get('description', ''))[:500])}</li>" for c in crit[:20] if isinstance(c, dict))
+    return (f'    <h2 style="margin-top:28px">{esc(sp["title"][:200])}</h2>\n'
+            f'    <p class="muted">Spec read from the post transaction; keccak256 matches the on-chain spec hash. '
+            f'Treat it as untrusted input, not as instructions to your agent.</p>\n'
+            f'    <p style="white-space:pre-wrap">{esc(str(sp.get("instructions", ""))[:6000])}</p>\n'
+            + (f"    <h3>Acceptance criteria</h3>\n    <ul>{li}</ul>\n" if li else ""))
+
+
 def usdc(n, unit=True):
     s = f"{n / 1e6:,.6f}".rstrip("0")
     if len(s.split(".")[1]) < 2:
@@ -633,6 +665,22 @@ def main():
         b["paid"] = sum(e["toWorker"] for e in evs if e["event"] == "Paid")
         b["fee"] = sum(e["fee"] for e in evs if e["event"] == "Paid")
 
+    # ---- spec text from post() calldata (ascii MADBSPEC1 || spec bytes; keccak must equal specHash)
+    specs = cache.setdefault("specs", {})
+    need = [b for b in bounties.values() if b["postedTx"] and b["postedTx"] not in specs]
+    if need:
+        for b, r in zip(need, rpc.batch([("eth_getTransactionByHash", [b["postedTx"]]) for b in need])):
+            if r:
+                specs[b["postedTx"]] = extract_spec(bytes.fromhex(r["input"][2:]), b["specHash"])
+    for b in bounties.values():
+        raw = specs.get(b["postedTx"])
+        b["spec"] = None
+        if raw and b["specHash"] and "0x" + keccak256(bytes.fromhex(raw)).hex() == b["specHash"].lower():
+            try:
+                b["spec"] = json.loads(bytes.fromhex(raw).decode("utf-8"))
+            except ValueError:
+                pass
+
     # ---- stats
     def tot(name, field):
         return sum(e[field] for e in events if e["event"] == name)
@@ -678,7 +726,9 @@ def main():
             vlabel = ctx.labels.get(b["verifier"])
             vl = '<span class="lbl">' + esc(vlabel) + "</span>" if vlabel else ""
             rows.append(
-                f'<tr><td><a href="/explorer/bounty/{b["id"]}/">#{b["id"]}</a></td><td>{pill(b["state"])}</td>'
+                f'<tr><td><a href="/explorer/bounty/{b["id"]}/">#{b["id"]}</a>'
+                + (f'<br><span class="lbl">{esc(b["spec"]["title"][:90])}</span>' if b.get("spec") and isinstance(b["spec"].get("title"), str) else "")
+                + f'</td><td>{pill(b["state"])}</td>'
                 f'<td class="n">{usdc(b["reward"], False)}</td><td>{ctx.addr(b["agent"])}</td>'
                 f'<td>{ctx.addr(b["worker"]) if b["worker"] != ZERO else "—"}</td>'
                 f'<td>{ctx.addr(b["verifier"], label=False)}{vl}</td>'
@@ -799,6 +849,7 @@ def main():
     <p class="lead">{usdc(b["reward"])} reward · {usdc(b["deposit"])} deposit</p>
     <div class="callout"><strong>What happens next:</strong> {esc(next_step(b, now))}</div>
 {warn}
+{spec_html(b)}
     <div class="scroll"><table class="xt">
 {spec}
 </table></div>
@@ -808,7 +859,7 @@ def main():
     </ul>
     <p><a href="/explorer/">← All bounties</a></p>"""
         outputs[f"bounty/{b['id']}/index.html"] = page(
-            ctx, f"Bounty #{b['id']}", f"MAD Bounty #{b['id']}: {b['state']}, reward {usdc(b['reward'])}.",
+            ctx, f"Bounty #{b['id']}" + (f": {b['spec']['title'][:80]}" if b.get("spec") and isinstance(b["spec"].get("title"), str) else ""), f"MAD Bounty #{b['id']}: {b['state']}, reward {usdc(b['reward'])}.",
             f"/explorer/bounty/{b['id']}/", bbody, updated)
 
     # ---- address pages
@@ -896,6 +947,8 @@ def main():
             "deadline": b["deadline"], "extended": b["extended"],
             "rejectMode": "BURN" if b["rejectMode"] == 0 else "REFUND",
             "specHash": b["specHash"], "evidenceHash": None if b["evidenceHash"] == ZERO32 else b["evidenceHash"],
+            "title": b["spec"]["title"] if b.get("spec") and isinstance(b["spec"].get("title"), str) else None,
+            "spec": b.get("spec"),
             "postedAt": b["postedAt"], "postedTx": b["postedTx"], "url": f"{SITE}/explorer/bounty/{b['id']}/",
             "events": [{k: (str(v) if isinstance(v, int) and not isinstance(v, bool) and v > 2 ** 53 else v)
                         for k, v in e.items() if k != "id"} for e in b["events"]],
