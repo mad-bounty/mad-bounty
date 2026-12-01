@@ -27,3 +27,7 @@ date,venue,method,result,link
 2026-12-01,coinbase/agentkit,branch GGBossman:add-mad-bounty-action-provider (signed commit 32b4f3a),awaiting PR click
 2026-12-01,ClawHub,CLI publish mad-bounty@1.0.0 (device login as GGBossman),security scan CLEAN - pending publication
 2026-12-01,Context7,web form (Stephen),LIVE - /mad-bounty/mad-bounty 279 snippets
+2026-12-01,MCPHubs,web form resubmitted without logo (Stephen),pending review - not yet in search; no confirmation email at submit+1min
+2026-12-01,Glama,claim + Docker build (Stephen),LIVE - build succeeded; release 0.1.0 published
+2026-12-01,Hermes plugin catalog,PR NousResearch/hermes-agent#162334,pending maintainer review
+2026-12-01,npm,@mad-bounty/sdk + @mad-bounty/mcp 1.0.0,LIVE
