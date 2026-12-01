@@ -1,6 +1,6 @@
 // Shared contract between layers (chain / domain / ui). Owned by the integrator; change only via the integrator.
 import type { Address, Hex } from 'viem';
-import type { Bounty, StateName, RejectModeName } from '@madbounty/sdk';
+import type { Bounty, StateName, RejectModeName } from '@mad-bounty/sdk';
 
 export type ChainId = 8453 | 84532;
 

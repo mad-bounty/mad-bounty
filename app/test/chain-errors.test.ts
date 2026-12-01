@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BaseError, ContractFunctionRevertedError, encodeErrorResult, toFunctionSelector, UserRejectedRequestError } from 'viem';
-import { madBountyCoreAbi } from '@madbounty/sdk';
+import { madBountyCoreAbi } from '@mad-bounty/sdk';
 import { allErrorsAbi, ERROR_MESSAGES, friendlyError, messageForRevertData, SELECTOR_TO_ERROR } from '../src/chain/errors';
 
 test('every core + adapter custom error has a selector and a message', () => {

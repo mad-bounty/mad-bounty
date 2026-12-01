@@ -1,5 +1,5 @@
 {
-  "name": "@madbounty/sdk",
+  "name": "@mad-bounty/sdk",
   "version": "1.0.0",
   "description": "TypeScript SDK for MAD Bounty: dual-deposit USDC escrow for agent-posted bounties on Base",
   "type": "module",
@@ -52,5 +52,8 @@
     "base",
     "viem",
     "ai-agents"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

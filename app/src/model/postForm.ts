@@ -9,7 +9,7 @@ import {
   ZERO_ADDRESS,
   type PostParams,
   type RejectModeName,
-} from '@madbounty/sdk';
+} from '@mad-bounty/sdk';
 import { encodeAbiParameters, getAddress, isAddress, keccak256, toHex, type Address, type Hex } from 'viem';
 import type { PostDerived, PostFormState, VerifierChoice, VerifierKind } from '../types';
 import { duration, shortAddr, usdc, utc, verifierKindLabel } from './format';

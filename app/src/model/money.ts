@@ -4,7 +4,7 @@
 // Convention: every amount is the party's NET change in USDC over the whole bounty, from money they
 // own (deposit and reward both leave a wallet when they go into escrow). Gross figures — what actually
 // lands in a wallet — are carried separately as `in`/`out` so the UI can show them as secondary text.
-import type { Bounty } from '@madbounty/sdk';
+import type { Bounty } from '@mad-bounty/sdk';
 
 /** Basis-point fee, rounded down — same as Solidity's `amount - amount * bps / 10_000`. */
 export function feeOf(amount: bigint, feeBps: bigint): bigint {

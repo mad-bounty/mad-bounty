@@ -1,7 +1,7 @@
 import { Component, type ComponentChildren } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { StateName } from '@madbounty/sdk';
+import type { StateName } from '@mad-bounty/sdk';
 import type { VerifierKind } from '../types';
 import { CHAINS, relTime, shortAddr, stateLabel, usdc, utc, verifierKindLabel } from './deps';
 import { useChain } from './store';

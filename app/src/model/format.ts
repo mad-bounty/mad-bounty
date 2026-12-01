@@ -1,5 +1,5 @@
 // Pure formatting helpers (no Date.now, no network, no DOM).
-import type { StateName } from '@madbounty/sdk';
+import type { StateName } from '@mad-bounty/sdk';
 import type { VerifierKind } from '../types';
 
 export type Tone = 'neutral' | 'info' | 'good' | 'warn' | 'bad';

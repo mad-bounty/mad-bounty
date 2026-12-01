@@ -3,7 +3,7 @@ import {
   createPublicClient, fallback, http, isAddressEqual, numberToHex, pad, parseEventLogs, toEventSelector,
   type AbiEvent, type Address, type Hex, type Log, type PublicClient,
 } from 'viem';
-import { decodeBounty, erc20Abi, madBountyCoreAbi, minDepositFor, ZERO_ADDRESS, type Bounty } from '@madbounty/sdk';
+import { decodeBounty, erc20Abi, madBountyCoreAbi, minDepositFor, ZERO_ADDRESS, type Bounty } from '@mad-bounty/sdk';
 import { CACHE_TTL_MS, CHAINS, LOG_CHUNK, type ChainConfig } from '../config';
 import { extractSpec } from './specCalldata';
 import type {

@@ -1,4 +1,4 @@
-# SDK receipt — @madbounty/sdk 0.1.0
+# SDK receipt — @mad-bounty/sdk 0.1.0
 
 Date: 2026-11-25 (UTC 12:06). Node v22, viem 2.58.6, vitest 3.2.7, anvil (Foundry).
 Contracts: real `MADBountyCore` + `MockUSDC` bytecode from `forge build` (`out/`), deployed fresh on anvil (random port) per test file.

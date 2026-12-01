@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ZERO_ADDRESS, type Bounty, type RejectModeName, type StateName } from '@madbounty/sdk';
+import { ZERO_ADDRESS, type Bounty, type RejectModeName, type StateName } from '@mad-bounty/sdk';
 import type { Address, Hex } from 'viem';
 import type { ActionId, BountyView, VerifierKind } from '../src/types';
 import { acceptMoney, availableActions, nextStep, rejectMoney } from '../src/model/actions';

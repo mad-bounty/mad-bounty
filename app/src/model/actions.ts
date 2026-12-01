@@ -1,6 +1,6 @@
 // PURE: which actions each role may take in each bounty state, mirroring src/MADBountyCore.sol exactly.
 // No network, no DOM, no Date.now: callers pass `now` (unix seconds).
-import { acceptPayout, ZERO_ADDRESS, type Bounty } from '@madbounty/sdk';
+import { acceptPayout, ZERO_ADDRESS, type Bounty } from '@mad-bounty/sdk';
 import type { Address } from 'viem';
 import type { ActionOption, BountyView, NextStep, VerifierKind } from '../types';
 import { duration, relTime, shortAddr, usdc, utc, verifierKindLabel } from './format';

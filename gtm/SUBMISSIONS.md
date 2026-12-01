@@ -59,7 +59,7 @@ Only use `x402-compatible` if the x402 endpoint ships.
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "@madbounty/mcp",
+      "identifier": "@mad-bounty/mcp",
       "version": "1.0.0",
       "runtimeHint": "npx",
       "transport": { "type": "stdio" },

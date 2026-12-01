@@ -1,4 +1,4 @@
-# MCP receipt — @madbounty/mcp 0.1.0
+# MCP receipt — @mad-bounty/mcp 0.1.0
 
 Date: 2026-11-25 (UTC 12:06). Node v22, @modelcontextprotocol/sdk 1.32.2, vitest 3.2.7, anvil (Foundry).
 Setup: real `MADBountyCore` + `MockUSDC` from `forge build` on anvil; the built server (`dist/index.js`) is spawned 5 times over stdio (agent, worker, verifier, keeper keys + one keyless) via the MCP client SDK `StdioClientTransport`.

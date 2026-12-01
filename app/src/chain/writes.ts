@@ -3,7 +3,7 @@ import {
   encodeFunctionData, keccak256, parseAbi, parseEventLogs, stringToBytes, isHex,
   type Abi, type Account, type Address, type Hex, type TransactionReceipt, type WalletClient,
 } from 'viem';
-import { erc20Abi, madBountyCoreAbi, toContractParams, type PostParams } from '@madbounty/sdk';
+import { erc20Abi, madBountyCoreAbi, toContractParams, type PostParams } from '@mad-bounty/sdk';
 import { CHAINS } from '../config';
 import { allErrorsAbi, friendlyError } from './errors';
 import { appendSpec } from './specCalldata';

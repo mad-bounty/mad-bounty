@@ -17,7 +17,7 @@ import { chromium } from 'playwright';
 import { createPublicClient, createWalletClient, http, erc20Abi, keccak256, stringToBytes, numberToHex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { baseSepolia } from 'viem/chains';
-import { madBountyCoreAbi, DEPLOYMENTS } from '@madbounty/sdk';
+import { madBountyCoreAbi, DEPLOYMENTS } from '@mad-bounty/sdk';
 
 const RPC = 'https://base-sepolia-rpc.publicnode.com';
 const SITE = resolve(new URL('../../site', import.meta.url).pathname);

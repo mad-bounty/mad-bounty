@@ -1,6 +1,6 @@
 // Revert selector / wallet error → plain-English sentence. Never surface raw hex to users.
 import { BaseError, ContractFunctionRevertedError, parseAbi, toFunctionSelector, type Abi, type Hex } from 'viem';
-import { madBountyCoreAbi } from '@madbounty/sdk';
+import { madBountyCoreAbi } from '@mad-bounty/sdk';
 
 /** Custom errors declared by the periphery adapters (AdapterBase + each adapter). */
 export const adapterErrorsAbi = parseAbi([

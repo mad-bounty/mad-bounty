@@ -1,7 +1,7 @@
-// Chains, RPCs, deployments and app constants. Addresses come from @madbounty/sdk DEPLOYMENTS.
+// Chains, RPCs, deployments and app constants. Addresses come from @mad-bounty/sdk DEPLOYMENTS.
 import type { Address, Chain } from 'viem';
 import { base, baseSepolia } from 'viem/chains';
-import { DEPLOYMENTS } from '@madbounty/sdk';
+import { DEPLOYMENTS } from '@mad-bounty/sdk';
 import type { ChainId } from './types';
 
 export interface AdapterAddresses {

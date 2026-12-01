@@ -1,6 +1,6 @@
 // Action panel, confirmation sheet, worker safety check, evidence form.
 import { useMemo, useState } from 'preact/hooks';
-import { assessBounty, type SafetyWarning } from '@madbounty/sdk';
+import { assessBounty, type SafetyWarning } from '@mad-bounty/sdk';
 import type { Address, Hex } from 'viem';
 import type { ActionId, ActionOption, BountyView, NextStep } from '../types';
 import { CHAINS, availableActions, outcomeForViewer, outcomeOf, prefillFromSpec, relTime, usdc, utc } from './deps';

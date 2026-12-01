@@ -13,7 +13,7 @@ the only JS area of the site.
 ## Hard constraints
 - Static files only, served by Cloudflare Pages from `site/app/`. Build output is committed into `site/app/`.
 - Source lives in `app/` (TypeScript + Preact via esbuild). `npm run build` in `app/` writes `site/app/`.
-- Dependencies: `preact`, `viem`, `@madbounty/sdk` via `file:../sdk` (use its ABI/encode/math/spec/safety
+- Dependencies: `preact`, `viem`, `@mad-bounty/sdk` via `file:../sdk` (use its ABI/encode/math/spec/safety
   helpers, don't re-implement them). Nothing else at runtime unless the integrator approves. No
   WalletConnect/RainbowKit/wagmi: we use **EIP-1193 + EIP-6963 injected wallets only** (MetaMask, Rabby,
   Coinbase Wallet extension, Brave, mobile in-app browsers). Read-only browsing must work with NO wallet.
@@ -21,7 +21,7 @@ the only JS area of the site.
 - No third-party requests except the JSON-RPC endpoint(s) and, optionally, `/explorer/data.json` (same origin).
 - Hash routing (`/app/#/bounty/12`) so Pages needs no rewrites. **No `_redirects` file** (it loops on Pages).
 - Chains: Base mainnet 8453 (default) and Base Sepolia 84532 (toggle shown as "Testnet" with a visible
-  banner when active). Addresses from `@madbounty/sdk` `DEPLOYMENTS[chainId]`.
+  banner when active). Addresses from `@mad-bounty/sdk` `DEPLOYMENTS[chainId]`.
 - RPC for reads: `https://base-rpc.publicnode.com` / `https://base-sepolia-rpc.publicnode.com`
   (CORS `*`). Logs: chunk by <= 45,000 blocks from `deployBlock`. Writes go through the user's wallet.
 - Every money-moving action shows a **confirmation sheet** before the wallet opens: plain-language
@@ -82,7 +82,7 @@ domain + ui import from it). Domain code is pure and unit-tested; UI never calls
   outcome), the parties, a vertical timeline, and the **Action panel** driven by `model/actions.ts` —
   primary action for the connected role, secondary permissionless actions for anyone (pay on timeout,
   finalize reject, reclaim abandoned, refund expired), each with a one-line why. Worker safety check
-  (`@madbounty/sdk` safety) shown before Claim with its warnings in plain words.
+  (`@mad-bounty/sdk` safety) shown before Claim with its warnings in plain words.
 - `#/post` **Post a bounty**: a 3-step wizard. (1) Task: title, instructions, acceptance criteria list,
   evidence format. (2) Money & rules: reward (1–1000), deposit (default min, slider up to reward), work
   window, review window, open-until, verifier (choose: "I'll review it myself" = connected address; "Another

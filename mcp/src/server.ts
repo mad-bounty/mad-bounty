@@ -7,7 +7,7 @@ import { getAddress, isAddress, type Address, type Hex } from 'viem';
 import {
   EIP712_TYPES, encryptForAgent, hashEvidence, formatUsdc, hashSpec, minDepositFor, parseUsdc, type UnsignedTx,
   createReputation, MADRECEIPTS_ABI,
-} from '@madbounty/sdk';
+} from '@mad-bounty/sdk';
 import { encodeFunctionData } from 'viem';
 import { makeRuntime, type Runtime, type ServerConfig } from './config.js';
 

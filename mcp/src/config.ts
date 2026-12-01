@@ -1,7 +1,7 @@
 import { createPublicClient, createWalletClient, defineChain, getAddress, http, isAddress, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base, baseSepolia, foundry } from 'viem/chains';
-import { BASE_MAINNET_USDC, DEPLOYMENTS, createClient, type MADBountyClient } from '@madbounty/sdk';
+import { BASE_MAINNET_USDC, DEPLOYMENTS, createClient, type MADBountyClient } from '@mad-bounty/sdk';
 
 export interface ServerConfig {
   rpcUrl: string;

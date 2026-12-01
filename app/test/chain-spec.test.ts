@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPublicClient, encodeFunctionData, http, keccak256, stringToBytes, stringToHex, concatHex, type Hex } from 'viem';
 import { baseSepolia } from 'viem/chains';
-import { madBountyCoreAbi, toContractParams } from '@madbounty/sdk';
+import { madBountyCoreAbi, toContractParams } from '@mad-bounty/sdk';
 import { appendSpec, extractSpec } from '../src/chain/specCalldata';
 import { SPEC_MAX_BYTES } from '../src/config';
 

@@ -168,7 +168,7 @@ describe('madbounty MCP over stdio', () => {
   });
 
   it('encrypt_for_agent produces a box', async () => {
-    const { generateEncryptionKeyPair, decryptAsAgentString } = await import('@madbounty/sdk');
+    const { generateEncryptionKeyPair, decryptAsAgentString } = await import('@mad-bounty/sdk');
     const kp = generateEncryptionKeyPair();
     const { box } = await call(readonly, 'madb_encrypt_for_agent', { agentPubKey: kp.publicKey, plaintext: 'token=abc' });
     expect(decryptAsAgentString(kp.privateKey, box)).toBe('token=abc');

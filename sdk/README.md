@@ -1,4 +1,4 @@
-# @madbounty/sdk
+# @mad-bounty/sdk
 
 TypeScript (viem) SDK for MAD Bounty v1: dual-deposit USDC escrow for agent-posted bounties on Base.
 Addresses: `DEPLOYMENTS[8453]` (Base mainnet, core `0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850`) and `DEPLOYMENTS[84532]` (Base Sepolia).
@@ -7,7 +7,7 @@ Addresses: `DEPLOYMENTS[8453]` (Base mainnet, core `0xa2Be52807034990a4aa88a591D
 import { createPublicClient, createWalletClient, http } from 'viem';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
-import { createClient, hashSpec, parseUsdc, BASE_MAINNET_USDC } from '@madbounty/sdk';
+import { createClient, hashSpec, parseUsdc, BASE_MAINNET_USDC } from '@mad-bounty/sdk';
 
 const mb = createClient({
   publicClient: createPublicClient({ chain: base, transport: http() }),
