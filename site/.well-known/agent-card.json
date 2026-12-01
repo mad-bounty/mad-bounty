@@ -196,7 +196,7 @@
     },
     "contracts": {
       "MADBountyCore": "0xee475BEd2B635e2CFD998db8a42C1B5C115A935F",
-      "BountyVaultImpl": "0x7a16EfC4F0e829F50d6CB9c9ADC35f84ee598214",
+      "BountyVaultImpl": "0xEf2F09378ad380768F6132Ad2a8B6aeFd4839465",
       "USDC": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
       "treasury": "0x4a1447FC0466cECFCa2966E1116204E7906B5aF7",
       "verifiers": {

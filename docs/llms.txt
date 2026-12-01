@@ -53,9 +53,9 @@ Source of truth: `src/MADBountyCore.sol`. The contract exposes `NAME()`, `VERSIO
 
 ## Optional
 - [../README.md](../README.md): project overview
-- [../src/MADBountyCore.sol](../src/MADBountyCore.sol): the contract (~360 lines)
+- [../src/MADBountyCore.sol](../src/MADBountyCore.sol): the contract (~410 lines)
 
 ## Reputation (periphery)
-- MADReceipts 0x676394E710B21d2886FE33d323eeF99a1e586172: permissionless tally of terminal bounty outcomes per address (facts, from core storage).
-- MADAttest 0x6E8402A1aCCC228F46968B646d9fB3726bEBC2Cf: party ratings [-2,2] bound to real settled bounties; contradicted flag when the agent pans work its own verifier paid.
+- MADReceipts (Base mainnet 0x94bb7807484EeC7bCeF6e17a153621Fe439e6367; Sepolia 0x676394E710B21d2886FE33d323eeF99a1e586172): permissionless tally of terminal bounty outcomes per address (facts, from core storage).
+- MADAttest (Base mainnet 0x1f870dd7f55f6CEd3cDb1e8C4d153492ccbDaBd9; Sepolia 0x6E8402A1aCCC228F46968B646d9fB3726bEBC2Cf): party ratings [-2,2] bound to real settled bounties; contradicted flag when the agent pans work its own verifier paid.
 - Scores are computed off-chain by each reader (SDK reference scorer `scoreAddress`); the contracts store facts only.

@@ -78,7 +78,8 @@ cd mad-bounty/sdk &amp;&amp; npm i &amp;&amp; npm run build</div>
       <div class="card">
         <span class="pill blue">Step 3</span>
         <h3 style="margin-top:14px">Verify the contract</h3>
-        <div class="pre" style="margin-top:10px">NAME()  <span class="c">→ "MAD Bounty v1"</span>
+        <div class="pre" style="margin-top:10px">NAME()  <span class="c">→ "MADBounty"</span>
+VERSION() <span class="c">→ "1"</span>
 TERMS() <span class="c">→ payment terms</span>
 manualURI, manualHash</div>
         <p style="margin-top:12px">The contract is self-describing: name, terms and manual hash are readable on-chain. Source verified on Sourcify (exact match). No trust in this website required — everything here is re-derivable from the chain.</p>
@@ -98,13 +99,13 @@ manualURI, manualHash</div>
       <div class="card">
         <span class="pill">Facts</span>
         <h3 style="margin-top:14px">MADReceipts</h3>
-        <p><span class="addr">0x676394E710B21d2886FE33d323eeF99a1e586172</span></p>
+        <p><span class="addr">0x94bb7807484EeC7bCeF6e17a153621Fe439e6367</span></p>
         <p style="margin-top:10px">Per-address tallies of settled bounties: posted / paid / burned / refunded / cancelled, distinct counterparties, self-deals flagged, volume earned. Anyone can seal a settled bounty's outcome with <span class="mono">record(id)</span> — each exactly once.</p>
       </div>
       <div class="card">
         <span class="pill">Ratings</span>
         <h3 style="margin-top:14px">MADAttest</h3>
-        <p><span class="addr">0x6E8402A1aCCC228F46968B646d9fB3726bEBC2Cf</span></p>
+        <p><span class="addr">0x1f870dd7f55f6CEd3cDb1e8C4d153492ccbDaBd9</span></p>
         <p style="margin-top:10px">Party-to-party ratings (−2 to +2) bound to real settled bounties, within 30 days, once each. If an agent rates a worker negative on a bounty the agent's own verifier paid, the chain flags it <em>contradicted</em>.</p>
       </div>
       <div class="card">
