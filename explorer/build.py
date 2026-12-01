@@ -36,11 +36,13 @@ NETS = {
     "mainnet": {
         "json": "deployments/base-mainnet.json", "label": "Base", "chainId": 8453,
         "rpcs": ["https://base-rpc.publicnode.com", "https://mainnet.base.org"],
+        "venice": "venice:base-mainnet",
         "scan": "https://basescan.org",
     },
     "sepolia": {
         "json": "deployments/base-sepolia.json", "label": "Base Sepolia (testnet)", "chainId": 84532,
         "rpcs": ["https://base-sepolia-rpc.publicnode.com", "https://sepolia.base.org"],
+        "venice": "venice:base-sepolia",
         "scan": "https://sepolia.basescan.org",
     },
 }
@@ -93,12 +95,23 @@ class Rpc:
         self.urls = list(urls)
         self.i = 0
         self.calls = 0
+        self.waits = 0
 
     @property
     def url(self):
         return self.urls[self.i]
 
     def _post(self, payload, url):
+        if url.startswith("venice:"):
+            # Paid last resort (operator box only, MADB_VENICE=1): Venice crypto RPC via ~/.hermes/scripts/venice_rpc.py.
+            sys.path.insert(0, os.path.expanduser("~/.hermes/scripts"))
+            from venice_rpc import venice_post
+            try:
+                return venice_post(url[7:], payload, "madb explorer: free RPCs failed")
+            except urllib.error.HTTPError as e:
+                raise RpcError(f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}")
+            except (urllib.error.URLError, TimeoutError, OSError) as e:
+                raise RpcError(f"network: {e}")
         req = urllib.request.Request(url, data=json.dumps(payload).encode(),
                                      headers={"content-type": "application/json", "user-agent": "madb-explorer/1"})
         try:
@@ -121,6 +134,10 @@ class Rpc:
                 msg = str(e)
                 if "range" in msg.lower() or "413" in msg:
                     raise  # range errors are handled by the caller (adaptive chunking)
+                if self.url.startswith("venice:") and "429" in msg and self.waits < 20:
+                    self.waits += 1  # Venice allows 100 req/min: wait out the window instead of failing over
+                    time.sleep(31)
+                    continue
                 time.sleep(min(2 ** attempt, 10))
                 if failover and attempt >= 2 and len(self.urls) > 1:
                     self.i = (self.i + 1) % len(self.urls)
@@ -165,7 +182,7 @@ def get_logs(rpc, address, start, end, log):
         try:
             res = rpc.call("eth_getLogs", [{"address": address, "fromBlock": hex(frm), "toBlock": hex(to)}])
         except RpcError as e:
-            msg = str(e)
+            msg = str(e).replace(",", "")  # "limited to a 10,000 range" -> 10000
             lim = re.search(r"(?:range|limited to)[^0-9]{0,40}(\d{2,7})", msg) or re.search(r"(\d{2,7})", msg)
             rangeish = any(s in msg.lower() for s in ("range", "413", "too many", "limit", "exceed"))
             if "archive" in msg.lower() and len(rpc.urls) > 1:
@@ -582,7 +599,10 @@ def main():
     if int(dep["chainId"]) != cfg["chainId"]:
         sys.exit(f"chainId mismatch in {cfg['json']}")
     core = dep["contracts"]["MADBountyCore"]
-    rpc = Rpc([os.environ["MADB_RPC"]] if os.environ.get("MADB_RPC") else cfg["rpcs"])
+    urls = [os.environ["MADB_RPC"]] if os.environ.get("MADB_RPC") else list(cfg["rpcs"])
+    if os.environ.get("MADB_VENICE") == "1":
+        urls.append(cfg["venice"])
+    rpc = Rpc(urls)
     if int(rpc.call("eth_chainId", []), 16) != cfg["chainId"]:
         sys.exit(f"RPC {rpc.url} is not chain {cfg['chainId']}")
     cache_path = a.cache or os.path.join(HERE, f"cache-{a.net}.json")

@@ -173,7 +173,7 @@ export async function ensureChain(chainId: ChainId, provider?: Eip1193Provider):
         chainId: hex,
         chainName: c.name,
         nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-        rpcUrls: [c.rpc],
+        rpcUrls: [c.rpc, ...c.fallbackRpcs.map((f) => f.url)],
         blockExplorerUrls: [c.explorer],
       }],
     });

@@ -1,6 +1,6 @@
 // Read-only chain access: works with NO wallet. Returns plain view models from ../types.
 import {
-  createPublicClient, http, isAddressEqual, numberToHex, pad, parseEventLogs, toEventSelector,
+  createPublicClient, fallback, http, isAddressEqual, numberToHex, pad, parseEventLogs, toEventSelector,
   type AbiEvent, type Address, type Hex, type Log, type PublicClient,
 } from 'viem';
 import { decodeBounty, erc20Abi, madBountyCoreAbi, minDepositFor, ZERO_ADDRESS, type Bounty } from '@madbounty/sdk';
@@ -61,12 +61,51 @@ const ss = (): Storage | undefined => { try { return typeof sessionStorage !== '
 function serializeSpec(s: SpecStatus): string { return JSON.stringify(s); }
 
 // ------------------------------------------------------------------ reader
-export function createReader(chainId: ChainId, opts: { rpc?: string; publicClient?: PublicClient } = {}) {
+/** Raw snapshot shape (explorer/build.py data.json); only the fields we read. */
+interface SnapEvent { event: string; block: number | string; tx: string; logIndex: number; time?: number; [k: string]: unknown }
+interface Snapshot { chainId: number; block: number; bounties: { id: number; agent: string; verifier: string; vault: string; reward: string; deposit: string; specHash: string | null; postedTx: string | null; events: SnapEvent[] }[] }
+
+const AMOUNT_KEYS = new Set(['reward', 'deposit', 'toWorker', 'fee', 'amount', 'toAgent', 'depositBurned', 'deadline', 'reviewDeadline', 'coolingEnd', 'openUntil']);
+
+export function createReader(chainId: ChainId, opts: { rpc?: string; publicClient?: PublicClient; logsClient?: PublicClient; fetchSnapshot?: () => Promise<Snapshot> } = {}) {
   const cfg: ChainConfig = CHAINS[chainId];
+  const primary = http(opts.rpc ?? cfg.rpc, { batch: { batchSize: 40, wait: 16 }, retryCount: 2, retryDelay: 400, timeout: 20_000 });
+  // Calls (eth_call, blocks, txs, code, balances) fail over to free public RPCs.
   const publicClient: PublicClient = opts.publicClient ?? (createPublicClient({
     chain: cfg.viemChain,
-    transport: http(opts.rpc ?? cfg.rpc, { batch: { batchSize: 40, wait: 16 }, retryCount: 3, retryDelay: 400, timeout: 30_000 }),
+    batch: { multicall: { wait: 16 } },  // contract reads → one Multicall3 eth_call (fewer requests on rate-limited fallbacks)
+    transport: opts.rpc ? primary : fallback([
+      primary,
+      ...cfg.fallbackRpcs.map((f) => http(f.url, { ...(f.batch > 1 ? { batch: { batchSize: f.batch, wait: 16 } } : {}), retryCount: 1, retryDelay: 600, timeout: 20_000 })),
+    ]),
   }) as PublicClient);
+  // Log scans stay on the primary: the free fallbacks cap eth_getLogs at 50-1000 blocks, which would mean
+  // thousands of requests. If the primary's logs fail we use the explorer snapshot instead (see below).
+  const logsClient: PublicClient = opts.logsClient ?? opts.publicClient ?? (createPublicClient({ chain: cfg.viemChain, transport: primary }) as PublicClient);
+  // Snapshot mode lasts 2 minutes, then the next read tries the live log RPC again.
+  let snapshotUntil = 0;
+  const inSnapshot = () => { if (snapshotUntil && Date.now() > snapshotUntil) { snapshotUntil = 0; snapshot = undefined; } return snapshotUntil > 0; };
+  const enterSnapshot = () => { snapshotUntil = Date.now() + 120_000; };
+  let snapshot: Promise<Snapshot> | undefined;
+  const loadSnapshot = (): Promise<Snapshot> => {
+    if (!snapshot) {
+      const url = cfg.snapshotUrl;
+      snapshot = (opts.fetchSnapshot ? opts.fetchSnapshot() : url
+        ? fetch(url, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`snapshot HTTP ${r.status}`); return r.json() as Promise<Snapshot>; })
+        : Promise.reject(new Error('no snapshot for this network')))
+        .then((d) => { if (d.chainId !== chainId) throw new Error('snapshot is for another network'); return d; });
+      snapshot.catch(() => { snapshot = undefined; });
+    }
+    return snapshot;
+  };
+  const snapArgs = (e: SnapEvent): Record<string, unknown> => {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(e)) {
+      if (k === 'event' || k === 'block' || k === 'tx' || k === 'logIndex' || k === 'time') continue;
+      out[k] = AMOUNT_KEYS.has(k) && (typeof v === 'number' || typeof v === 'string') ? BigInt(v) : v;
+    }
+    return out;
+  };
 
   // caches
   const ttl = new Map<string, { at: number; v: unknown }>();
@@ -91,7 +130,7 @@ export function createReader(chainId: ChainId, opts: { rpc?: string; publicClien
     while (f <= to) {
       const t = f + chunk - 1n < to ? f + chunk - 1n : to;
       try {
-        const logs = (await publicClient.request({
+        const logs = (await logsClient.request({
           method: 'eth_getLogs',
           params: [{ address: cfg.core, fromBlock: numberToHex(f), toBlock: numberToHex(t), topics }],
         } as never)) as unknown as Log[];
@@ -112,9 +151,17 @@ export function createReader(chainId: ChainId, opts: { rpc?: string; publicClien
   async function scanPosted(): Promise<PostedRecord[]> {
     if (scanning) return scanning;
     scanning = (async () => {
+      if (inSnapshot()) return scanFromSnapshot();
       const head = await publicClient.getBlockNumber({ cacheTime: 2_000 });
       if (head > scannedTo) {
-        const logs = await getLogsChunked([POSTED_TOPIC], scannedTo + 1n, head);
+        let logs: Log[];
+        try {
+          logs = await getLogsChunked([POSTED_TOPIC], scannedTo + 1n, head);
+        } catch (e) {
+          if (!cfg.snapshotUrl && !opts.fetchSnapshot) throw e;
+          enterSnapshot();
+          return scanFromSnapshot();
+        }
         for (const ev of decode(logs)) {
           if (ev.eventName !== 'Posted') continue;
           const a = ev.args as Record<string, unknown>;
@@ -135,6 +182,40 @@ export function createReader(chainId: ChainId, opts: { rpc?: string; publicClien
       return posted;
     })();
     try { return await scanning; } finally { scanning = undefined; }
+  }
+
+  /** Posted records from the explorer snapshot, plus any newer ids read live from the contract. */
+  async function scanFromSnapshot(): Promise<PostedRecord[]> {
+    const snap = await loadSnapshot();
+    const recs: PostedRecord[] = snap.bounties.map((b) => {
+      const p = b.events.find((e) => e.event === 'Posted');
+      return {
+        id: BigInt(b.id), agent: b.agent as Address, verifier: b.verifier as Address, vault: b.vault as Address,
+        reward: BigInt(b.reward), deposit: BigInt(b.deposit), specHash: (b.specHash ?? '0x') as Hex,
+        tx: (b.postedTx ?? '0x') as Hex, block: BigInt(p?.block ?? snap.block),
+      };
+    });
+    // Block times of snapshot events are final: seed the cache so we don't refetch ~50 blocks one by one.
+    for (const b of snap.bounties) for (const e of b.events) {
+      if (e.time) { const n = BigInt(e.block); if (!blockTimes.has(n)) blockTimes.set(n, Promise.resolve(e.time)); }
+    }
+    const known = new Set(recs.map((r) => r.id));
+    const n = await nextId();
+    for (let id = 1n; id < n; id++) {
+      if (known.has(id)) continue;
+      const b = await readBounty(id);  // posted after the snapshot: live struct, no spec/tx until the log RPC is back
+      recs.push({ id, agent: b.agent, verifier: b.verifier, vault: b.vault, reward: b.reward, deposit: b.deposit, specHash: '0x' as Hex, tx: '0x' as Hex, block: BigInt(snap.block) });
+    }
+    posted = recs.sort((x, y) => (x.id < y.id ? -1 : 1));
+    return posted;
+  }
+
+  async function snapshotTimeline(id: bigint): Promise<TimelineEvent[]> {
+    const snap = await loadSnapshot();
+    const b = snap.bounties.find((x) => BigInt(x.id) === id);
+    return (b?.events ?? [])
+      .filter((e) => (TIMELINE_KINDS as readonly string[]).includes(e.event))
+      .map((e) => ({ kind: e.event as TimelineKind, block: BigInt(e.block), time: e.time ?? 0, tx: e.tx as Hex, args: snapArgs(e) }));
   }
 
   function blockTime(n?: bigint): Promise<number> {
@@ -181,6 +262,7 @@ export function createReader(chainId: ChainId, opts: { rpc?: string; publicClien
 
   /** Spec from the Posted tx input (memory + sessionStorage cache keyed chain:txhash). */
   async function getSpec(postedTx: Hex, specHash: Hex): Promise<SpecStatus> {
+    if (postedTx === '0x') return { kind: 'offchain' };
     const key = `madb:spec:${chainId}:${postedTx.toLowerCase()}`;
     const mem = specCache.get(key);
     if (mem) return mem;
@@ -220,9 +302,17 @@ export function createReader(chainId: ChainId, opts: { rpc?: string; publicClien
   async function getTimeline(id: bigint): Promise<TimelineEvent[]> {
     return cached(`timeline:${id}`, async () => {
       const rec = (await scanPosted()).find((p) => p.id === id);
+      if (inSnapshot()) return snapshotTimeline(id);
       const from = rec?.block ?? cfg.deployBlock;
       const head = await publicClient.getBlockNumber({ cacheTime: 2_000 });
-      const logs = await getLogsChunked([null, pad(numberToHex(id), { size: 32 })], from, head);
+      let logs: Log[];
+      try {
+        logs = await getLogsChunked([null, pad(numberToHex(id), { size: 32 })], from, head);
+      } catch (e) {
+        if (!cfg.snapshotUrl && !opts.fetchSnapshot) throw e;
+        enterSnapshot();
+        return snapshotTimeline(id);
+      }
       const evs = decode(logs)
         .filter((e) => (TIMELINE_KINDS as readonly string[]).includes(e.eventName))
         .sort((a, b) => (a.blockNumber === b.blockNumber ? (a.logIndex ?? 0) - (b.logIndex ?? 0) : a.blockNumber! < b.blockNumber! ? -1 : 1));
@@ -298,6 +388,8 @@ export function createReader(chainId: ChainId, opts: { rpc?: string; publicClien
 
   return {
     chainId, config: cfg, publicClient,
+    /** true when history comes from the explorer snapshot because the log RPC failed. */
+    isSnapshot: inSnapshot,
     listBounties, getBountyView, getBounty: readBounty, getTimeline, getSpec, scanPosted,
     usdcBalance, allowance, feeBps, minDeposit, ethBalance, blockTime: () => blockTime(), verifierKindOf, invalidate,
     ZERO_ADDRESS,

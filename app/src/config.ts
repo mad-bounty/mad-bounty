@@ -17,6 +17,10 @@ export interface ChainConfig {
   name: string;
   testnet: boolean;
   rpc: string;
+  /** Free public fallbacks for calls (tried in order when `rpc` fails). Log scans use `rpc` only. */
+  fallbackRpcs: { url: string; batch: number }[];
+  /** Same-origin explorer snapshot (refreshed every 15 min) used when log scans fail. */
+  snapshotUrl?: string;
   explorer: string;
   usdc: Address;
   core: Address;
@@ -26,10 +30,11 @@ export interface ChainConfig {
   viemChain: Chain;
 }
 
-function build(id: ChainId, name: string, rpc: string, explorer: string, viemChain: Chain, testnet: boolean): ChainConfig {
+function build(id: ChainId, name: string, rpc: string, fallbackRpcs: { url: string; batch: number }[], snapshotUrl: string | undefined,
+  explorer: string, viemChain: Chain, testnet: boolean): ChainConfig {
   const d = DEPLOYMENTS[id];
   return {
-    id, name, testnet, rpc, explorer,
+    id, name, testnet, rpc, fallbackRpcs, snapshotUrl, explorer,
     usdc: d.usdc as Address,
     core: d.core as Address,
     deployBlock: d.deployBlock,
@@ -40,8 +45,13 @@ function build(id: ChainId, name: string, rpc: string, explorer: string, viemCha
 }
 
 export const CHAINS: Record<ChainId, ChainConfig> = {
-  8453: build(8453, 'Base', 'https://base-rpc.publicnode.com', 'https://basescan.org', base, false),
-  84532: build(84532, 'Base Sepolia', 'https://base-sepolia-rpc.publicnode.com', 'https://sepolia.basescan.org', baseSepolia, true),
+  // Fallback batch sizes are the free-plan maxima (drpc rejects batches >3; Tenderly rate-limits batches).
+  8453: build(8453, 'Base', 'https://base-rpc.publicnode.com',
+    [{ url: 'https://mainnet.base.org', batch: 10 }, { url: 'https://gateway.tenderly.co/public/base', batch: 0 }, { url: 'https://base.drpc.org', batch: 3 }],
+    '/explorer/data.json', 'https://basescan.org', base, false),
+  84532: build(84532, 'Base Sepolia', 'https://base-sepolia-rpc.publicnode.com',
+    [{ url: 'https://sepolia.base.org', batch: 10 }, { url: 'https://base-sepolia.gateway.tenderly.co', batch: 0 }, { url: 'https://base-sepolia.drpc.org', batch: 3 }],
+    undefined, 'https://sepolia.basescan.org', baseSepolia, true),
 };
 
 export const DEFAULT_CHAIN: ChainId = 8453;
