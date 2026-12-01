@@ -15,3 +15,15 @@ date,venue,method,result,link
 2026-11-29,llmstxthub.com,DEFERRED,GitHub login or PR to thedaviddias/llms-txt-hub,
 2026-11-29,context7,BLOCKED,add-library requires sign-in -> maintainer login batch,
 2026-11-30,mcpservers.org,approval email (00:21 UTC),APPROVED - live under Finance; badge added to README,https://mcpservers.org/servers/mad-bounty/mad-bounty
+2026-12-01,llmstxt.site,web form (retry),Thank You page - submitted
+2026-12-01,IndexNow,API ping 8 URLs,200
+2026-12-01,awesome-mcp-servers + awesome-web3,rebased add-mad-bounty branches on upstream,ready for compare-link PR
+2026-12-01,awesome-mcp-servers,PR #21310,open; glama badge check passed
+2026-12-01,docker mcp-registry,PR #8000,open; validate+build pass (14 tools)
+2026-12-01,electric-capital open-dev-data,PR #3215,open; build check passed
+2026-12-01,agentfirst.directory,PR #153,open; enrichment metadata pushed (3b8f8da)
+2026-12-01,awesome-agent-first-tools,PR #17,open
+2026-12-01,awesome-web3,PR #949,open
+2026-12-01,coinbase/agentkit,branch GGBossman:add-mad-bounty-action-provider (signed commit 32b4f3a),awaiting PR click
+2026-12-01,ClawHub,CLI publish mad-bounty@1.0.0 (device login as GGBossman),security scan CLEAN - pending publication
+2026-12-01,Context7,web form (Stephen),LIVE - /mad-bounty/mad-bounty 279 snippets
