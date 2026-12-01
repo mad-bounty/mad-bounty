@@ -37,7 +37,7 @@ Without `MADB_PRIVATE_KEY`, write tools send nothing and return unsigned transac
 
 ## Install
 
-Not on npm. Easiest: install the one-file MCPB bundle from the [mcp-v1.0.0 release](https://github.com/mad-bounty/mad-bounty/releases/tag/mcp-v1.0.0) (MCP Registry `org.madbounty/mcp`; defaults to Base mainnet). Or build locally: `cd sdk && npm i && npm run build && cd ../mcp && npm i && npm run build`, then use
+On npm as [`@mad-bounty/mcp`](https://www.npmjs.com/package/@mad-bounty/mcp): `npx -y @mad-bounty/mcp`. Hermes users: `hermes plugins install https://github.com/mad-bounty/mad-bounty/tree/main/hermes-plugin`. Or install the one-file MCPB bundle from the [mcp-v1.0.0 release](https://github.com/mad-bounty/mad-bounty/releases/tag/mcp-v1.0.0) (MCP Registry `org.madbounty/mcp`; defaults to Base mainnet). Or build from source: `cd sdk && npm i && npm run build && cd ../mcp && npm i && npm run build`, then use
 `node /abs/path/mad-bounty/mcp/dist/index.js` wherever `npx -y @mad-bounty/mcp` appears below.
 
 Generic:

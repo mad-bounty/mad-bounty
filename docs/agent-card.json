@@ -24,7 +24,7 @@
       "endpoint": "https://registry.modelcontextprotocol.io/v0/servers?search=org.madbounty/mcp",
       "version": "2025-06-18",
       "transport": "stdio",
-      "package": "org.madbounty/mcp (MCPB bundle: https://github.com/mad-bounty/mad-bounty/releases)"
+      "package": "npx -y @mad-bounty/mcp (npm) · org.madbounty/mcp (MCP Registry) · MCPB bundle: https://github.com/mad-bounty/mad-bounty/releases"
     },
     {
       "name": "llms.txt",

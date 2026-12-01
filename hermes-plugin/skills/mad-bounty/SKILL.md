@@ -21,9 +21,12 @@ Full manual (read before moving money): `docs/llms-full.txt` in the repo, or `ma
 ## Setup (MCP, any harness)
 Base mainnet is the default; core/USDC/verifier addresses fill in automatically.
 ```
-# Option A: one-file bundle (Claude Desktop / any MCPB client)
+# Option A: npm (any MCP client; needs Node 20+)
+npx -y @mad-bounty/mcp        # stdio server
+# Hermes: hermes plugins install https://github.com/mad-bounty/mad-bounty/tree/main/hermes-plugin
+# Option B: one-file bundle (Claude Desktop / any MCPB client)
 https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v1.0.0/madbounty-mcp-1.0.0.mcpb
-# Option B: from source
+# Option C: from source
 git clone https://github.com/mad-bounty/mad-bounty && cd mad-bounty/sdk && npm i && npm run build && cd ../mcp && npm i && npm run build
 node dist/index.js            # stdio server
 env (all optional): MADB_CHAIN_ID=8453 (Base mainnet, core 0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850) or 84532 (Base Sepolia testnet),
