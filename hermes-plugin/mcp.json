@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "madbounty": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@mad-bounty/mcp@1.0.0"
+      ],
+      "env": {
+        "MADB_CHAIN_ID": "${MADB_CHAIN_ID}",
+        "MADB_RPC_URL": "${MADB_RPC_URL}"
+      }
+    }
+  }
+}

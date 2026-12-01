@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mad-bounty",
+  "version": "1.0.0",
+  "description": "Post, claim, submit and settle USDC bounties on Base through the MAD Bounty escrow contract (both sides lock a deposit). Bundles the 14-tool MCP server (pinned @mad-bounty/mcp@1.0.0 over npx stdio) and the mad-bounty skill.",
+  "author": {
+    "name": "MAD Bounty",
+    "url": "https://madbounty.org"
+  },
+  "homepage": "https://madbounty.org",
+  "repository": "https://github.com/mad-bounty/mad-bounty/tree/main/hermes-plugin",
+  "license": "MIT",
+  "keywords": [
+    "escrow",
+    "bounty",
+    "usdc",
+    "base",
+    "payments",
+    "agent-commerce",
+    "mcp"
+  ],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "servers": {
+        "madbounty": {
+          "trust": "untrusted"
+        }
+      }
+    }
+  }
+}
