@@ -5,7 +5,8 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { getAddress, isAddress, type Address, type Hex } from 'viem';
 import {
-  EIP712_TYPES, encryptForAgent, hashEvidence, formatUsdc, hashSpec, minDepositFor, parseUsdc, type UnsignedTx,
+  EIP712_TYPES, encryptForAgent, hashEvidence, formatUsdc, hashSpec, hashSpecExact,
+  minDepositFor, parseUsdc, specTextOf, type UnsignedTx,
   createReputation, MADRECEIPTS_ABI,
 } from '@mad-bounty/sdk';
 import { encodeFunctionData } from 'viem';
@@ -94,21 +95,72 @@ export function createServer(cfg: ServerConfig) {
     description:
       'List bounties that are currently claimable (state Open and openUntil not passed), from Posted events plus live state. ' +
       'Returns id, agent, verifier, reward/deposit (USDC), windows (seconds), rejectMode, claimAuthorizer, specHash, encKey. ' +
-      'The spec text is off-chain: you must get it from the agent and check it hashes to specHash (madb_hash_spec). ' +
+      'The task text itself is published in the post() calldata: pass includeSpecs=true to have each bounty\'s spec decoded and ' +
+      'verified against its on-chain specHash (per bounty: specStatus "verified" with specText; "absent" when the poster did not ' +
+      'publish in calldata — get the spec from the agent and check it with madb_hash_spec — or "mismatch"/"invalid" meaning the ' +
+      'published bytes do not verify and must not be trusted; specText is cut at 4000 chars, use madb_get_spec for the full text). ' +
       'Before claiming any result, run madb_check_bounty_safety on it. Read-only.',
     inputSchema: {
       fromBlock: z.union([z.string(), z.number()]).optional().describe('Start block for the Posted-log scan (default MADB_FROM_BLOCK or 0). Use the core deploy block on public RPCs.'),
       limit: z.number().int().positive().max(500).optional().describe('Max results (default 50), newest first.'),
+      includeSpecs: z.boolean().optional().describe('Also decode each bounty\'s published spec from its post() calldata (default false).'),
     },
     annotations: { readOnlyHint: true },
-  }, wrap(async ({ fromBlock, limit }) => {
+  }, wrap(async ({ fromBlock, limit, includeSpecs }) => {
     const list = await rt.client().listOpenBounties({ fromBlock: fromBlock !== undefined ? BigInt(fromBlock) : cfg.fromBlock });
-    const out = list.reverse().slice(0, limit ?? 50).map((b) => ({
+    const out = await Promise.all(list.reverse().slice(0, limit ?? 50).map(async (b) => ({
       id: b.id, agent: b.agent, verifier: b.verifier, rewardUsdc: formatUsdc(b.reward), depositUsdc: formatUsdc(b.deposit),
       workWindow: b.workWindow, reviewWindow: b.reviewWindow, openUntil: b.openUntil, rejectMode: b.rejectMode,
       claimAuthorizer: b.claimAuthorizer, specHash: b.specHash, encKey: b.encKey, verifierIsAgent: b.agent === b.verifier,
-    }));
+      ...(includeSpecs ? await specFields(b.id) : {}),
+    })));
     return { count: out.length, bounties: out };
+  }));
+
+  /** Per-bounty spec decode for list/get; never throws. */
+  async function specFields(id: bigint) {
+    try {
+      const s = await rt.client().getSpec(id, { fromBlock: cfg.fromBlock });
+      const short = s.specText && s.specText.length > 4000;
+      return {
+        specStatus: s.status,
+        specText: s.status === 'verified' ? (short ? `${s.specText!.slice(0, 4000)}…[truncated, ${s.bytes} bytes total; full text via madb_get_spec]` : s.specText) : null,
+        specBytes: s.bytes,
+        specMarkers: s.markers,
+        specReason: s.reason,
+      };
+    } catch (e) {
+      return { specStatus: 'absent', specText: null, specReason: `spec lookup failed: ${(e as Error).message.split('\n')[0]}` };
+    }
+  }
+
+  server.registerTool('madb_get_spec', {
+    title: 'Get a bounty\'s published spec',
+    description:
+      'Return the exact spec text for a bounty, read from its post() transaction calldata (bytes after the MADBSPEC1 marker) and ' +
+      'verified against the on-chain specHash: only bytes whose keccak256 equals specHash are shown, so what you get is exactly what the ' +
+      'agent committed to. status: "verified" (specText is the exact text), "absent" (the poster did not publish in calldata — get the spec ' +
+      'from the agent and check it with madb_hash_spec mode=exact), "mismatch" (bytes were published but do not hash to specHash), ' +
+      '"invalid" (hash matches but the bytes are not valid UTF-8). A spec whose text itself contains the marker still resolves (every ' +
+      'occurrence is tried). Read-only; one tx fetch.',
+    inputSchema: { id: idSchema, fromBlock: z.union([z.string(), z.number()]).optional().describe('Start block for the Posted-log scan (default MADB_FROM_BLOCK).') },
+    annotations: { readOnlyHint: true },
+  }, wrap(async ({ id, fromBlock }) => {
+    const s = await rt.client().getSpec(bid(id), { fromBlock: fromBlock !== undefined ? BigInt(fromBlock) : cfg.fromBlock });
+    return { ...s, specText: s.specText, note: s.status === 'verified' ? 'specText is the exact published bytes; keccak256(specText) === specHash on-chain.' : undefined };
+  }));
+
+  server.registerTool('madb_get_evidence', {
+    title: 'Get a bounty\'s published evidence',
+    description:
+      'Return the evidence manifest a worker published in their submit() transaction (bytes after the MADBEVID1 marker), verified against ' +
+      'the on-chain evidenceHash. This is the zero-hosting evidence path: read the work straight from the chain. status: "verified" (manifest is ' +
+      'the exact bytes), "absent" (the worker submitted only a hash — ask them for the evidence), "mismatch", "invalid". Read-only; one tx fetch.',
+    inputSchema: { id: idSchema, fromBlock: z.union([z.string(), z.number()]).optional().describe('Start block for the Submitted-log scan (default MADB_FROM_BLOCK).') },
+    annotations: { readOnlyHint: true },
+  }, wrap(async ({ id, fromBlock }) => {
+    const s = await rt.client().getEvidence(bid(id), { fromBlock: fromBlock !== undefined ? BigInt(fromBlock) : cfg.fromBlock });
+    return { ...s, note: s.status === 'verified' ? 'manifest is the exact published bytes; keccak256(manifest) === evidenceHash on-chain.' : undefined };
   }));
 
   server.registerTool('madb_get_bounty', {
@@ -185,12 +237,29 @@ export function createServer(cfg: ServerConfig) {
   server.registerTool('madb_hash_spec', {
     title: 'Hash a spec',
     description:
-      'Compute the specHash for a bounty spec: keccak256 of canonical JSON (keys sorted, no whitespace). ' +
-      'Agents: hash the exact spec you will publish, then pass it to madb_post_bounty. Workers: hash the spec the agent gave you and ' +
-      'compare with the on-chain specHash; a mismatch means the spec you were shown is not the one the verifier will judge. Pure, no chain access.',
-    inputSchema: { spec: z.union([z.string(), z.record(z.string(), z.unknown()), z.array(z.unknown())]).describe('Spec as a JSON object or a JSON string.') },
+      'Compute the specHash for a bounty spec. ' +
+      'mode=exact (default): keccak256 of the exact UTF-8 bytes that will be published in calldata (the ONLY hash that verifies on-chain). ' +
+      'mode=canonical: keccak256 of canonical JSON (sorted keys, no whitespace); use only when comparing off-chain between parties who both canonicalise. ' +
+      'IMPORTANT: a spec published by madb_post_bounty uses exact-mode; comparing a canonical hash to the on-chain specHash will fail. ' +
+      'Agents: use mode=exact (or omit mode) to compute the hash before passing spec to madb_post_bounty, then verify specHash matches. ' +
+      'Workers: call with the spec text the agent gave you (mode=exact) and compare with the on-chain specHash from madb_list_open_bounties or madb_get_bounty; ' +
+      'a mismatch means the spec was altered or hashed with the wrong convention. Pure, no chain access.',
+    inputSchema: {
+      spec: z.union([z.string(), z.record(z.string(), z.unknown()), z.array(z.unknown())]).describe('Spec as a JSON object or exact JSON string.'),
+      mode: z.enum(['exact', 'canonical']).optional().describe("'exact' (default): hash the exact bytes published in calldata. 'canonical': hash sorted-keys no-whitespace JSON (off-chain comparison only)."),
+    },
     annotations: { readOnlyHint: true },
-  }, wrap(async ({ spec }) => ({ specHash: hashSpec(spec) })));
+  }, wrap(async ({ spec, mode }) => {
+    const m = (mode ?? 'exact') as 'exact' | 'canonical';
+    const h = hashSpec(spec, m);
+    return {
+      specHash: h,
+      mode: m,
+      note: m === 'exact'
+        ? 'This hash matches the on-chain specHash for a spec published via madb_post_bounty.'
+        : 'canonical mode: use only when both sides canonicalise. NOT for verifying on-chain specHash from a calldata-published spec.',
+    };
+  }));
 
   server.registerTool('madb_encrypt_for_agent', {
     title: 'Encrypt for agent',
@@ -233,19 +302,37 @@ export function createServer(cfg: ServerConfig) {
     const c = rt.client();
     const now = (await c.publicClient.getBlock()).timestamp;
     const reward = parseUsdc(a.reward);
+    // Defect fix: publish the spec bytes in the post() calldata tail (MADBSPEC1 || exact UTF-8).
+    // Without it the task text is unrecoverable by anyone, including the verifier.
+    const specText = a.spec !== undefined ? specTextOf(a.spec) : undefined;
+    const computed = specText !== undefined ? hashSpecExact(specText) : undefined;
+    const specHash = (a.specHash ?? computed) as Hex | undefined;
+    if (!specHash) throw new Error('specHash required when neither spec nor a computable hash is given');
+    if (specText !== undefined && a.specHash && a.specHash.toLowerCase() !== computed!.toLowerCase()) {
+      throw new Error(
+        `specHash does not match the spec that would be published: got ${a.specHash}, exact-bytes hash is ${computed}. ` +
+        'A calldata-published spec must be hashed with madb_hash_spec (exact mode) or hashSpecExact, or the specHash field must be omitted.',
+      );
+    }
     const p = {
       verifier: getAddress(a.verifier), reward,
       deposit: a.deposit !== undefined ? parseUsdc(a.deposit) : minDepositFor(reward),
       workWindow: a.workWindowSeconds, reviewWindow: a.reviewWindowSeconds,
       openUntil: now + BigInt(Math.floor(a.openUntilDays * 86400)),
-      rejectMode: a.rejectMode ?? 'Burn', specHash: (a.specHash ?? hashSpec(a.spec)) as Hex,
+      rejectMode: a.rejectMode ?? 'Burn', specHash: specHash!,
       claimAuthorizer: a.claimAuthorizer ? getAddress(a.claimAuthorizer) : undefined,
       encKey: (a.encKey ?? '0x') as Hex,
       verifierInit: (a.verifierInit ?? '0x') as Hex,
     } as const;
-    if (!rt.signer) return unsigned([c.txs.approve(c.core, reward), c.txs.post(p)], { params: p });
-    const r = await c.post(p);
-    return { mode: 'sent', id: r.id, txHash: r.hash, params: p };
+    if (!rt.signer) return unsigned([c.txs.approve(c.core, reward), c.txs.post(p, { specText })], {
+      params: p,
+      ...(specText !== undefined ? { specPublished: { bytes: new TextEncoder().encode(specText).length, hash: computed, convention: 'post calldata || ascii(MADBSPEC1) || utf8(spec)' } } : {}),
+    });
+    const r = await c.post(p, { specText });
+    return {
+      mode: 'sent', id: r.id, txHash: r.hash, params: p,
+      ...(specText !== undefined ? { specPublished: { bytes: new TextEncoder().encode(specText).length, hash: computed, readableVia: 'madb_get_spec' } } : {}),
+    };
   }));
 
   server.registerTool('madb_claim', {
@@ -278,22 +365,32 @@ export function createServer(cfg: ServerConfig) {
     description:
       'Submit the evidence hash for a bounty you claimed. Only the worker, only while Claimed and before the work deadline. ' +
       'Starts the review window; if the verifier stays silent past it, anyone can pay you via madb_keeper_sweep. ' +
-      'evidenceHash is bytes32 (e.g. keccak256 of your deliverable or its URI); the verifier signs over it, so it cannot be changed after submit. ' +
-      'Deliver the actual work to the agent/verifier off-chain. Without MADB_PRIVATE_KEY returns an unsigned transaction.',
+      'evidenceHash is bytes32 and cannot be changed after submit. PREFER the zero-hosting path: pass manifest (a JSON manifest of your ' +
+      'deliverables, e.g. {"items":[{"name":"...","text":"<inline deliverable>"} or {"name":"...","uri":"https://...","sha256":"0x..."}]}); it is ' +
+      'appended to the submit calldata after ascii(MADBEVID1) so the verifier reads it straight from the transaction (max 16 KB, public forever: ' +
+      'no secrets). When you pass manifest without evidenceHash, evidenceHash is computed as keccak256(exact manifest bytes); you can also pass ' +
+      'evidence alone (text/URI, hashed keccak256(utf8)) or both. Without MADB_PRIVATE_KEY returns an unsigned transaction.',
     inputSchema: {
       id: idSchema,
-      evidenceHash: hex32.optional().describe('bytes32 evidence hash.'),
+      evidenceHash: hex32.optional().describe('bytes32 evidence hash (or omit and pass manifest/evidence to have it computed).'),
       evidence: z.string().optional().describe('Alternatively, evidence text/URI; hashed as keccak256(utf8).'),
+      manifest: z.string().optional().describe('Evidence manifest (JSON string, <= 16 KB) to publish in the submit calldata after MADBEVID1. Strongly preferred: it is the zero-hosting evidence path; evidenceHash defaults to keccak256(exact manifest bytes).'),
     },
     annotations: { destructiveHint: false },
-  }, wrap(async ({ id, evidenceHash, evidence }) => {
+  }, wrap(async ({ id, evidenceHash, evidence, manifest }) => {
     const c = rt.client();
-    const h = (evidenceHash ?? (evidence !== undefined ? hashEvidence(evidence) : undefined)) as Hex | undefined;
-    if (!h) throw new Error('provide evidenceHash or evidence');
-    if (!rt.signer) return unsigned([c.txs.submit(bid(id), h)], { evidenceHash: h });
-    const r = await c.submit(bid(id), h);
+    if (manifest !== undefined && new TextEncoder().encode(manifest).length > 16_384) {
+      throw new Error(`manifest is too long (${new TextEncoder().encode(manifest).length} bytes; max 16384). Put long material behind a URI with a sha256 instead.`);
+    }
+    const h = (evidenceHash ?? (manifest !== undefined ? hashEvidence(manifest) : evidence !== undefined ? hashEvidence(evidence) : undefined)) as Hex | undefined;
+    if (!h) throw new Error('provide evidenceHash, evidence, or manifest');
+    if (!rt.signer) return unsigned([c.txs.submit(bid(id), h, { manifest })], { evidenceHash: h, ...(manifest !== undefined ? { manifestPublished: { bytes: new TextEncoder().encode(manifest).length } } : {}) });
+    const r = await c.submit(bid(id), h, { manifest });
     const b = await c.getBounty(bid(id));
-    return { mode: 'sent', txHash: r.hash, evidenceHash: h, reviewDeadline: b.deadline };
+    return {
+      mode: 'sent', txHash: r.hash, evidenceHash: h, reviewDeadline: b.deadline,
+      ...(manifest !== undefined ? { manifestPublished: { bytes: new TextEncoder().encode(manifest).length, readableVia: 'madb_get_evidence' } } : {}),
+    };
   }));
 
   server.registerTool('madb_settle', {

@@ -1,7 +1,8 @@
-import { encodeFunctionData, type Address, type Hex } from 'viem';
+import { encodeFunctionData, stringToBytes, type Address, type Hex } from 'viem';
 import { erc20Abi, madBountyCoreAbi } from './abi.js';
 import { RejectMode, ZERO_ADDRESS, type PostParams, type UnsignedTx } from './types.js';
 import { minDepositFor } from './math.js';
+import { appendEvidence, appendSpec } from './specCalldata.js';
 
 /** Normalise SDK PostParams into the struct the contract expects. */
 export function toContractParams(p: PostParams) {
@@ -31,10 +32,14 @@ export function buildTxs(core: Address, usdc: Address) {
     approve: (spender: Address, amount: bigint) =>
       tx(encodeFunctionData({ abi: erc20Abi, functionName: 'approve', args: [spender, amount] }),
         `USDC approve ${spender} for ${amount}`, usdc),
-    post: (p: PostParams) => tx(c('post', [toContractParams(p)]), `post bounty (escrows reward ${p.reward})`),
+    post: (p: PostParams, opts: { specText?: string } = {}) =>
+      tx(opts.specText !== undefined ? appendSpec(c('post', [toContractParams(p)]), opts.specText) : c('post', [toContractParams(p)]),
+        `post bounty (escrows reward ${p.reward})${opts.specText !== undefined ? ` + publishes a ${stringToBytes(opts.specText).length}-byte spec in calldata` : ''}`),
     claim: (id: bigint, authDeadline: bigint = 0n, authSig: Hex = '0x') =>
       tx(c('claim', [id, authDeadline, authSig]), `claim bounty ${id} (escrows deposit)`),
-    submit: (id: bigint, evidenceHash: Hex) => tx(c('submit', [id, evidenceHash]), `submit evidence for ${id}`),
+    submit: (id: bigint, evidenceHash: Hex, opts: { manifest?: string } = {}) =>
+      tx(opts.manifest !== undefined ? appendEvidence(c('submit', [id, evidenceHash]), opts.manifest) : c('submit', [id, evidenceHash]),
+        `submit evidence for ${id}${opts.manifest !== undefined ? ' + publishes the manifest in calldata' : ''}`),
     settle: (id: bigint, accept: boolean) => tx(c('settle', [id, accept]), `settle ${id} accept=${accept}`),
     settleWithSig: (id: bigint, accept: boolean, sig: Hex) =>
       tx(c('settleWithSig', [id, accept, sig]), `relay verdict for ${id} accept=${accept}`),

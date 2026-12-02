@@ -1,0 +1,49 @@
+{
+  "name": "@mad-bounty/ai-sdk",
+  "version": "0.1.0",
+  "description": "Vercel AI SDK tools for MAD Bounty — post, claim and settle agent work escrow on Base",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "ai": "^7.0.0"
+  },
+  "dependencies": {
+    "@mad-bounty/sdk": "^1.1.0",
+    "zod": "^3.23.0 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "ai": "^7.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "zod": "^4.0.0"
+  },
+  "keywords": [
+    "ai-sdk",
+    "vercel",
+    "bounty",
+    "escrow",
+    "agents",
+    "base",
+    "usdc",
+    "mcp"
+  ]
+}

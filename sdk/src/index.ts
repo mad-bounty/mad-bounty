@@ -2,6 +2,7 @@ export * from './abi.js';
 export * from './types.js';
 export * from './math.js';
 export * from './spec.js';
+export * from './specCalldata.js';
 export * from './crypto.js';
 export * from './encode.js';
 export * from './safety.js';

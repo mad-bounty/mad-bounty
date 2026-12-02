@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { privateKeyToAccount } from 'viem/accounts';
+import { keccak256, stringToBytes } from 'viem';
 import { startChain, KEYS, type Chain } from '../../sdk/test/anvil.js';
 
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'index.js');
@@ -51,6 +52,7 @@ afterAll(async () => {
 const EXPECTED_TOOLS = [
   'madb_get_manual', 'madb_list_open_bounties', 'madb_get_bounty', 'madb_check_bounty_safety', 'madb_post_bounty', 'madb_reputation', 'madb_record_receipts',
   'madb_claim', 'madb_submit', 'madb_settle', 'madb_keeper_sweep', 'madb_withdraw', 'madb_hash_spec', 'madb_encrypt_for_agent',
+  'madb_get_spec', 'madb_get_evidence',
 ];
 
 describe('madbounty MCP over stdio', () => {
@@ -172,5 +174,107 @@ describe('madbounty MCP over stdio', () => {
     const kp = generateEncryptionKeyPair();
     const { box } = await call(readonly, 'madb_encrypt_for_agent', { agentPubKey: kp.publicKey, plaintext: 'token=abc' });
     expect(decryptAsAgentString(kp.privateKey, box)).toBe('token=abc');
+  });
+
+  // --- defect 1: the MCP post path must publish the spec bytes, not just their hash
+  it('post_bounty with spec publishes it in calldata and madb_get_spec reads it back', async () => {
+    const spec = {
+      specVersion: 'madb-spec/1', title: 'MCP round trip',
+      instructions: 'Return the string README-OK.',
+      acceptanceCriteria: [{ description: 'exact string' }],
+    };
+    const posted = await call(agent, 'madb_post_bounty', {
+      verifier: V, reward: '7', workWindowSeconds: 86400, reviewWindowSeconds: 43200, openUntilDays: 2, spec,
+    });
+    expect(posted.mode).toBe('sent');
+    expect(posted.specPublished.bytes).toBeGreaterThan(0);
+
+    const got = await call(readonly, 'madb_get_spec', { id: posted.id });
+    expect(got.status).toBe('verified');
+    expect(got.matchesOnchain).toBe(true);
+    expect(got.specHash).toBe(posted.params.specHash);
+    // the text is the canonical JSON of the spec, and the on-chain hash is of those exact bytes
+    expect(JSON.parse(got.specText)).toEqual(spec);
+    expect(keccak256(stringToBytes(got.specText))).toBe(posted.params.specHash);
+
+    // hash_spec in exact mode (the default) agrees with what the tool published
+    const exact = await call(readonly, 'madb_hash_spec', { spec });
+    expect(exact.mode).toBe('exact');
+    expect(exact.specHash).toBe(posted.params.specHash);
+    // canonical mode is still available, and is explicitly not the on-chain convention
+    const canon = await call(readonly, 'madb_hash_spec', { spec, mode: 'canonical' });
+    expect(canon.mode).toBe('canonical');
+    expect(canon.note).toMatch(/not for verifying/i);
+
+    // includeSpecs surfaces the same text in the list
+    const list = await call(worker, 'madb_list_open_bounties', { includeSpecs: true });
+    const row = list.bounties.find((b: { id: string }) => b.id === posted.id);
+    expect(row.specStatus).toBe('verified');
+    expect(JSON.parse(row.specText)).toEqual(spec);
+    // ...and stays absent (not guessed) without the flag
+    const plain = await call(worker, 'madb_list_open_bounties', {});
+    expect(plain.bounties.find((b: { id: string }) => b.id === posted.id).specStatus).toBeUndefined();
+  });
+
+  it('post_bounty refuses a specHash that does not match the spec it would publish', async () => {
+    const spec = { task: 'x' };
+    const before = (await call(readonly, 'madb_list_open_bounties', {})).count;
+    await expect(call(agent, 'madb_post_bounty', {
+      verifier: V, reward: '3', workWindowSeconds: 86400, reviewWindowSeconds: 43200, openUntilDays: 1,
+      spec, specHash: '0x' + 'ee'.repeat(32),
+    })).rejects.toThrow(/specHash/);
+    expect((await call(readonly, 'madb_list_open_bounties', {})).count).toBe(before);
+  });
+
+  // --- defect 2: zero-hosting evidence
+  it('submit with manifest publishes MADBEVID1 bytes and madb_get_evidence reads them back', async () => {
+    const posted = await call(agent, 'madb_post_bounty', {
+      verifier: V, reward: '4', workWindowSeconds: 3600, reviewWindowSeconds: 43200, openUntilDays: 1,
+      spec: { specVersion: 'madb-spec/1', title: 'evidence via MCP', instructions: 'inline', acceptanceCriteria: [] },
+    });
+    await call(worker, 'madb_claim', { id: posted.id });
+    const manifest = JSON.stringify({ items: [{ name: 'answer.txt', text: 'README-OK' }] });
+    const sub = await call(worker, 'madb_submit', { id: posted.id, manifest });
+    expect(sub.mode).toBe('sent');
+    expect(sub.evidenceHash).toBe(keccak256(stringToBytes(manifest)));
+    expect(sub.manifestPublished.bytes).toBe(Buffer.byteLength(manifest));
+
+    const ev = await call(readonly, 'madb_get_evidence', { id: posted.id });
+    expect(ev).toMatchObject({ status: 'verified', matchesOnchain: true, manifest });
+    expect((await call(readonly, 'madb_get_bounty', { id: posted.id })).evidenceHash).toBe(sub.evidenceHash);
+
+    // a hash-only submit reports absent, not an error
+    const other = await call(agent, 'madb_post_bounty', {
+      verifier: V, reward: '4', workWindowSeconds: 3600, reviewWindowSeconds: 43200, openUntilDays: 1, spec: { task: 'hash only' },
+    });
+    await call(worker, 'madb_claim', { id: other.id });
+    await call(worker, 'madb_submit', { id: other.id, evidence: 'ipfs://bafy' });
+    expect((await call(readonly, 'madb_get_evidence', { id: other.id })).status).toBe('absent');
+  });
+
+  it('submit refuses a manifest over 16 KB with a clear error', async () => {
+    const posted = await call(agent, 'madb_post_bounty', {
+      verifier: V, reward: '4', workWindowSeconds: 3600, reviewWindowSeconds: 43200, openUntilDays: 1, spec: { task: 'big manifest' },
+    });
+    await call(worker, 'madb_claim', { id: posted.id });
+    await expect(call(worker, 'madb_submit', { id: posted.id, manifest: 'x'.repeat(16_385) })).rejects.toThrow(/too long/);
+  });
+
+  // --- the marker pitfall (#44): a spec quoting MADBSPEC1 must still resolve
+  it('a spec whose text contains MADBSPEC1 is still readable end to end', async () => {
+    const spec = {
+      specVersion: 'madb-spec/1', title: 'quote the marker',
+      instructions: "Explain why appendSpec writes ascii('MADBSPEC1') || utf8(spec) and why readers try every occurrence from the end.",
+      acceptanceCriteria: [{ description: 'names MADBSPEC1' }],
+    };
+    const posted = await call(agent, 'madb_post_bounty', {
+      verifier: V, reward: '2', workWindowSeconds: 86400, reviewWindowSeconds: 43200, openUntilDays: 1, spec,
+    });
+    const got = await call(readonly, 'madb_get_spec', { id: posted.id });
+    expect(got.status).toBe('verified');
+    // the spec text quotes the marker twice, plus the real one appended by the tool: three occurrences
+    expect(got.specText.split('MADBSPEC1').length - 1).toBe(2);
+    expect(got.markers).toBe(3);
+    expect(JSON.parse(got.specText)).toEqual(spec);
   });
 });

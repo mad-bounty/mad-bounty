@@ -16,7 +16,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
     "build:sdk": "npm --prefix ../sdk run build",
-    "test": "npm run build:sdk && npm run build && vitest run",
+    "link:sdk": "node scripts/link-sdk.mjs",
+    "test": "npm run build:sdk && npm run link:sdk && npm run build && vitest run",
     "prepack": "cp ../docs/llms-full.txt ./llms-full.txt"
   },
   "engines": {

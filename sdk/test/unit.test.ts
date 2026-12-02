@@ -1,18 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { keccak256, stringToBytes } from 'viem';
 import {
-  canonicalJson, hashSpec, encryptForAgent, decryptAsAgent, decryptAsAgentString, generateEncryptionKeyPair,
+  canonicalJson, hashSpec, hashSpecCanonical, encryptForAgent, decryptAsAgent, decryptAsAgentString, generateEncryptionKeyPair,
   encryptionPublicKey, minDepositFor, acceptPayout, parseUsdc, formatUsdc,
 } from '../src/index.js';
 
 describe('spec hashing', () => {
-  it('is key-order and whitespace independent', () => {
+  it('canonical mode is key-order and whitespace independent', () => {
     const a = { title: 'x', reqs: [{ b: 2, a: 1 }], n: 1.5 };
     const b = { n: 1.5, reqs: [{ a: 1, b: 2 }], title: 'x' };
     expect(canonicalJson(a)).toBe('{"n":1.5,"reqs":[{"a":1,"b":2}],"title":"x"}');
-    expect(hashSpec(a)).toBe(hashSpec(b));
-    expect(hashSpec(JSON.stringify(b, null, 2))).toBe(hashSpec(a));
-    expect(hashSpec(a)).toBe(keccak256(stringToBytes('{"n":1.5,"reqs":[{"a":1,"b":2}],"title":"x"}')));
+    expect(hashSpec(a, 'canonical')).toBe(hashSpec(b, 'canonical'));
+    expect(hashSpec(JSON.stringify(b, null, 2), 'canonical')).toBe(hashSpec(a, 'canonical'));
+    expect(hashSpecCanonical(a)).toBe(keccak256(stringToBytes('{"n":1.5,"reqs":[{"a":1,"b":2}],"title":"x"}')));
+  });
+  it('exact mode (the on-chain convention) hashes the bytes that get published', () => {
+    const pretty = '{\n  "title": "x"\n}';
+    expect(hashSpec(pretty, 'exact')).toBe(keccak256(stringToBytes(pretty)));
+    // an object is published as canonical JSON, so its exact hash equals its canonical text's hash
+    expect(hashSpec({ b: 2, a: 1 }, 'exact')).toBe(keccak256(stringToBytes('{"a":1,"b":2}')));
+    // exact and canonical diverge for any non-canonical string — the bug class that defect 3 describes
+    expect(hashSpec(pretty, 'exact')).not.toBe(hashSpec(pretty, 'canonical'));
+    // default is exact
+    expect(hashSpec(pretty)).toBe(hashSpec(pretty, 'exact'));
+    expect(() => hashSpec({}, 'weird' as never)).toThrow(/mode/);
   });
   it('rejects non-JSON values', () => {
     expect(() => canonicalJson({ a: NaN })).toThrow();

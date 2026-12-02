@@ -13,6 +13,39 @@ export const REJECT_MODE_NAMES = ['Burn', 'Refund'] as const;
 export type RejectModeName = (typeof REJECT_MODE_NAMES)[number];
 export const RejectMode = { Burn: 0, Refund: 1 } as const;
 
+/** Status of a spec/evidence payload published in calldata. */
+export type TailStatus = 'verified' | 'absent' | 'mismatch' | 'invalid';
+
+/** Result of reading a bounty's published spec back from its post() transaction. */
+export interface SpecReadback {
+  id: bigint;
+  /** The hash the core stores (Posted event / bounties[id]). */
+  specHash: Hex;
+  status: TailStatus;
+  /** The exact published text, only when status === 'verified'. */
+  specText: string | null;
+  bytes: number;
+  /** Marker occurrences found in the calldata (a spec quoting the marker gives > 1). */
+  markers: number;
+  /** True only when the bytes verified against specHash. */
+  matchesOnchain: boolean;
+  reason?: string;
+  transactionHash?: Hex;
+}
+
+/** Result of reading a bounty's published evidence manifest back from its submit() transaction. */
+export interface EvidenceReadback {
+  id: bigint;
+  evidenceHash: Hex;
+  status: TailStatus;
+  manifest: string | null;
+  bytes: number;
+  markers: number;
+  matchesOnchain: boolean;
+  reason?: string;
+  transactionHash?: Hex;
+}
+
 /** Protocol constants mirrored from MADBountyCore (v1). Amounts are USDC base units (6 decimals). */
 export const CONSTANTS = {
   /** Fee ceiling (5%). The live rate for new bounties is core.feeBps(); each bounty's rate is core.feeBpsOf(id). */

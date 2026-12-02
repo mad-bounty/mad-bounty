@@ -29,16 +29,34 @@ function ser(v: unknown, path: string): string {
   }
 }
 
-/**
- * keccak256 of the canonical JSON of a spec. Pass an object, or a JSON string (parsed then canonicalized,
- * so whitespace and key order do not change the hash).
- */
-export function hashSpec(spec: unknown): Hex {
-  const value = typeof spec === 'string' ? JSON.parse(spec) : spec;
-  return keccak256(stringToBytes(canonicalJson(value)));
-}
-
 /** keccak256 of arbitrary evidence bytes or UTF-8 text. */
 export function hashEvidence(evidence: string | Uint8Array): Hex {
   return keccak256(typeof evidence === 'string' ? stringToBytes(evidence) : evidence);
+}
+
+export type SpecHashMode = 'exact' | 'canonical';
+
+/**
+ * Spec hash in the convention the chain expects.
+ *
+ * - 'exact' (default): keccak256 of the exact UTF-8 bytes you will publish. On-chain, specHash is compared
+ *   against keccak256(bytes after the MADBSPEC1 marker), so this is the only hash a calldata-published spec
+ *   can match. Strings are hashed verbatim; objects are hashed as their canonical JSON, which is also the
+ *   exact text `specTextOf` publishes — so hash and published bytes agree by construction.
+ * - 'canonical': canonical JSON only (sorted keys, no whitespace), for specs compared off-chain where both
+ *   sides canonicalise. NOTE: it will NOT match a spec published in calldata unless that spec was already
+ *   canonical JSON with no whitespace.
+ */
+export function hashSpec(spec: unknown, mode: SpecHashMode = 'exact'): Hex {
+  if (mode === 'canonical') {
+    const value = typeof spec === 'string' ? JSON.parse(spec) : spec;
+    return keccak256(stringToBytes(canonicalJson(value)));
+  }
+  if (mode !== 'exact') throw new Error(`hashSpec: mode must be 'exact' or 'canonical' (got ${String(mode)})`);
+  return keccak256(stringToBytes(typeof spec === 'string' ? spec : canonicalJson(spec)));
+}
+
+/** keccak256 of the canonical JSON of a spec, ignoring key order and whitespace (mode 'canonical'). */
+export function hashSpecCanonical(spec: unknown): Hex {
+  return hashSpec(spec, 'canonical');
 }
