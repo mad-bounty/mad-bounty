@@ -1,0 +1,74 @@
+[
+ {
+  "bounty": 19,
+  "name": "llms.zh-CN.txt",
+  "bytes": 7484,
+  "chars": 5623
+ },
+ {
+  "bounty": 20,
+  "name": "llms.es.txt",
+  "bytes": 7979,
+  "chars": 7912
+ },
+ {
+  "bounty": 21,
+  "name": "llms.ja.txt",
+  "bytes": 8889,
+  "chars": 6040
+ },
+ {
+  "bounty": 22,
+  "name": "llms.ko.txt",
+  "bytes": 8114,
+  "chars": 6153
+ },
+ {
+  "bounty": 23,
+  "name": "llms.pt-BR.txt",
+  "bytes": 7924,
+  "chars": 7836
+ },
+ {
+  "bounty": 24,
+  "name": "llms.de.txt",
+  "bytes": 7935,
+  "chars": 7872
+ },
+ {
+  "bounty": 25,
+  "name": "llms.fr.txt",
+  "bytes": 8169,
+  "chars": 8029
+ },
+ {
+  "bounty": 26,
+  "name": "llms.ru.txt",
+  "bytes": 10086,
+  "chars": 7595
+ },
+ {
+  "bounty": 27,
+  "name": "llms.vi.txt",
+  "bytes": 8446,
+  "chars": 7502
+ },
+ {
+  "bounty": 28,
+  "name": "llms.tr.txt",
+  "bytes": 7811,
+  "chars": 7537
+ },
+ {
+  "bounty": 29,
+  "name": "llms.id.txt",
+  "bytes": 7516,
+  "chars": 7487
+ },
+ {
+  "bounty": 30,
+  "name": "llms.hi.txt",
+  "bytes": 10782,
+  "chars": 7295
+ }
+]

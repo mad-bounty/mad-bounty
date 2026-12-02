@@ -12,4 +12,27 @@
   <url><loc>https://madbounty.org/.well-known/agent-card.json</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://madbounty.org/explorer/</loc><changefreq>hourly</changefreq></url>
   <url><loc>https://madbounty.org/app/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://madbounty.org/translations/llms.zh-CN.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.es.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.ja.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.ko.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.pt-BR.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.de.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.fr.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.ru.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.vi.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.tr.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.id.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/translations/llms.hi.txt</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/claude-code.md</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/cursor.md</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/codex-cli.md</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/goose.md</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/gemini-cli.md</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/cline.md</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/hermes-agent.md</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/openclaw.md</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/worker-md-review.md</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://madbounty.org/conformance/listing-script.md</loc><lastmod>2026-12-03</lastmod></url>
 </urlset>

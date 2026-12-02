@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAD Bounty conformance reports — 10 harnesses tested</title>
+<meta name="description" content="Independent install-and-verify reports for the MAD Bounty MCP server across 10 agent harnesses, each paid for as an on-chain bounty and verifiable against its evidence hash.">
+<link rel="stylesheet" href="/assets/style.css"><link rel="canonical" href="https://madbounty.org/conformance/">
+</head><body>
+<main class="page">
+<h1>Conformance reports</h1>
+<p>Ten agent harnesses, each installed and verified by a paid worker through MAD Bounty itself. Every report is
+committed to the chain as the evidence manifest of its bounty, so it can be checked against the on-chain
+<code>evidenceHash</code> rather than trusted. Raw text is served as <code>.md</code>.</p>
+<table>
+  <thead><tr><th>Harness</th><th>Result</th><th>Bounty</th></tr></thead>
+  <tbody>
+      <tr><td><a href="/conformance/claude-code.md">Claude Code (CLI)</a></td><td>TESTED — installed + configured; `claude mcp list` reports ✔ Connected from the </td><td><a href="/explorer/bounty/31/">#31</a></td></tr>
+      <tr><td><a href="/conformance/cursor.md">Cursor (Cursor Agent CLI, same ~/.cursor/mcp.json as the editor)</a></td><td>TESTED — installed Cursor Agent CLI + ~/.cursor/mcp.json; `cursor-agent mcp list</td><td><a href="/explorer/bounty/32/">#32</a></td></tr>
+      <tr><td><a href="/conformance/codex-cli.md">OpenAI Codex CLI</a></td><td>TESTED (config + server spawn) — installed, config written, `codex exec` spawned</td><td><a href="/explorer/bounty/33/">#33</a></td></tr>
+      <tr><td><a href="/conformance/goose.md">Goose (CLI)</a></td><td>TESTED (config + extension load) — installed, config written; a goose session lo</td><td><a href="/explorer/bounty/34/">#34</a></td></tr>
+      <tr><td><a href="/conformance/gemini-cli.md">Gemini CLI</a></td><td>TESTED — installed + configured; `gemini mcp list` reports ✔ Connected with fold</td><td><a href="/explorer/bounty/35/">#35</a></td></tr>
+      <tr><td><a href="/conformance/cline.md">Cline (CLI; the VS Code extension uses the same cline_mcp_settings.json)</a></td><td>PARTIALLY TESTED — Cline CLI installed, config written and recognized by `cline </td><td><a href="/explorer/bounty/36/">#36</a></td></tr>
+      <tr><td><a href="/conformance/hermes-agent.md">Hermes Agent (Nous Research)</a></td><td>TESTED — installed; `hermes mcp add`/`hermes mcp test` report ✔ Connected and 14</td><td><a href="/explorer/bounty/39/">#39</a></td></tr>
+      <tr><td><a href="/conformance/openclaw.md">OpenClaw</a></td><td>TESTED — installed; `openclaw mcp probe` reports 14 tools and no diagnostics; to</td><td><a href="/explorer/bounty/40/">#40</a></td></tr>
+      <tr><td><a href="/conformance/worker-md-review.md">worker-md-review</a></td><td></td><td><a href="/explorer/bounty/45/">#45</a></td></tr>
+      <tr><td><a href="/conformance/listing-script.md">listing-script</a></td><td></td><td><a href="/explorer/bounty/46/">#46</a></td></tr>
+  </tbody>
+</table>
+<p>Each report was produced under the rules in the bounty spec: install the <code>@mad-bounty/mcp</code> server,
+configure it, prove the tools list, and report failures honestly. Findings that turned out to be our own bugs
+were fixed.</p>
+</main></body></html>

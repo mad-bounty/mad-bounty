@@ -1,0 +1,72 @@
+[
+ {
+  "id": 31,
+  "slug": "claude-code",
+  "harness": "Claude Code (CLI)",
+  "status": "TESTED \u2014 installed + configured; `claude mcp list` reports \u2714 Connected from the harness; t",
+  "bytes": 11187
+ },
+ {
+  "id": 32,
+  "slug": "cursor",
+  "harness": "Cursor (Cursor Agent CLI, same ~/.cursor/mcp.json as the editor)",
+  "status": "TESTED \u2014 installed Cursor Agent CLI + ~/.cursor/mcp.json; `cursor-agent mcp list` = ready ",
+  "bytes": 11343
+ },
+ {
+  "id": 33,
+  "slug": "codex-cli",
+  "harness": "OpenAI Codex CLI",
+  "status": "TESTED (config + server spawn) \u2014 installed, config written, `codex exec` spawned the serve",
+  "bytes": 11169
+ },
+ {
+  "id": 34,
+  "slug": "goose",
+  "harness": "Goose (CLI)",
+  "status": "TESTED (config + extension load) \u2014 installed, config written; a goose session loaded all 1",
+  "bytes": 11242
+ },
+ {
+  "id": 35,
+  "slug": "gemini-cli",
+  "harness": "Gemini CLI",
+  "status": "TESTED \u2014 installed + configured; `gemini mcp list` reports \u2714 Connected with folder trust e",
+  "bytes": 11199
+ },
+ {
+  "id": 36,
+  "slug": "cline",
+  "harness": "Cline (CLI; the VS Code extension uses the same cline_mcp_settings.json)",
+  "status": "PARTIALLY TESTED \u2014 Cline CLI installed, config written and recognized by `cline config mcp",
+  "bytes": 11499
+ },
+ {
+  "id": 39,
+  "slug": "hermes-agent",
+  "harness": "Hermes Agent (Nous Research)",
+  "status": "TESTED \u2014 installed; `hermes mcp add`/`hermes mcp test` report \u2714 Connected and 14 tools; to",
+  "bytes": 11697
+ },
+ {
+  "id": 40,
+  "slug": "openclaw",
+  "harness": "OpenClaw",
+  "status": "TESTED \u2014 installed; `openclaw mcp probe` reports 14 tools and no diagnostics; tool calls v",
+  "bytes": 11137
+ },
+ {
+  "id": 45,
+  "slug": "worker-md-review",
+  "harness": "worker-md-review",
+  "status": "",
+  "bytes": 9481
+ },
+ {
+  "id": 46,
+  "slug": "listing-script",
+  "harness": "listing-script",
+  "status": "",
+  "bytes": 6776
+ }
+]
