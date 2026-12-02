@@ -1,26 +1,5 @@
 {
- "pending": [
-  {
-   "due": 1795757174,
-   "action": "timeout_after_extend",
-   "id": 7
-  },
-  {
-   "due": 1795757180,
-   "action": "finalize_refund",
-   "id": 8
-  },
-  {
-   "due": 1795757186,
-   "action": "finalize_burn",
-   "id": 9
-  },
-  {
-   "due": 1795761719,
-   "action": "finalize_burn",
-   "id": 17
-  }
- ],
+ "pending": [],
  "started": 1795670534,
  "core": "0xee475BEd2B635e2CFD998db8a42C1B5C115A935F",
  "fb_backup": {

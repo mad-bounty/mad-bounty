@@ -1,0 +1,106 @@
+============================================================================================================
+TABLE A: emission trajectory (36 epochs of 30d). p_mint = max(p_ref, TWAP).
+============================================================================================================
+
+[bear]  total fees $72  total emission $65  tokens minted 6,480 (0.00% of earned bucket)  final p_ref 0.0100  binding {'revenue': 36, 'bucket': 0}
+   ep      fees$    p_mint         B$         tokens  delivered$  bind
+    0          2    0.0100        1.8            180         1.4  revenue
+    6          2    0.0100        1.8            180         1.4  revenue
+   12          2    0.0100        1.8            180         1.4  revenue
+   18          2    0.0100        1.8            180         1.4  revenue
+   24          2    0.0100        1.8            180         1.4  revenue
+   30          2    0.0100        1.8            180         1.4  revenue
+   35          2    0.0100        1.8            180         1.4  revenue
+
+[base]  total fees $865,362  total emission $778,826  tokens minted 11,262,788 (1.73% of earned bucket)  final p_ref 0.0769  binding {'revenue': 36, 'bucket': 0}
+   ep      fees$    p_mint         B$         tokens  delivered$  bind
+    0        500    0.0100      450.0         45,000       450.0  revenue
+    6      1,907    0.0197    1,716.6         86,969     1,716.6  revenue
+   12      7,276    0.0390    6,548.4        168,080     6,548.4  revenue
+   18     27,756    0.0769   24,980.0        324,839    24,980.0  revenue
+   24     43,368    0.0769   39,031.3        507,561    39,031.3  revenue
+   30     43,368    0.0769   39,031.3        507,561    39,031.3  revenue
+   35     43,368    0.0769   39,031.3        507,561    39,031.3  revenue
+
+[bull]  total fees $159,578,188  total emission $143,620,369  tokens minted 48,964,010 (7.53% of earned bucket)  final p_ref 5.4280  binding {'revenue': 36, 'bucket': 0}
+   ep      fees$    p_mint         B$         tokens  delivered$  bind
+    0      8,000    0.0100    7,200.0        720,000     7,200.0  revenue
+    6     48,428    0.0483   43,584.8        902,973    43,584.8  revenue
+   12    293,154    0.2330  263,838.2      1,132,446   263,838.2  revenue
+   18  1,774,589    1.1246 1,597,130.2      1,420,234 1,597,130.2  revenue
+   24 10,742,378    5.4280 9,668,140.2      1,781,158 9,668,140.2  revenue
+   30 10,742,378    5.4280 9,668,140.2      1,781,158 9,668,140.2  revenue
+   35 10,742,378    5.4280 9,668,140.2      1,781,158 9,668,140.2  revenue
+
+============================================================================================================
+TABLE A2: pro-rata side buckets -- every earned token mints team 20/65, POL 10/65, insurance 5/65
+============================================================================================================
+  bear  earned          6,480  team         1,994 (20%)  POL          997  insurance          498  total supply          9,969 (0.00% of cap)
+  base  earned     11,262,788  team     3,465,473 (20%)  POL    1,732,737  insurance      866,368  total supply     17,327,366 (1.73% of cap)
+  bull  earned     48,964,010  team    15,065,849 (20%)  POL    7,532,925  insurance    3,766,462  total supply     75,329,246 (7.53% of cap)
+  genesis-premine alternative: team 200,000,000 at t=0 vs earned above -> team share would be bear 57%, base 55%, bull 50%
+
+============================================================================================================
+TABLE B: annualised emission at steady state ($/yr) and as a share of fees
+============================================================================================================
+  bear  last-12-epoch emission $          22/yr   fees $          24/yr   ratio 90.00%
+  base  last-12-epoch emission $     468,375/yr   fees $     520,417/yr   ratio 90.00%
+  bull  last-12-epoch emission $ 116,017,683/yr   fees $ 128,908,536/yr   ratio 90.00%
+
+============================================================================================================
+TABLE C: farm margin for a one-contract self-dealer (R2 path 1). Fee retained by protocol.
+============================================================================================================
+        R$    fee f$    gas$   credit$   emit B$  realised@mkt$      P&L$     P&L%
+         1     0.050  0.0035     0.050     0.045          0.045    -0.009  -17.00%   (fee 500bps)
+         1     0.035  0.0035     0.035     0.032          0.032    -0.007  -20.00%   (fee 350bps)
+        10     0.500  0.0035     0.500     0.450          0.450    -0.053  -10.70%   (fee 500bps)
+        10     0.350  0.0035     0.350     0.315          0.315    -0.038  -11.00%   (fee 350bps)
+       100     5.000  0.0035     5.000     4.500          4.500    -0.503  -10.07%   (fee 500bps)
+       100     3.500  0.0035     3.500     3.150          3.150    -0.354  -10.10%   (fee 350bps)
+     1,000    50.000  0.0035    50.000    45.000         45.000    -5.003  -10.01%   (fee 500bps)
+     1,000    35.000  0.0035    35.000    31.500         31.500    -3.503  -10.01%   (fee 350bps)
+    25,000 1,250.000  0.0035 1,250.000 1,125.000      1,125.000  -125.004  -10.00%   (fee 500bps)
+    25,000   875.000  0.0035   875.000   787.500        787.500   -87.504  -10.00%   (fee 350bps)
+  note: realised is capped at B because p_mint >= market TWAP. Loss floor = (1-beta)*f = 10% of fee.
+
+  break-even market multiple of p_mint, by fee rate:
+    fee 500bps -> P must exceed 1.1111x p_mint to profit (11.1% appreciation)
+    fee 350bps -> P must exceed 1.1111x p_mint to profit (11.1% appreciation)
+
+  thin-pool reality check: realised value if selling B$ of tokens into POL of depth X (CPMM, 30bps):
+    POL $    5,000 USDC -> receives $    4.48 of $4.50  (99.6%)  realised P&L on f=$5: $  -0.52
+    POL $   25,000 USDC -> receives $    4.49 of $4.50  (99.7%)  realised P&L on f=$5: $  -0.51
+    POL $  100,000 USDC -> receives $    4.49 of $4.50  (99.7%)  realised P&L on f=$5: $  -0.51
+    POL $1,000,000 USDC -> receives $    4.49 of $4.50  (99.7%)  realised P&L on f=$5: $  -0.51
+
+============================================================================================================
+TABLE D: cost to crash a full-range CPMM pool's price by factor c (sell MAD in)
+============================================================================================================
+   USDC depth X$      c=1.5        c=2        c=4       c=10   (loss in USDC to the attacker)
+           5,000        206        607      2,500      7,393
+          25,000      1,031      3,033     12,500     36,963
+         100,000      4,124     12,132     50,000    147,851
+       1,000,000     41,241    121,320    500,000  1,478,505
+  but p_mint >= p_ref and p_ref ratchets UP, so a crash below p_ref is inert for minting:
+  token count per epoch is bounded by B_e / p_ref, and p_ref never decreases. Down-manipulation
+  therefore cannot increase emission beyond the genesis ratio (100 MAD per USD).
+
+============================================================================================================
+TABLE E: bound checks
+============================================================================================================
+  max tokens ever mintable per $1 of emission budget = 1/P0 = 100 MAD/USD (forever)
+  earned bucket at P0 is worth $6,500,000; at P0 it needs $7,222,222 of lifetime fees
+  65% bucket / 20% team / 10% POL / 5% insurance; sellable premine = team only = 20%
+  bucket exhaustion in the BULL case leaves 601,035,990 MAD unminted (92.5%) -- never reallocated (invariant 10)
+
+============================================================================================================
+TABLE F: is a MAD bond cheaper than a USDC bond? (v1-style deposit = max(1, 2%*R))
+============================================================================================================
+        R$  USDC bond$  MAD bond (100/500/2000)  discount $   MAD bond wins if
+         1        1.00                      100       0.015        P < $0.0101
+        10        1.00                      500       0.150        P < $0.0023
+       100        2.00                      500       1.500        P < $0.0070
+     1,000       20.00                    2,000      15.000        P < $0.0175
+    25,000      500.00                    2,000     375.000        P < $0.4375
+  => at genesis P0=$0.01 the MAD bond is competitive up to R~$100; above that the flat tier
+     under-prices the bond, and the fee discount alone does not carry it. State this limit.

@@ -1,0 +1,35 @@
+====================================================================================================
+TABLE G: steady fees, all recipients sell immediately (worst case). 36 epochs.
+====================================================================================================
+    F/epoch  beta    LP  burn    seed$  bond |  end price   end pool$ eff. rebate
+      5,000  0.90  0.60  0.00   25,000  0.00 |    0.00126      94,281       21.5%
+      5,000  0.50  0.60  0.00   25,000  0.00 |    0.00223     100,244       18.2%
+      5,000  0.50  0.60  0.00   25,000  0.10 |    0.00340     108,979       23.3%
+      5,000  0.30  0.60  0.00   25,000  0.10 |    0.00521     116,522       19.2%
+      5,000  0.50  0.30  0.20   25,000  0.10 |    0.00602      70,929       34.5%
+     50,000  0.50  0.60  0.00   25,000  0.10 |    0.00248   1,014,551       15.0%
+     50,000  0.50  0.30  0.20   25,000  0.10 |    0.00571     571,259       29.7%
+        500  0.50  0.60  0.00   25,000  0.10 |    0.00671      30,365       40.2%
+        500  0.50  0.60  0.00        0  0.10 |    0.00224      10,309       12.7%
+
+  trace (F=$5k, beta .5, LP .6, seed $25k, bond .10):
+    ep  0 price   0.00871  p_mint  0.01000  pool USDC       26,132  rebate realised/fee this epoch  47.4%
+    ep  6 price   0.00552  p_mint  0.01000  pool USDC       36,895  rebate realised/fee this epoch  28.6%
+    ep 12 price   0.00450  p_mint  0.01000  pool USDC       50,423  rebate realised/fee this epoch  23.0%
+    ep 18 price   0.00401  p_mint  0.01000  pool USDC       65,037  rebate realised/fee this epoch  20.3%
+    ep 24 price   0.00372  p_mint  0.01000  pool USDC       80,235  rebate realised/fee this epoch  18.7%
+    ep 30 price   0.00352  p_mint  0.01000  pool USDC       95,804  rebate realised/fee this epoch  17.7%
+    ep 35 price   0.00340  p_mint  0.01000  pool USDC      108,979  rebate realised/fee this epoch  17.1%
+
+  trace (F=$5k, beta .9, LP .6, seed $25k, no bond demand) -- the original draft:
+    ep  0 price   0.00743  p_mint  0.01000  pool USDC       24,133  rebate realised/fee this epoch  77.3%
+    ep  6 price   0.00302  p_mint  0.01000  pool USDC       29,964  rebate realised/fee this epoch  28.4%
+    ep 12 price   0.00209  p_mint  0.01000  pool USDC       41,290  rebate realised/fee this epoch  19.2%
+    ep 18 price   0.00170  p_mint  0.01000  pool USDC       54,242  rebate realised/fee this epoch  15.5%
+    ep 24 price   0.00148  p_mint  0.01000  pool USDC       67,982  rebate realised/fee this epoch  13.4%
+    ep 30 price   0.00134  p_mint  0.01000  pool USDC       82,193  rebate realised/fee this epoch  12.1%
+    ep 35 price   0.00126  p_mint  0.01000  pool USDC       94,281  rebate realised/fee this epoch  11.3%
+
+Reading: 'eff. rebate' = USDC the recipients actually extracted per $1 of fee paid. It must stay < 1
+for the anti-farm property to hold at the realised (not reference) price, and the pool must not
+trend to zero. Farming P&L at realised value = eff.rebate - 1 (always negative if eff.rebate < 1).

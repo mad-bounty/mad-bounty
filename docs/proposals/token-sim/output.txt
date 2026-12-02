@@ -1,0 +1,48 @@
+== 1. Sybil splitting: weight = fee^a, pool shared pro-rata ==
+  a=1.0: attacker split into   1 addrs -> share 50.0% (fee share is 50.0%)
+  a=1.0: attacker split into  10 addrs -> share 50.0% (fee share is 50.0%)
+  a=1.0: attacker split into 100 addrs -> share 50.0% (fee share is 50.0%)
+  a=0.7: attacker split into   1 addrs -> share 28.9% (fee share is 50.0%)
+  a=0.7: attacker split into  10 addrs -> share 44.8% (fee share is 50.0%)
+  a=0.7: attacker split into 100 addrs -> share 61.8% (fee share is 50.0%)
+  a=0.5: attacker split into   1 addrs -> share 18.3% (fee share is 50.0%)
+  a=0.5: attacker split into  10 addrs -> share 41.4% (fee share is 50.0%)
+  a=0.5: attacker split into 100 addrs -> share 69.1% (fee share is 50.0%)
+
+== 2. Epoch mint: tokens_k = f_k * min(RMAX, E/sum_f) ==
+  honest fees $    50 + wash fees $     0: price $0.00100/MAD, minted      50,000, washer buys           0 MAD for $0 (all of it to the vault)
+  honest fees $ 2,000 + wash fees $     0: price $0.00100/MAD, minted   2,000,000, washer buys           0 MAD for $0 (all of it to the vault)
+  honest fees $ 2,000 + wash fees $ 5,000: price $0.00200/MAD, minted   3,500,000, washer buys   2,500,000 MAD for $5,000 (all of it to the vault)
+  honest fees $ 2,000 + wash fees $50,000: price $0.01486/MAD, minted   3,500,000, washer buys   3,365,385 MAD for $50,000 (all of it to the vault)
+  honest fees $20,000 + wash fees $     0: price $0.00571/MAD, minted   3,500,000, washer buys           0 MAD for $0 (all of it to the vault)
+
+== 3. Washer P&L in genesis: pays fee f per $ at clearing price p_mint, later sells at market p ==
+  profit per $1 fee = p/p_mint - 1  -> positive only if market later > mint clearing price (it is a purchase, not a faucet)
+
+== 4. Graduation: Genesis holders dump into the protocol-owned pool (vault U = 100% of fees) ==
+  all minted at floor, pool capped 150M: pool 150M MAD at $0.00167; 25% of 250M sold -> takes $   73,529 (29% of fees paid), price falls to 50% of seed
+  all minted at floor, pool capped 150M: pool 150M MAD at $0.00167; 50% of 250M sold -> takes $  113,636 (45% of fees paid), price falls to 30% of seed
+  all minted at floor, pool capped 150M: pool 150M MAD at $0.00167; 100% of 250M sold -> takes $  156,250 (62% of fees paid), price falls to 14% of seed
+  seed price = average mint price: pool 100M MAD at $0.00250; 25% of 100M sold -> takes $   50,000 (20% of fees paid), price falls to 64% of seed
+  seed price = average mint price: pool 100M MAD at $0.00250; 50% of 100M sold -> takes $   83,333 (33% of fees paid), price falls to 44% of seed
+  seed price = average mint price: pool 100M MAD at $0.00250; 100% of 100M sold -> takes $  125,000 (50% of fees paid), price falls to 25% of seed
+  seed price = 3x average mint price: pool 33M MAD at $0.00750; 25% of 100M sold -> takes $  107,143 (43% of fees paid), price falls to 33% of seed
+  seed price = 3x average mint price: pool 33M MAD at $0.00750; 50% of 100M sold -> takes $  150,000 (60% of fees paid), price falls to 16% of seed
+  seed price = 3x average mint price: pool 33M MAD at $0.00750; 100% of 100M sold -> takes $  187,500 (75% of fees paid), price falls to 6% of seed
+
+== 5. Old proposal baseline (per-$-escrowed mint + $10k treasury pool), for contrast ==
+  optimal farm N=49,000,000 tokens, cost $196, extracts $9,800 of $10,000
+
+== 6. Steady state sinks vs GMV (post-graduation) ==
+  assumptions: fee 5%; 50% of fees buy+burn; rebate 40% of fee at TWAP; avg 5 days in escrow;
+  verifier bond 3x open interest judged, 50% of GMV via bonded verifiers; worker standing bond = 1x concurrent claims,
+  30% of GMV via bond-gated bounties; MAD counted at 50% haircut
+  GMV $    1,000,000/yr: fees $     50,000 | burn $     25,000/yr | rebate mint $     20,000/yr | net burn $     5,000/yr | locked bonds $     49,315 (verifier $41,096, worker $8,219)
+  GMV $   10,000,000/yr: fees $    500,000 | burn $    250,000/yr | rebate mint $    200,000/yr | net burn $    50,000/yr | locked bonds $    493,151 (verifier $410,959, worker $82,192)
+  GMV $  100,000,000/yr: fees $  5,000,000 | burn $  2,500,000/yr | rebate mint $  2,000,000/yr | net burn $   500,000/yr | locked bonds $  4,931,507 (verifier $4,109,589, worker $821,918)
+  GMV $1,000,000,000/yr: fees $ 50,000,000 | burn $ 25,000,000/yr | rebate mint $ 20,000,000/yr | net burn $ 5,000,000/yr | locked bonds $ 49,315,068 (verifier $41,095,890, worker $8,219,178)
+
+== 7. Security capacity (Augur-style): corrupt-verdict gain must be < bond at risk ==
+  bonded MAD value $    100,000 at 50% haircut and 3x cover -> safely judges $    16,667 of concurrent escrow
+  bonded MAD value $  1,000,000 at 50% haircut and 3x cover -> safely judges $   166,667 of concurrent escrow
+  bonded MAD value $ 10,000,000 at 50% haircut and 3x cover -> safely judges $ 1,666,667 of concurrent escrow

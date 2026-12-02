@@ -1,0 +1,366 @@
+
+================================================================================================================
+TABLE A: three scenarios, 36 x 30d epochs. beta 1.25 -> 0.30 at the first stop condition.
+================================================================================================================
+  bootstrap  beta 1.25  LP 1.00  ops 0    vsub 0   guar 0   burn 0    p_mint >= close    vest 90d
+  glide(3)   beta 0.60  LP 0.80  ops 0    vsub .10 guar 0   burn .10  p_mint >= close    vest 90d
+  steady     beta 0.30  LP 0.20  ops .10  vsub .30 guar .20 burn .20  p_mint >= close/2  vest 90d
+  splitting 80/20 in every phase. the rebate is beta x 0.80: 1.00 boot, 0.48 glide, 0.24 steady.
+
+[bear]  organic external buy = 0.0 * F each epoch
+    ep  0 boot F $         2 open  0.0100 p_mint  0.0100 mint       250 close  0.0100 POL $    25,002
+    ep  4 boot F $         2 open  0.0100 p_mint  0.0100 mint       250 close  0.0100 POL $    25,002
+    ep  8 boot F $         2 open  0.0100 p_mint  0.0100 mint       250 close  0.0100 POL $    25,002
+    ep  9 boot F $         2 open  0.0100 p_mint  0.0100 mint       250 close  0.0100 POL $    25,002
+    ep 12 boot F $         2 open  0.0100 p_mint  0.0100 mint       250 close  0.0100 POL $    25,002
+    ep 18 glid F $         2 open  0.0100 p_mint  0.0100 mint       120 close  0.0100 POL $    25,002
+    ep 24 stea F $         2 open  0.0100 p_mint  0.0100 mint        60 close  0.0100 POL $    25,004
+    ep 30 stea F $         2 open  0.0100 p_mint  0.0100 mint        60 close  0.0100 POL $    25,006
+    ep 35 stea F $         2 open  0.0100 p_mint  0.0100 mint        60 close  0.0100 POL $    25,007
+  bootstrap 18 epochs, stop = 18-month timer, minted 4,979 MAD = 0.1% of the 8M cap
+  totals  fees $72   earned 4,559 MAD   team 1,140 MAD
+  end     price $0.01001   POL $25,007   seller cash 63.1% of fees
+
+[base]  organic external buy = 0.1 * F each epoch
+    ep  0 boot F $       500 open  0.0100 p_mint  0.0104 mint    59,842 close  0.0104 POL $    25,550
+    ep  4 boot F $     1,221 open  0.0103 p_mint  0.0114 mint   133,675 close  0.0114 POL $    26,721
+    ep  8 boot F $     2,980 open  0.0112 p_mint  0.0142 mint   262,540 close  0.0142 POL $    29,818
+    ep  9 glid F $     3,725 open  0.0117 p_mint  0.0152 mint   147,339 close  0.0152 POL $    30,841
+    ep 12 stea F $     7,276 open  0.0175 p_mint  0.0195 mint   112,206 close  0.0216 POL $    36,814
+    ep 18 stea F $    27,756 open  0.0554 p_mint  0.0684 mint    63,993 close  0.0845 POL $    72,964
+    ep 24 stea F $    43,368 open  0.3121 p_mint  0.3602 mint    27,023 close  0.4157 POL $   162,222
+    ep 30 stea F $    43,368 open  0.7054 p_mint  0.7775 mint    16,733 close  0.8571 POL $   233,280
+    ep 35 stea F $    43,368 open  1.1102 p_mint  1.2007 mint    10,836 close  1.2985 POL $   287,403
+  bootstrap 9 epochs, stop = gate 2 (run-rate $29,087/yr), minted 1,910,321 MAD = 23.9% of the 8M cap
+  totals  fees $865,362   earned 2,209,958 MAD   team 552,490 MAD
+  end     price $1.20259   POL $276,602   seller cash 22.3% of fees
+
+[bull]  organic external buy = 0.3 * F each epoch
+    ep  0 boot F $     8,000 open  0.0100 p_mint  0.0200 mint   499,204 close  0.0200 POL $    35,400
+    ep  4 boot F $    26,572 open  0.0434 p_mint  0.1195 mint   277,863 close  0.1195 POL $    86,786
+    ep  8 boot F $    88,259 open  0.3472 p_mint  1.0899 mint   101,220 close  1.0899 POL $   263,170
+    ep  9 boot F $   119,150 open  0.6117 p_mint  1.9470 mint    76,496 close  1.9470 POL $   352,120
+    ep 12 boot F $   293,154 open  3.5028 p_mint 11.3932 mint    32,163 close 11.3932 POL $   854,621
+    ep 18 glid F $ 1,774,589 open 123.8860 p_mint 379.3524 mint     2,807 close 379.3524 POL $ 4,964,497
+    ep 24 stea F $10,742,378 open 4864.0866 p_mint 6911.2452 mint       220 close 9819.9958 POL $25,356,556
+    ep 30 stea F $10,742,378 open 37625.6147 p_mint 43305.7190 mint        74 close 49843.3133 POL $57,252,524
+    ep 35 stea F $10,742,378 open 81848.0947 p_mint 90215.9293 mint        36 close 99439.2592 POL $80,958,633
+  bootstrap 18 epochs, stop = 18-month timer, minted 2,898,171 MAD = 36.2% of the 8M cap
+  totals  fees $159,578,188   earned 2,317,165 MAD   team 579,291 MAD
+  end     price $92818.88763   POL $78,221,204   seller cash 24.2% of fees
+
+================================================================================================================
+TABLE A2: full 36-epoch trajectory, every epoch
+================================================================================================================
+
+  [base]
+     ep phase           fees $     p_mint    mint MAD      close        POL $  ramp
+      0 bootstrap          500    0.01044      59,842    0.01044       25,550  1.00
+      1 bootstrap          625    0.01061      73,664    0.01061       25,749  1.00
+      2 bootstrap          781    0.01081      90,326    0.01081       26,000  1.00
+      3 bootstrap          977    0.01108     110,219    0.01108       26,317  1.00
+      4 bootstrap        1,221    0.01141     133,675    0.01141       26,721  1.00
+      5 bootstrap        1,526    0.01185     160,892    0.01185       27,236  1.00
+      6 bootstrap        1,907    0.01243     191,822    0.01243       27,893  1.00
+      7 bootstrap        2,384    0.01319     226,032    0.01319       28,735  1.00
+      8 bootstrap        2,980    0.01419     262,540    0.01419       29,818  1.00
+      9 glide            3,725    0.01517     147,339    0.01517       30,841  1.00
+     10 glide            4,657    0.01822     153,317    0.01822       33,813  1.00
+     11 steady           5,821    0.01751      99,752    0.01911       34,632  1.00
+     12 steady           7,276    0.01945     112,206    0.02158       36,814  1.00
+     13 steady           9,095    0.02201     107,746    0.02487       39,526  0.87
+     14 steady          11,369    0.02577     100,559    0.02967       43,183  0.76
+     15 steady          14,211    0.03126      92,189    0.03668       48,033  0.68
+     16 steady          17,764    0.03929      83,016    0.04695       54,361  0.61
+     17 steady          22,204    0.05106      73,476    0.06206       62,523  0.56
+     18 steady          27,756    0.06841      63,993    0.08445       72,964  0.53
+     19 steady          34,694    0.09421      54,926    0.11789       86,241  0.50
+     20 steady          43,368    0.13284      46,544    0.16819      103,052  0.48
+     21 steady          43,368    0.18280      39,009    0.22354      118,849  0.55
+     22 steady          43,368    0.23793      33,782    0.28381      133,963  0.62
+     23 steady          43,368    0.29733      29,949    0.34812      148,412  0.68
+     24 steady          43,368    0.36019      27,023    0.41568      162,222  0.75
+     25 steady          43,368    0.42581      24,717    0.48578      175,416  0.81
+     26 steady          43,368    0.49356      22,857    0.55780      188,019  0.87
+     27 steady          43,368    0.56288      21,325    0.63120      200,055  0.92
+     28 steady          43,368    0.63327      20,044    0.70548      211,550  0.98
+     29 steady          43,368    0.70432      18,472    0.78024      222,527  1.00
+     30 steady          43,368    0.77754      16,733    0.85709      233,280  1.00
+     31 steady          43,368    0.85455      15,225    0.93775      244,060  1.00
+     32 steady          43,368    0.93536      13,909    1.02221      254,864  1.00
+     33 steady          43,368    1.01998      12,756    1.11049      265,690  1.00
+     34 steady          43,368    1.10841      11,738    1.20258      276,537  1.00
+     35 steady          43,368    1.20065      10,836    1.29849      287,403  1.00
+
+  [bear]
+     ep phase           fees $     p_mint    mint MAD      close        POL $  ramp
+      0 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+      1 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+      2 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+      3 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+      4 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+      5 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+      6 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+      7 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+      8 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+      9 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+     10 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+     11 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+     12 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+     13 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+     14 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+     15 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+     16 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+     17 bootstrap            2    0.01000         250    0.01000       25,002  1.00
+     18 glide                2    0.01000         120    0.01000       25,002  1.00
+     19 glide                2    0.01000         120    0.01000       25,003  1.00
+     20 steady               2    0.01000          60    0.01000       25,003  1.00
+     21 steady               2    0.01000          60    0.01000       25,003  1.00
+     22 steady               2    0.01000          60    0.01000       25,003  1.00
+     23 steady               2    0.01000          60    0.01000       25,004  1.00
+     24 steady               2    0.01000          60    0.01000       25,004  1.00
+     25 steady               2    0.01000          60    0.01000       25,004  1.00
+     26 steady               2    0.01000          60    0.01000       25,005  1.00
+     27 steady               2    0.01000          60    0.01000       25,005  1.00
+     28 steady               2    0.01000          60    0.01000       25,005  1.00
+     29 steady               2    0.01000          60    0.01000       25,005  1.00
+     30 steady               2    0.01000          60    0.01000       25,006  1.00
+     31 steady               2    0.01000          60    0.01000       25,006  1.00
+     32 steady               2    0.01000          60    0.01001       25,006  1.00
+     33 steady               2    0.01000          60    0.01001       25,007  1.00
+     34 steady               2    0.01001          60    0.01001       25,007  1.00
+     35 steady               2    0.01001          60    0.01001       25,007  1.00
+
+  [bull]
+     ep phase           fees $     p_mint    mint MAD      close        POL $  ramp
+      0 bootstrap        8,000    0.02003     499,204    0.02003       35,400  1.00
+      1 bootstrap       10,800    0.02941     458,962    0.02941       42,931  1.00
+      2 bootstrap       14,580    0.04522     403,030    0.04522       53,276  1.00
+      3 bootstrap       19,683    0.07233     340,145    0.07233       67,444  1.00
+      4 bootstrap       26,572    0.11954     277,863    0.11954       86,786  1.00
+      5 bootstrap       35,872    0.20269     221,231    0.20269      113,124  1.00
+      6 bootstrap       48,428    0.35045     172,733    0.35045      148,906  1.00
+      7 bootstrap       65,377    0.61479     132,925    0.61479      197,436  1.00
+      8 bootstrap       88,259    1.08995     101,220    1.08995      263,170  1.00
+      9 bootstrap      119,150    1.94699      76,496    1.94699      352,120  1.00
+     10 bootstrap      160,852    3.49663      57,503    3.49663      472,402  1.00
+     11 bootstrap      217,151    6.30339      43,062    6.30339      634,973  1.00
+     12 bootstrap      293,154   11.39322      32,163   11.39322      854,621  1.00
+     13 bootstrap      395,757   20.63100      23,978   20.63100    1,151,315  1.00
+     14 bootstrap      534,272   37.40693      17,853   37.40693    1,552,008  1.00
+     15 bootstrap      721,268   67.88461      13,281   67.88461    2,093,093  1.00
+     16 bootstrap      973,711  123.27067       9,874  123.27067    2,823,695  1.00
+     17 bootstrap    1,314,510  223.94159       7,337  223.94159    3,810,138  1.00
+     18 glide        1,774,589  379.35239       2,807  379.35239    4,964,497  1.00
+     19 glide        2,395,695  777.59030       1,849  777.59030    7,114,139  1.00
+     20 steady       3,234,189  789.15240         638 1080.27212    8,390,706  0.52
+     21 steady       4,366,155 1319.95665         497 1831.39363   10,931,134  0.50
+     22 steady       5,894,309 2257.15528         382 3164.18311   14,376,531  0.49
+     23 steady       7,957,317 3925.03922         291 5545.08202   19,042,814  0.48
+     24 steady      10,742,378 6911.24520         220 9819.99583   25,356,556  0.47
+     25 steady      10,742,378 11329.50149         166 14911.92693   31,261,819  0.58
+     26 steady      10,742,378 16562.99652         134 20791.14417   36,929,039  0.69
+     27 steady      10,742,378 22484.97879         113 27330.76442   42,355,998  0.79
+     28 steady      10,742,378 28981.87461          98 34417.83260   47,547,274  0.89
+     29 steady      10,742,378 35952.23860          88 41951.79900   52,510,043  0.98
+     30 steady      10,742,378 43305.71902          74 49843.31330   57,252,524  1.00
+     31 steady      10,742,378 51273.17540          63 58344.53430   61,959,076  1.00
+     32 steady      10,742,378 59946.02506          54 67553.06771   66,685,656  1.00
+     33 steady      10,742,378 69326.28104          46 77470.70927   71,429,283  1.00
+     34 steady      10,742,378 79415.73614          41 88098.99535   76,187,581  1.00
+     35 steady      10,742,378 90215.92932          36 99439.25921   80,958,633  1.00
+
+================================================================================================================
+TABLE B: the phase ledger. 'cash back' = USDC an earner realises per $1 of fee actually paid.
+================================================================================================================
+  scenario  boot ep  boot fees $  boot back  glide back   steady fees $  steady back              POL in -> out
+  bear           18           36      99.7%       47.9%              32        23.9%         $25,000 -> $25,007
+  base            9       12,901      93.6%       45.0%         844,079        21.0%        $25,000 -> $276,602
+  bull           18    5,047,398      74.3%       41.1%     150,360,506        22.1%     $25,000 -> $78,221,204
+  bootstrap target is 100%. what is missing is the earner's own price impact plus the 0.3% swap
+  fee -- the earner is paid in full at p_mint and loses only what its own sale costs the pool.
+
+================================================================================================================
+TABLE C: farm ledger per $1 of fee. one contract = poster + worker + verifier, in one tx.
+================================================================================================================
+  earner value = 0.80*beta at p_mint. h = USDC realised per $1 of that value.
+  scen   phase       beta      h  earner val  realised  outsider P&L   team P&L  outsider + 90d lock
+  bear   bootstrap   1.25  0.997       1.000     0.997        -0.003     +0.137                -0.003
+  bear   glide       0.60  0.997       0.480     0.479        -0.421     -0.354                -0.401
+  bear   steady      0.30  0.997       0.240     0.239        -0.461     -0.327                -0.438
+  base   bootstrap   1.25  0.936       1.000     0.936        -0.064     +0.068                -0.061
+  base   glide       0.60  0.939       0.480     0.450        -0.450     -0.386                -0.427
+  base   steady      0.30  1.075       0.195     0.210        -0.490     -0.361                -0.466
+  bull   bootstrap   1.25  0.743       1.000     0.743        -0.257     -0.152                -0.244
+  bull   glide       0.60  0.856       0.480     0.411        -0.489     -0.431                -0.465
+  bull   steady      0.30  1.131       0.195     0.221        -0.479     -0.348                -0.456
+  outsider = -1 (fee) + earner value x h + verifier subsidy (0 bootstrap, .30 steady).
+  team     = -1 + 0.8 x budget x h x PV(90d) + 0.2 x budget x h x PV(36mo) + ops + vsub.
+             the team is the only payer that captures BOTH slices of its own budget, so it is the
+             only line that can be positive in bootstrap. it is: the 20% tranche is a claim the team
+             did not have to buy. That is a real but PAPER gain -- see the closed-loop note below.
+  'incl. lock' prices the 90d vest at a 20%/yr cost of capital (4.9% of PV). the lock is SHORT
+  on purpose: a long lock is paid by the earliest adopters, who are the people this phase exists
+  to reward. 90d is the same in all three phases, so no phase transition penalises the past.
+  => bootstrap: outsider <= 0 at every size, and it gets worse as the farm gets bigger (TABLE D).
+
+================================================================================================================
+TABLE D: a lone wash loop, bootstrap only, organic demand 0. does size help or hurt the farmer?
+================================================================================================================
+  'hold' = the earner keeps the MAD (the allocation-capture question). 'sell' = it exits at once.
+    fee $/ep  cap hit  fees paid $     MAD held  cost/MAD   vs p0  sell: cash back   sell: P&L
+         100       no        1,800      167,281   0.01076   1.08x            99.3%       -0.7%
+         500       no        9,000      650,681   0.01383   1.38x            97.8%       -2.2%
+       1,000       no       18,000    1,014,736   0.01774   1.77x            96.1%       -3.9%
+       2,500       no       45,000    1,504,087   0.02992   2.99x            91.9%       -8.1%
+       5,000       no       90,000    1,737,899   0.05179   5.18x            87.4%      -12.6%
+      10,000       no      180,000    1,771,282   0.10162  10.16x            83.0%      -17.0%
+      25,000       no      450,000    1,488,494   0.30232  30.23x            78.9%      -21.1%
+      50,000       no      900,000    1,106,385   0.81346  81.35x            77.2%      -22.8%
+  cost/MAD = fees paid / MAD kept, i.e. the price a wash loop pays for its own allocation.
+  It converges on p_mint (the market) -- there is no discount. 'vs p0' < 1 means cheaper than
+  genesis; > 1 means the loop is paying above genesis, which is what a real buyer pays too.
+  'sell' is the exit: below 100% means the round trip loses money, and it loses MORE as the
+  farm grows, because the loop's own sale is the slippage. free, never profitable.
+
+================================================================================================================
+TABLE E: appreciation. every earner is locked 90d in every phase, then linear.
+================================================================================================================
+  P&L per $1 of fee = earner value x multiple x PV(lock) - 1, at a 20%/yr cost of capital.
+  phase        vest  multiple   earner val/$fee   at sale   P&L/$fee  whole-cap notional
+  bootstrap     90d        1x              1.00      0.95      -0.05              64,000
+  bootstrap     90d        3x              1.00      2.85      +1.85             192,000
+  bootstrap     90d       10x              1.00      9.51      +8.51             640,000
+  glide         90d        1x              0.48      0.46      -0.54              64,000
+  glide         90d        3x              0.48      1.37      +0.37             192,000
+  glide         90d       10x              0.48      4.56      +3.56             640,000
+  steady        90d        1x              0.24      0.23      -0.77              64,000
+  steady        90d        3x              0.24      0.68      -0.32             192,000
+  steady        90d       10x              0.24      2.28      +1.28             640,000
+  'whole-cap notional' = the earner slice of the cap (6,400,000 MAD) x p0 x M: the absolute
+  ceiling on what ONE address can extract if it captures 100% of the bootstrap earners' share.
+  It is paid by buyers at the sale price, not printed by the protocol, and it is bounded.
+  At 3x the bootstrap farmer nets +1.85 per $1 of fee; at 10x, +8.51. Those are the numbers to publish,
+  and they are a TRANSFER from buyers at $0.03 and $0.10, not a protocol liability.
+
+================================================================================================================
+TABLE I: referral, keyed to a new address's FIRST fee payment. is it farmable?
+================================================================================================================
+  design: referrer gets a share r of the referee's first fee, paid in MAD, drawn from the
+  bootstrap budget (not new supply), and only if the referee address has never paid a fee.
+  a self-referral is an address pair (A refers B, B pays its own first fee). the question is
+  whether the bonus exceeds the fee, because beta 1.25 already returns 1.00 of it.
+    r (share of 1st fee)   self-referral P&L/$fee   net if honest   farmable?
+                    0.00                   -0.060           -0.060         NO
+                    0.05                   -0.013           -0.013         NO
+                    0.10                   +0.034           +0.034        yes
+                    0.20                   +0.128           +0.128 YES - broken
+                    0.25                   +0.175           +0.175 YES - broken
+                    0.50                   +0.410           +0.410 YES - broken
+                    1.00                   +0.880           +0.880 YES - broken
+  => the bonus must satisfy r < 1/0.94 - 1 = 6.4% to stay non-profitable for a self-referrer.
+     at r = 0.05 the farm nets -0.01 per $1 of fee: not profitable, but only just.
+  the REAL problem is not profit, it is that a 5% bonus turns one address's first fee into two
+  addresses' worth of claim on the 8M cap while buying nothing. a first-fee bonus pays for a
+  payment that would have happened anyway (the payer already gets 100% back), so it cannot move
+  behaviour on the margin. RECOMMEND: exclude. the 100% rebate IS the referral programme.
+
+================================================================================================================
+TABLE J: who actually pays the 100% rebate. closed-loop accounting per scenario, bootstrap phase.
+================================================================================================================
+  The rebate is not printed money and not a protocol liability: it is a claim on the pool that
+  the fee USDC funded. The pool pays it in USDC; the MAD it absorbs stays locked forever.
+  scen   boot fees in $   to pool $  out to sellers $  pool delta $  % of fee recycled
+  bear               40          36                38            -2             94.5%
+  base           21,283      12,901            15,851        -2,950             74.5%
+  bull        9,217,682   8,217,003         5,464,184     2,752,819             59.3%
+  '% of fee recycled' is the honest headline: a bootstrap payer gets back that share of its fee
+  in USDC it can spend, and the rest of its value is MAD it still holds.
+  HONEST LIMIT: the pool delta is NEGATIVE in bear (-$2) and base (-$2,950, -14% of bootstrap
+  fees). the earner mints at p_mint and sells at the NEXT open, so in a rising phase it also
+  captures the appreciation, and the pool is the counterparty. That ~14% is not free: it is
+  repaid by steady-state routing, which puts LP .20 + burn .20 = 0.40 of every fee dollar in the
+  pool against a 0.21 earners' outflow. It is the price of a 100% rebate that is actually worth
+  100%, and it is the single number to watch after launch (see TABLE H and the doc's §4.7).
+
+================================================================================================================
+TABLE F: cap, supply, and where each scenario stops.
+================================================================================================================
+  bear  bootstrap       4,979 MAD ( 0.1% of cap)  36ep earned       4,559  team     1,140  total   2,505,699 = 2.506% of 100M
+        stop: 18-month timer   cap-binding epoch: never
+  base  bootstrap   1,910,321 MAD (23.9% of cap)  36ep earned   2,209,958  team   552,490  total   5,262,448 = 5.262% of 100M
+        stop: gate 2 (run-rate $29,087/yr)   cap-binding epoch: never
+  bull  bootstrap   2,898,171 MAD (36.2% of cap)  36ep earned   2,317,165  team   579,291  total   5,396,456 = 5.396% of 100M
+        stop: 18-month timer   cap-binding epoch: never
+  the 8M cap is worth $80,000 at p0. base case consumes 23.9% of it before gate 2 fires, so the TIMER ends
+  bootstrap in every plausible scenario and the cap only binds a wash loop. that is the design.
+
+================================================================================================================
+TABLE G: gates, rev 4. every trigger is an explorer read on canonical storage.
+================================================================================================================
+  LAUNCH GATE (stage 2 may ship) -- any ONE of A/B/C, AND the conjunction:
+    A  3 distinct external funders, each >= 1 Paid and >= $20 settled, rolling 90d
+       = $3.00 of fees at the $1 floor; the barrier is three other people, not cost
+    B  $1,000 of external fees cumulative = 556x the $1.80 lifetime total
+       = $20,000 of GMV at 5%, or 500 conformance receipts at $2, or 200 x $100 bounties
+       -- reachable, and it is the same order as 60 hand-delivered offers at a 5% close rate
+    C  one external design partner in WRITING plus >= $500 of its own escrow settled
+       a letter is not a gate; a letter plus $500 of their money is
+    conj: v2 core >= 30d on mainnet, no fund-freeze, MADReceipts v2 records >= 95% of settlements
+  INFRASTRUCTURE GATE (all five; only exits bootstrap EARLY -- the timer stops it anyway):
+    $25,000/yr external fee run-rate (trailing 90d x 4) = 13,889x today
+    >= 25% of settled volume judged by a level-2 bonded verifier
+    POL >= 2x trailing-90d fees
+    >= 100 ERC-8004 validation records written by the canonical core, from >= 10 distinct addresses
+    >= 90 days since the first bootstrap mint
+  rev 2 shipped ONE gate of $100,000/yr = 55,556x today, with no second path,
+  and it gated a bootstrap tool on already having the usage the tool exists to create.
+
+================================================================================================================
+TABLE H: rev 4 vs rev 3 on identical base-case fees, 36 epochs
+================================================================================================================
+  base end price     rev 3 $0.39800  ->  rev 4 $1.20259
+  base POL           rev 3 $419,430  ->  rev 4 $276,602
+  base seller cash   rev 3 24.4%     ->  rev 4 22.3% of fees
+  base MAD minted    rev 3 2,709,642 ->  rev 4 2,762,448
+  rev 4 pays a 100% rebate for 9-18 epochs and ~21-24% forever. rev 3 paid ~21% throughout and
+  spent the difference on price. They are different products: rev 4 spends it on acquisition.
+
+{
+ "bear": {
+  "boot_epochs": 18,
+  "grad_reason": "18-month timer",
+  "boot_tokens": 4979.19545981298,
+  "earned": 4559.115522153993,
+  "team": 1139.7788805384982,
+  "fees": 72.0,
+  "seller_usdc": 45.46036250491907,
+  "price": 0.010005434831982454,
+  "x": 25006.939637495074,
+  "clipped_any": false
+ },
+ "base": {
+  "boot_epochs": 9,
+  "grad_reason": "gate 2 (run-rate $29,087/yr)",
+  "boot_tokens": 1910321.092496904,
+  "earned": 2209958.384375861,
+  "team": 552489.5960939652,
+  "fees": 865361.7379884033,
+  "seller_usdc": 193010.22713300237,
+  "price": 1.2025863189693227,
+  "x": 276602.2901632777,
+  "clipped_any": false
+ },
+ "bull": {
+  "boot_epochs": 18,
+  "grad_reason": "18-month timer",
+  "boot_tokens": 2898170.82703086,
+  "earned": 2317164.788646391,
+  "team": 579291.1971615978,
+  "fees": 159578187.6941189,
+  "seller_usdc": 38622107.83318005,
+  "price": 92818.88762938227,
+  "x": 78221204.3235183,
+  "clipped_any": false
+ }
+}

@@ -1,0 +1,128 @@
+
+========================================================================================================
+TABLE A: 36 x 30d epochs. seed $25k USDC + 2.5M MAD at p0. TWAP endogenous; organic buy = k*F (bear 0, base .10, bull .30)
+========================================================================================================
+
+[bear]
+    ep  0 fees $          2 twap 0.01000 p_mint 0.01000 ramp 1.00 mint          60 end-price 0.01000 POL $      25,001 sellers got  23.9% of fee
+    ep  6 fees $          2 twap 0.01000 p_mint 0.01000 ramp 1.00 mint          60 end-price 0.01000 POL $      25,005 sellers got  23.9% of fee
+    ep 12 fees $          2 twap 0.01001 p_mint 0.01001 ramp 1.00 mint          60 end-price 0.01001 POL $      25,009 sellers got  23.9% of fee
+    ep 18 fees $          2 twap 0.01001 p_mint 0.01001 ramp 1.00 mint          60 end-price 0.01001 POL $      25,014 sellers got  23.9% of fee
+    ep 24 fees $          2 twap 0.01001 p_mint 0.01001 ramp 1.00 mint          60 end-price 0.01001 POL $      25,018 sellers got  23.9% of fee
+    ep 30 fees $          2 twap 0.01002 p_mint 0.01002 ramp 1.00 mint          60 end-price 0.01002 POL $      25,022 sellers got  23.9% of fee
+    ep 35 fees $          2 twap 0.01002 p_mint 0.01002 ramp 1.00 mint          60 end-price 0.01002 POL $      25,026 sellers got  23.9% of fee
+  totals: fees $            72  earned MAD          1,726 (0.0022% of the earned cap)  team MAD           432
+  end: price 0.01002  POL $      25,026  p_ref 0.01002  USDC actually extracted by sellers / fees = 23.9%
+
+[base]
+    ep  0 fees $        500 twap 0.01000 p_mint 0.01000 ramp 1.00 mint      15,000 end-price 0.01018 POL $      25,228 sellers got  24.5% of fee
+    ep  6 fees $      1,907 twap 0.01212 p_mint 0.01212 ramp 1.00 mint      47,216 end-price 0.01287 POL $      28,372 sellers got  25.9% of fee
+    ep 12 fees $      7,276 twap 0.02145 p_mint 0.02145 ramp 1.00 mint     101,758 end-price 0.02503 POL $      39,612 sellers got  29.4% of fee
+    ep 18 fees $     27,756 twap 0.04342 p_mint 0.04342 ramp 0.56 mint     107,073 end-price 0.05077 POL $      92,369 sellers got  16.4% of fee
+    ep 24 fees $     43,368 twap 0.09845 p_mint 0.09845 ramp 0.92 mint     121,693 end-price 0.10894 POL $     218,922 sellers got  25.6% of fee
+    ep 30 fees $     43,368 twap 0.21578 p_mint 0.21578 ramp 1.00 mint      60,295 end-price 0.24203 POL $     326,748 sellers got  27.8% of fee
+    ep 35 fees $     43,368 twap 0.36360 p_mint 0.36360 ramp 1.00 mint      35,783 end-price 0.39816 POL $     419,430 sellers got  26.9% of fee
+  totals: fees $       865,362  earned MAD      2,167,714 (2.7096% of the earned cap)  team MAD       541,928
+  end: price 0.39816  POL $     419,430  p_ref 0.36360  USDC actually extracted by sellers / fees = 24.4%
+
+[bull]
+    ep  0 fees $      8,000 twap 0.01000 p_mint 0.01000 ramp 0.62 mint     150,000 end-price 0.01258 POL $      30,617 sellers got  19.8% of fee
+    ep  6 fees $     48,428 twap 0.05497 p_mint 0.05497 ramp 0.45 mint     119,375 end-price 0.07659 POL $     145,270 sellers got  15.9% of fee
+    ep 12 fees $    293,154 twap 0.42726 p_mint 0.42726 ramp 0.43 mint      88,504 end-price 0.60594 POL $     849,031 sellers got  15.4% of fee
+    ep 18 fees $  1,774,589 twap 3.50402 p_mint 3.50402 ramp 0.43 mint      64,915 end-price 4.98089 POL $   5,116,562 sellers got  15.3% of fee
+    ep 24 fees $ 10,742,378 twap 28.93629 p_mint 28.93629 ramp 0.43 mint      47,547 end-price 41.14428 POL $  30,955,397 sellers got  15.3% of fee
+    ep 30 fees $ 10,742,378 twap 113.08247 p_mint 113.08247 ramp 1.00 mint      28,499 end-price 136.25794 POL $  72,065,969 sellers got  30.1% of fee
+    ep 35 fees $ 10,742,378 twap 253.11752 p_mint 253.11752 ramp 1.00 mint      12,732 end-price 288.44231 POL $ 104,961,473 sellers got  28.1% of fee
+  totals: fees $   159,578,188  earned MAD      2,120,245 (2.6503% of the earned cap)  team MAD       530,061
+  end: price 288.44231  POL $ 104,961,473  p_ref 253.11752  USDC actually extracted by sellers / fees = 24.2%
+
+[base-no-demand]
+    ep  0 fees $        500 twap 0.01000 p_mint 0.01000 ramp 1.00 mint      15,000 end-price 0.01014 POL $      25,178 sellers got  24.4% of fee
+    ep  6 fees $      1,907 twap 0.01164 p_mint 0.01164 ramp 1.00 mint      49,166 end-price 0.01221 POL $      27,635 sellers got  25.5% of fee
+    ep 12 fees $      7,276 twap 0.01853 p_mint 0.01853 ramp 0.94 mint     110,334 end-price 0.02000 POL $      36,582 sellers got  25.4% of fee
+    ep 18 fees $     27,756 twap 0.02974 p_mint 0.02974 ramp 0.50 mint     138,752 end-price 0.03364 POL $      81,519 sellers got  14.1% of fee
+    ep 24 fees $     43,368 twap 0.05671 p_mint 0.05671 ramp 0.80 mint     183,826 end-price 0.05937 POL $     190,634 sellers got  21.0% of fee
+    ep 30 fees $     43,368 twap 0.09454 p_mint 0.09454 ramp 1.00 mint     137,620 end-price 0.10484 POL $     276,874 sellers got  27.7% of fee
+    ep 35 fees $     43,368 twap 0.15206 p_mint 0.15206 ramp 1.00 mint      85,563 end-price 0.16537 POL $     348,026 sellers got  26.9% of fee
+  totals: fees $       865,362  earned MAD      3,216,420 (4.0205% of the earned cap)  team MAD       804,105
+  end: price 0.16537  POL $     348,026  p_ref 0.15206  USDC actually extracted by sellers / fees = 22.7%
+
+========================================================================================================
+TABLE B: annualised, last 12 epochs
+========================================================================================================
+  bear  emission $            7/yr   fees $           24/yr   ratio  30.0%
+  base  emission $      155,095/yr   fees $      520,417/yr   ratio  29.8%
+  bull  emission $   34,039,619/yr   fees $  128,908,536/yr   ratio  26.4%
+  base-no-demand emission $      151,362/yr   fees $      520,417/yr   ratio  29.1%
+
+========================================================================================================
+TABLE C: outsider farm P&L. the earner gets the 80% slice; cost per MAD = p_mint/(0.8*beta)
+========================================================================================================
+  market/p_ref    p_mint  cost/MAD      sale  per $1 fee        P&L
+          0.25   0.01000   0.03333   0.00250      0.0600     -94.0%
+          0.50   0.01000   0.03333   0.00500      0.1200     -88.0%
+          1.00   0.01000   0.03333   0.01000      0.2400     -76.0%
+          2.00   0.02000   0.06667   0.02000      0.2400     -76.0%
+          3.00   0.03000   0.10000   0.03000      0.2400     -76.0%
+         10.00   0.10000   0.33333   0.10000      0.2400     -76.0%
+  => cost/MAD = p_mint/(EARNED*beta) >= market/(EARNED*beta), so realised value is capped at EARNED*beta (24%) of the fee (verifier subsidy excluded: see Table E)
+     regardless of how fast the price runs. The first draft's p_mint=min(twap,2*p_ref) broke this
+     at market>2*p_ref (RT1 finding #1).
+
+========================================================================================================
+TABLE D: outsider farm if a 30% fee discount ever returned (it does not in rev3). realised <= EARNED*beta*fee
+========================================================================================================
+  R $      1 fee 500bps $   0.050  realised $   0.012  P&L $   -0.042 ( -83.0% of fee)
+  R $      1 fee 350bps $   0.035  realised $   0.008  P&L $   -0.030 ( -86.0% of fee)
+  R $     10 fee 500bps $   0.500  realised $   0.120  P&L $   -0.384 ( -76.7% of fee)
+  R $     10 fee 350bps $   0.350  realised $   0.084  P&L $   -0.270 ( -77.0% of fee)
+  R $    100 fee 500bps $   5.000  realised $   1.200  P&L $   -3.803 ( -76.1% of fee)
+  R $    100 fee 350bps $   3.500  realised $   0.840  P&L $   -2.663 ( -76.1% of fee)
+  R $  1,000 fee 500bps $  50.000  realised $  12.000  P&L $  -38.004 ( -76.0% of fee)
+  R $  1,000 fee 350bps $  35.000  realised $   8.400  P&L $  -26.604 ( -76.0% of fee)
+
+========================================================================================================
+TABLE E: self-deal ledgers, per $1 of fee (exclusion unenforceable on-chain, so assume the worst)
+========================================================================================================
+  outsider = poster+worker+verifier; team = same + ops share + team tranche. POL/insurance locked, valued 0.
+  bootstrap  outsider -0.460   team -0.300   (beta 0.3, verifier subsidy 0.3, ops 0.1)
+  steady     outsider -0.460   team -0.300   (beta 0.3, verifier subsidy 0.3, ops 0.1)
+  pinned rule: ops + vsub + beta <= 0.70 -> the TEAM loses >= 30% per wash dollar; outsider loses more.
+  check: 0.1 + 0.3 + 0.3 = 0.70
+
+========================================================================================================
+TABLE F: periphery worker stake (MADStakeGate, claimAuthorizer). Stake in TOKEN UNITS, no oracle.
+========================================================================================================
+  poster sets minStake in MAD at post (via gate config). Stake is per-worker, not per-bounty;
+  slashed 100% to burn on a Burned/Abandoned outcome the gate observes. Value at market = stake*price.
+  stake   1,000 MAD @ $0.005  = $    5.00 at risk per misbehaving worker
+  stake   1,000 MAD @ $0.01   = $   10.00 at risk per misbehaving worker
+  stake   1,000 MAD @ $0.04   = $   40.00 at risk per misbehaving worker
+  stake  10,000 MAD @ $0.005  = $   50.00 at risk per misbehaving worker
+  stake  10,000 MAD @ $0.01   = $  100.00 at risk per misbehaving worker
+  stake  10,000 MAD @ $0.04   = $  400.00 at risk per misbehaving worker
+  stake 100,000 MAD @ $0.005  = $  500.00 at risk per misbehaving worker
+  stake 100,000 MAD @ $0.01   = $1,000.00 at risk per misbehaving worker
+  stake 100,000 MAD @ $0.04   = $4,000.00 at risk per misbehaving worker
+  the poster, not an oracle, decides how many tokens are enough. Manipulating the price changes
+  nothing on-chain; it only changes what the poster chooses next time.
+
+========================================================================================================
+TABLE G: gates from §10, measured against what they can be faked for (R2 prices)
+========================================================================================================
+  fee run-rate $100k/yr              $100k of our own fees = $30k net loss (30% per wash dollar)    REAL - must be counterparty-diverse
+  10 distinct posters                $0.0535 per fake Paid; $1.07 per $1 of fee                     FAKEABLE - use external-only
+  20 distinct workers                $0.0535 each                                                   FAKEABLE - use external-only
+  level>=1 verifiers >=50% volume    $0: choose an adapter                                          WEAK - require level 2+
+  $25k LP commitment                 $25k real cash, locked forever                                 REAL
+
+========================================================================================================
+TABLE H: hard bounds
+========================================================================================================
+  supply cap                            100,000,000 MAD
+  earned cap (80%)                       80,000,000 MAD
+  genesis POL mint (locked forever)      2,500,000 MAD + $25,000
+  team share of every mint                    20%
+  worst-case tokens per $1 of budget = 1/P0 (p_mint >= p0 forever) = 100 MAD
+  base case 36-epoch mint                 2,167,714 MAD earned = 2,709,642 of 100,000,000 total supply
+  bull case 36-epoch mint                 2,120,245 MAD earned = 2,650,306 of 100,000,000 total supply

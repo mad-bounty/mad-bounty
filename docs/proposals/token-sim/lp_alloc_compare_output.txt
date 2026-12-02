@@ -1,0 +1,7 @@
+variant                                              end price    POL USDC  LP alloc MAD used  earner cash/$fee
+A rev2: LP 40%, half market-buys MAD leg (demand 0.10F)    0.0597     283,809                  0            20.1%
+A rev2: LP 40%, half market-buys MAD leg (demand 0.00F)    0.0230     224,149                  0            17.0%
+B LP 40%, paired from POL allocation (demand 0.10F)     0.0036     298,250         64,203,841            18.4%
+B LP 40%, paired from POL allocation (demand 0.00F)     0.0009     236,167        171,115,257            15.6%
+C LP 60%, paired from POL allocation (demand 0.10F)     0.0035     451,185        105,501,482            20.8%
+C LP 60%, paired from POL allocation (demand 0.00F)     0.0012     380,782        232,701,307            18.9%

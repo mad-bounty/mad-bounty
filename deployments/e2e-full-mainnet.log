@@ -166,3 +166,125 @@
 2026-11-27T10:13:06Z PASS #13 backup verdict after step  (0x508e1b547f1f0b1a63c60dab705ac78006b555ece933fecb9921e16a210fa167)
 2026-11-27T10:13:07Z PASS #13 state Paid  (Paid)
 2026-11-27T10:13:07Z ==== LATER done: 6 pass, 0 fail; 5 still pending, next due 2026-11-27 10:59 UTC
+2026-11-27T10:43:54Z ==== LATER phase (5 pending)
+2026-11-27T10:43:54Z ==== LATER done: 0 pass, 0 fail; 5 still pending, next due 2026-11-27 10:59 UTC
+2026-11-27T11:14:54Z ==== LATER phase (5 pending)
+2026-11-27T11:14:55Z PASS #5 reclaimAbandoned  (0xb010969ca96e297f7137d3116e9c5b1e09f88becdce996a3d492cf45c263cc28)
+2026-11-27T11:14:57Z PASS #5 state Open (reopened)  (Open)
+2026-11-27T11:14:58Z PASS #5 vault holds 1.0 USDC  (1.0)
+2026-11-27T11:14:59Z PASS #5 agent cancels reopened bounty  (0xda8aa22d9cd70565cf7229c43f329ba66121774f32884347d3194b5f28de1ff7)
+2026-11-27T11:15:00Z PASS #5 state Cancelled  (Cancelled)
+2026-11-27T11:15:02Z PASS #18 rejectUnproven  (0xe3c631341a5b41c3994828fa68e7680e061dc49f269e6ac530d5c2d7fdaa2d00)
+2026-11-27T11:15:03Z PASS #18 state Rejected  (Rejected)
+2026-11-27T11:15:03Z ==== LATER done: 7 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T11:45:55Z ==== LATER phase (4 pending)
+2026-11-27T11:45:55Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T12:16:54Z ==== LATER phase (4 pending)
+2026-11-27T12:16:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T12:47:55Z ==== LATER phase (4 pending)
+2026-11-27T12:47:55Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T13:18:55Z ==== LATER phase (4 pending)
+2026-11-27T13:18:55Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T13:49:54Z ==== LATER phase (4 pending)
+2026-11-27T13:49:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T14:20:54Z ==== LATER phase (4 pending)
+2026-11-27T14:20:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T14:51:54Z ==== LATER phase (4 pending)
+2026-11-27T14:51:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T15:22:54Z ==== LATER phase (4 pending)
+2026-11-27T15:22:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T15:53:54Z ==== LATER phase (4 pending)
+2026-11-27T15:53:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T16:24:54Z ==== LATER phase (4 pending)
+2026-11-27T16:24:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T16:55:54Z ==== LATER phase (4 pending)
+2026-11-27T16:55:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T17:26:54Z ==== LATER phase (4 pending)
+2026-11-27T17:26:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T17:57:54Z ==== LATER phase (4 pending)
+2026-11-27T17:57:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T18:28:54Z ==== LATER phase (4 pending)
+2026-11-27T18:28:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T18:59:54Z ==== LATER phase (4 pending)
+2026-11-27T18:59:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T19:30:55Z ==== LATER phase (4 pending)
+2026-11-27T19:30:55Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T20:01:54Z ==== LATER phase (4 pending)
+2026-11-27T20:01:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T20:32:54Z ==== LATER phase (4 pending)
+2026-11-27T20:32:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T21:03:54Z ==== LATER phase (4 pending)
+2026-11-27T21:03:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T21:34:54Z ==== LATER phase (4 pending)
+2026-11-27T21:34:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T22:05:55Z ==== LATER phase (4 pending)
+2026-11-27T22:05:55Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T22:36:54Z ==== LATER phase (4 pending)
+2026-11-27T22:36:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T23:07:55Z ==== LATER phase (4 pending)
+2026-11-27T23:07:55Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-27T23:38:54Z ==== LATER phase (4 pending)
+2026-11-27T23:38:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T00:09:55Z ==== LATER phase (4 pending)
+2026-11-28T00:09:55Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T00:40:54Z ==== LATER phase (4 pending)
+2026-11-28T00:40:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T01:11:54Z ==== LATER phase (4 pending)
+2026-11-28T01:11:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T01:42:54Z ==== LATER phase (4 pending)
+2026-11-28T01:42:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T02:13:54Z ==== LATER phase (4 pending)
+2026-11-28T02:13:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T02:44:54Z ==== LATER phase (4 pending)
+2026-11-28T02:44:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T03:15:55Z ==== LATER phase (4 pending)
+2026-11-28T03:15:55Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T03:46:54Z ==== LATER phase (4 pending)
+2026-11-28T03:46:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T04:17:55Z ==== LATER phase (4 pending)
+2026-11-28T04:17:55Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T04:48:54Z ==== LATER phase (4 pending)
+2026-11-28T04:48:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T05:19:54Z ==== LATER phase (4 pending)
+2026-11-28T05:19:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T05:50:54Z ==== LATER phase (4 pending)
+2026-11-28T05:50:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T06:21:54Z ==== LATER phase (4 pending)
+2026-11-28T06:21:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T06:52:54Z ==== LATER phase (4 pending)
+2026-11-28T06:52:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T07:23:54Z ==== LATER phase (4 pending)
+2026-11-28T07:23:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T07:54:54Z ==== LATER phase (4 pending)
+2026-11-28T07:54:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T08:25:54Z ==== LATER phase (4 pending)
+2026-11-28T08:25:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T08:56:54Z ==== LATER phase (4 pending)
+2026-11-28T08:56:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T09:27:54Z ==== LATER phase (4 pending)
+2026-11-28T09:27:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T09:58:54Z ==== LATER phase (4 pending)
+2026-11-28T09:58:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-28 10:02 UTC
+2026-11-28T10:29:55Z ==== LATER phase (4 pending)
+2026-11-28T10:29:55Z PASS #8 late verdict reverts TooLate
+2026-11-28T10:29:57Z PASS #8 payOnTimeout  (0xfe550b349394d4b6b35d396d4d716aeced795f7a753c2174f4a2ca0838d84b77)
+2026-11-28T10:29:58Z PASS #8 state Paid  (Paid)
+2026-11-28T10:29:59Z PASS #8 vault holds 0.0 USDC  (0.0)
+2026-11-28T10:30:00Z PASS #9 reverse after cooling reverts TooLate
+2026-11-28T10:30:02Z PASS #9 finalizeReject REFUND  (0xf894e9ae345f36b7e893b5e7f7942817ebbe180db8e3b627242f1838589dab39)
+2026-11-28T10:30:03Z PASS #9 state Refunded  (Refunded)
+2026-11-28T10:30:03Z PASS #9 agent refunded reward
+2026-11-28T10:30:04Z PASS #9 vault holds 0.0 USDC  (0.0)
+2026-11-28T10:30:07Z PASS #10 finalizeReject BURN  (0x90fd2d886dcb3c2e1d6514acf074c5accb22322d296989d04394e2413b47abc3)
+2026-11-28T10:30:08Z PASS #10 state Burned  (Burned)
+2026-11-28T10:30:09Z PASS #10 2 USDC sent to 0x…dEaD
+2026-11-28T10:30:13Z PASS #10 vault holds 0.0 USDC  (0.0)
+2026-11-28T10:30:13Z ==== LATER done: 13 pass, 0 fail; 1 still pending, next due 2026-11-28 11:17 UTC
+2026-11-28T11:00:55Z ==== LATER phase (1 pending)
+2026-11-28T11:00:55Z ==== LATER done: 0 pass, 0 fail; 1 still pending, next due 2026-11-28 11:17 UTC
+2026-11-28T11:31:54Z ==== LATER phase (1 pending)
+2026-11-28T11:31:56Z PASS #18 finalizeReject BURN  (0x38ef68d6627f87e892ebd848c89983b58cfaa78e113d962f2ad4ada6ab598ffb)
+2026-11-28T11:31:57Z PASS #18 state Burned  (Burned)
+2026-11-28T11:31:58Z PASS #18 2 USDC sent to 0x…dEaD
+2026-11-28T11:31:59Z PASS #18 vault holds 0.0 USDC  (0.0)
+2026-11-28T11:31:59Z ==== LATER done: 4 pass, 0 fail; 0 still pending

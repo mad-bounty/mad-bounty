@@ -490,3 +490,24 @@
 2026-11-26T23:52:54Z ==== LATER done: 0 pass, 0 fail; 4 still pending, next due 2026-11-27 05:26 UTC
 2026-11-26T23:52:54Z ==== LATER phase (0 pending)
 2026-11-26T23:52:54Z ==== LATER done: 0 pass, 0 fail; 0 still pending
+2026-11-27T07:00:55Z ==== LATER phase (4 pending)
+2026-11-27T07:00:56Z PASS #7 late verdict reverts TooLate
+2026-11-27T07:00:58Z PASS #7 payOnTimeout  (0x30b6e5b65812eb73aa0cf69deaf4e91ad9f69948a3699bd2394f6044252b4d76)
+2026-11-27T07:00:59Z PASS #7 state Paid  (Paid)
+2026-11-27T07:01:00Z PASS #7 vault holds 0.0 USDC  (0.0)
+2026-11-27T07:01:01Z PASS #8 reverse after cooling reverts TooLate
+2026-11-27T07:01:03Z PASS #8 finalizeReject REFUND  (0xa422a48d4344af499c5f587ab1783584f0d9f966bbfcdaf7e4fea9870dbb1ba9)
+2026-11-27T07:01:05Z PASS #8 state Refunded  (Refunded)
+2026-11-27T07:01:05Z PASS #8 agent refunded reward
+2026-11-27T07:01:07Z PASS #8 vault holds 0.0 USDC  (0.0)
+2026-11-27T07:01:09Z PASS #9 finalizeReject BURN  (0x2a0bdc9a24f9081a969fca48a7d183628201c073631dd2eb017c35f72d90ecef)
+2026-11-27T07:01:11Z PASS #9 state Burned  (Burned)
+2026-11-27T07:01:11Z PASS #9 2 USDC sent to 0x…dEaD
+2026-11-27T07:01:13Z PASS #9 vault holds 0.0 USDC  (0.0)
+2026-11-27T07:01:15Z PASS #17 finalizeReject BURN  (0xb5a528100930da6055b817ec1280d04db46f0fd696a323e51f2d880f5ae96b50)
+2026-11-27T07:01:16Z PASS #17 state Burned  (Burned)
+2026-11-27T07:01:17Z PASS #17 2 USDC sent to 0x…dEaD
+2026-11-27T07:01:18Z PASS #17 vault holds 0.0 USDC  (0.0)
+2026-11-27T07:01:18Z ==== LATER done: 17 pass, 0 fail; 0 still pending
+2026-11-27T07:01:18Z ==== LATER phase (0 pending)
+2026-11-27T07:01:18Z ==== LATER done: 0 pass, 0 fail; 0 still pending

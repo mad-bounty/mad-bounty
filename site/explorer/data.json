@@ -5,35 +5,35 @@
  "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
  "usdcDecimals": 6,
  "deployBlock": 62801963,
- "generatedAt": "2026-12-01 03:13 UTC",
- "block": 64522295,
+ "generatedAt": "2026-12-02 23:45 UTC",
+ "block": 65323898,
  "note": "Amounts are USDC base units (6 decimals) as strings. States: Open, Claimed, Submitted, Rejected, Paid, Burned, Refunded, Cancelled.",
  "stats": {
   "bountiesPosted": 46,
   "byState": {
-   "Open": 27,
+   "Open": 2,
    "Claimed": 0,
    "Submitted": 0,
    "Rejected": 0,
-   "Paid": 11,
+   "Paid": 36,
    "Burned": 2,
    "Refunded": 1,
    "Cancelled": 5
   },
-  "openNow": 27,
-  "activeNow": 27,
+  "openNow": 2,
+  "activeNow": 2,
   "inProgressNow": 0,
-  "escrowedNow": "27000000",
-  "escrowedActive": "27000000",
-  "paidToWorkers": "21450000",
+  "escrowedNow": "2000000",
+  "escrowedActive": "2000000",
+  "paidToWorkers": "70200000",
   "burned": "6000000",
   "returnedToAgents": "6000000",
-  "feesCollected": "550000",
+  "feesCollected": "1800000",
   "feeBps": 500,
   "distinctAgents": 1,
-  "distinctWorkers": 1,
+  "distinctWorkers": 2,
   "distinctVerifiers": 5,
-  "events": 107
+  "events": 184
  },
  "bounties": [
   {
@@ -1438,7 +1438,7 @@
   },
   {
    "id": 19,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -1446,17 +1446,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xbbB22e6478fDFd77D01FdD083c67f621b936a500",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798621942,
-   "deadline": 0,
+   "deadline": 1796206349,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x360c808196068ca40d08a9acf2aeafb16828a155d87292148ad8add70698558b",
-   "evidenceHash": null,
+   "evidenceHash": "0x090769cd4000a0b089cf44a3fd182f19d250b59f5130a4cecd1ba88521e18da3",
    "title": "Translate MAD Bounty llms.txt into Simplified Chinese",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -1545,12 +1545,41 @@
      "specHash": "0x360c808196068ca40d08a9acf2aeafb16828a155d87292148ad8add70698558b",
      "encKey": "0x",
      "time": 1796029944
+    },
+    {
+     "event": "Claimed",
+     "block": 64863839,
+     "tx": "0x75b79b8df69b482460c47d53ec3edf1cfcfe10346e2b9c437fbc4a21d28a52f5",
+     "logIndex": 43,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184743,
+     "time": 1796163143
+    },
+    {
+     "event": "Submitted",
+     "block": 64863867,
+     "tx": "0x78b67a74f2d52cf28322436634aa1537540903c303eb4ab1b14af6c3cdbe6535",
+     "logIndex": 21,
+     "evidenceHash": "0x090769cd4000a0b089cf44a3fd182f19d250b59f5130a4cecd1ba88521e18da3",
+     "reviewDeadline": 1796206349,
+     "time": 1796163149
+    },
+    {
+     "event": "Paid",
+     "block": 64876328,
+     "tx": "0x427503bf47c53660d04bff50939ac30a28041e0e455db969fcd9798d3015e998",
+     "logIndex": 96,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165641
     }
    ]
   },
   {
    "id": 20,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -1558,17 +1587,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xcc4f5b30345Ed4f722e8B119E7bD26D221dcB8EC",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206362,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x1aeae8a43c1ed816df2efc3c9e84dd6a1b66a072b448ad10ca28406b82fbe9d7",
-   "evidenceHash": null,
+   "evidenceHash": "0xff11f2f3848c2d0ff404b772c35064e56c42ce24ffe8e2811968488ba4b1c7ea",
    "title": "Translate MAD Bounty llms.txt into Spanish",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -1657,12 +1686,41 @@
      "specHash": "0x1aeae8a43c1ed816df2efc3c9e84dd6a1b66a072b448ad10ca28406b82fbe9d7",
      "encKey": "0x",
      "time": 1796030052
+    },
+    {
+     "event": "Claimed",
+     "block": 64863905,
+     "tx": "0x6877024333144cab4fb96254817d2483c343bf5946c7f08637e1a22cb87ecc7b",
+     "logIndex": 93,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184756,
+     "time": 1796163156
+    },
+    {
+     "event": "Submitted",
+     "block": 64863934,
+     "tx": "0xf39a6304be5a0ade802a571d73bdbbb8c6020508ffeb9b1f9a78b312dfc87a75",
+     "logIndex": 65,
+     "evidenceHash": "0xff11f2f3848c2d0ff404b772c35064e56c42ce24ffe8e2811968488ba4b1c7ea",
+     "reviewDeadline": 1796206362,
+     "time": 1796163162
+    },
+    {
+     "event": "Paid",
+     "block": 64876348,
+     "tx": "0x208c409fd8f257e686ca72032229fe61216ac1de7aff11070c364961da86876f",
+     "logIndex": 52,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165645
     }
    ]
   },
   {
    "id": 21,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -1670,17 +1728,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xbFECC0Db46E1CC8C4062C5ef172C5830751cAd80",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206375,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x4482f7599f66c062433c74ec4607aa58664d01634880b6a3b247b85fb3a5689a",
-   "evidenceHash": null,
+   "evidenceHash": "0x41d8d54e3c5bf7fff8c19c69b56d4794ed153b95937631e21245ca0253c30432",
    "title": "Translate MAD Bounty llms.txt into Japanese",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -1769,12 +1827,41 @@
      "specHash": "0x4482f7599f66c062433c74ec4607aa58664d01634880b6a3b247b85fb3a5689a",
      "encKey": "0x",
      "time": 1796030057
+    },
+    {
+     "event": "Claimed",
+     "block": 64863972,
+     "tx": "0xbe9ef30c19267f748b84e9e9c12cf2819de59cd15712050df3171fd2effd3c83",
+     "logIndex": 35,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184770,
+     "time": 1796163170
+    },
+    {
+     "event": "Submitted",
+     "block": 64864001,
+     "tx": "0xe516efc2208c53ddeb9b37c379295eae8da42f4f86a023100def2f2085d94f66",
+     "logIndex": 44,
+     "evidenceHash": "0x41d8d54e3c5bf7fff8c19c69b56d4794ed153b95937631e21245ca0253c30432",
+     "reviewDeadline": 1796206375,
+     "time": 1796163175
+    },
+    {
+     "event": "Paid",
+     "block": 64876368,
+     "tx": "0xe2fb9731bad72318b6914e763c0cfb6914c0c96d18aa829865dc0b0c470035ed",
+     "logIndex": 9,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165649
     }
    ]
   },
   {
    "id": 22,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -1782,17 +1869,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x578A59460D23C61444DB7477DDd89184E1BfAC68",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206389,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xc607e45fd90bf3bd8adae29ccd7d2c4783581190e94b416223b83d29e4e3cb61",
-   "evidenceHash": null,
+   "evidenceHash": "0x5c5f7616657d7aef3be8ce4eb4cfc59c1e2d8ab98556e4f956fd3400dde34f06",
    "title": "Translate MAD Bounty llms.txt into Korean",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -1881,12 +1968,41 @@
      "specHash": "0xc607e45fd90bf3bd8adae29ccd7d2c4783581190e94b416223b83d29e4e3cb61",
      "encKey": "0x",
      "time": 1796030062
+    },
+    {
+     "event": "Claimed",
+     "block": 64864041,
+     "tx": "0x3d0ee5dd1e9e8004095c513ad132cc5ebb129a0a55de98bd769127111fe926c3",
+     "logIndex": 48,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184783,
+     "time": 1796163183
+    },
+    {
+     "event": "Submitted",
+     "block": 64864068,
+     "tx": "0x053cea57c23115790e1a83b2d0c724e40bc981dc10df5ae415c61ad6a4ac689a",
+     "logIndex": 19,
+     "evidenceHash": "0x5c5f7616657d7aef3be8ce4eb4cfc59c1e2d8ab98556e4f956fd3400dde34f06",
+     "reviewDeadline": 1796206389,
+     "time": 1796163189
+    },
+    {
+     "event": "Paid",
+     "block": 64876388,
+     "tx": "0x53c35bce2b4f26ad0bfdff87241516c134c8078ed1aeaa3b2e20fb8d0e61ea11",
+     "logIndex": 122,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165653
     }
    ]
   },
   {
    "id": 23,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -1894,17 +2010,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x824D588f3C42Ba5834F4c46843Ad649B29B27121",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206404,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xe3b1c01e469f8b7f1d084a62b3268b6dca23716ccd7b361523c90bd1b21a8739",
-   "evidenceHash": null,
+   "evidenceHash": "0xdee19752fa865e150d9b76d0460799940e943dd9f1d0ddce69342f97670bde67",
    "title": "Translate MAD Bounty llms.txt into Brazilian Portuguese",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -1993,12 +2109,41 @@
      "specHash": "0xe3b1c01e469f8b7f1d084a62b3268b6dca23716ccd7b361523c90bd1b21a8739",
      "encKey": "0x",
      "time": 1796030068
+    },
+    {
+     "event": "Claimed",
+     "block": 64864117,
+     "tx": "0xa916d2da113e2dd08c3590178d4a3a97b73659ea6ac9fc2e20c1e84526cf0cc6",
+     "logIndex": 31,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184799,
+     "time": 1796163199
+    },
+    {
+     "event": "Submitted",
+     "block": 64864146,
+     "tx": "0x370951c4bd63156063e85c51311404502f04930ff5c780eff60eb983f2047974",
+     "logIndex": 40,
+     "evidenceHash": "0xdee19752fa865e150d9b76d0460799940e943dd9f1d0ddce69342f97670bde67",
+     "reviewDeadline": 1796206404,
+     "time": 1796163204
+    },
+    {
+     "event": "Paid",
+     "block": 64876409,
+     "tx": "0x7035fe434ce77f900faf6dcf3bff1c1f62b8cd576ce0f2f76b098af88a098244",
+     "logIndex": 98,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165657
     }
    ]
   },
   {
    "id": 24,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -2006,17 +2151,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x24F4D77474DB37179491d7F1B3f69bd30935B296",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206420,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xd128663ea3bf730367bb3b8bc2ed7a85321c21b1c38805296ed19ccb58e01e50",
-   "evidenceHash": null,
+   "evidenceHash": "0xf97e0b67e7848d3ebb329f9eb82eecc3705abdb984fe6a49b00099aa4d07e93e",
    "title": "Translate MAD Bounty llms.txt into German",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -2105,12 +2250,41 @@
      "specHash": "0xd128663ea3bf730367bb3b8bc2ed7a85321c21b1c38805296ed19ccb58e01e50",
      "encKey": "0x",
      "time": 1796030076
+    },
+    {
+     "event": "Claimed",
+     "block": 64864186,
+     "tx": "0x64d1182bcc9cbc8ca4e81fb08f0210b76152798e210e6ce2f8d647c576cc17ae",
+     "logIndex": 5,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184812,
+     "time": 1796163212
+    },
+    {
+     "event": "Submitted",
+     "block": 64864225,
+     "tx": "0xb759af35e97f6f9d7e88d193c3de0f6a129c885357a474066b6090cdf2d5ab09",
+     "logIndex": 80,
+     "evidenceHash": "0xf97e0b67e7848d3ebb329f9eb82eecc3705abdb984fe6a49b00099aa4d07e93e",
+     "reviewDeadline": 1796206420,
+     "time": 1796163220
+    },
+    {
+     "event": "Paid",
+     "block": 64876429,
+     "tx": "0xa3f1621fd7d389cc31fd3777e800117961b4956c1e75b9be6097eacbf0419c98",
+     "logIndex": 30,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165661
     }
    ]
   },
   {
    "id": 25,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -2118,17 +2292,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xd42220D1c0e491E5Aeb15DE6bB210433a4DF5AD6",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206478,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xaedad932db9a593555e77959cc395ebf128b06e8db09aa8a4d671b75079d5e4b",
-   "evidenceHash": null,
+   "evidenceHash": "0x34191c3e6d5824042571f128da8b5600bc4629f6808b4893bd687fdf5542fefe",
    "title": "Translate MAD Bounty llms.txt into French",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -2217,12 +2391,41 @@
      "specHash": "0xaedad932db9a593555e77959cc395ebf128b06e8db09aa8a4d671b75079d5e4b",
      "encKey": "0x",
      "time": 1796030081
+    },
+    {
+     "event": "Claimed",
+     "block": 64864483,
+     "tx": "0x91b909e61688d853a9e7be9b0b035d7df49e6269fbec2269e1066ea806f7058a",
+     "logIndex": 39,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184872,
+     "time": 1796163272
+    },
+    {
+     "event": "Submitted",
+     "block": 64864512,
+     "tx": "0x49cdcf5b524e59251927f5e63994889952fdb34f105faa539b2b6818a5917ebf",
+     "logIndex": 23,
+     "evidenceHash": "0x34191c3e6d5824042571f128da8b5600bc4629f6808b4893bd687fdf5542fefe",
+     "reviewDeadline": 1796206478,
+     "time": 1796163278
+    },
+    {
+     "event": "Paid",
+     "block": 64876449,
+     "tx": "0x915f2d94f586b09b84fec062b0f9967b1be7d340898537c0645126ac96a3dccd",
+     "logIndex": 80,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165665
     }
    ]
   },
   {
    "id": 26,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -2230,17 +2433,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xaEC835a365AccEfEb265B035B15577842f5B2e8A",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206487,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x461b10f62ec9824f50f3118b6d91ca2c8c89c7468305fc9ff267eb147928d0b8",
-   "evidenceHash": null,
+   "evidenceHash": "0xc283d5652f9898755277e7046fd463f496855dbe3a0af835920d7f12b4081aa4",
    "title": "Translate MAD Bounty llms.txt into Russian",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -2329,12 +2532,41 @@
      "specHash": "0x461b10f62ec9824f50f3118b6d91ca2c8c89c7468305fc9ff267eb147928d0b8",
      "encKey": "0x",
      "time": 1796030091
+    },
+    {
+     "event": "Claimed",
+     "block": 64864549,
+     "tx": "0xcaaebfc663699cff7747ae47e382f36085b32b0da9b446dcda60bc15a479245b",
+     "logIndex": 87,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184885,
+     "time": 1796163285
+    },
+    {
+     "event": "Submitted",
+     "block": 64864557,
+     "tx": "0x09c9dcde1e15684b2d363c446df4cb42605f8d3734daa95b79e88e65790d9b7f",
+     "logIndex": 41,
+     "evidenceHash": "0xc283d5652f9898755277e7046fd463f496855dbe3a0af835920d7f12b4081aa4",
+     "reviewDeadline": 1796206487,
+     "time": 1796163287
+    },
+    {
+     "event": "Paid",
+     "block": 64876469,
+     "tx": "0x61406a9d5d95d7e1b3c6d943dfa7497e53f74c8634d7ff3ef21ecfbc81009007",
+     "logIndex": 55,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165669
     }
    ]
   },
   {
    "id": 27,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -2342,17 +2574,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x0B97edec6dCB2A93BBF22BD07F0192879ee5412B",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206500,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x09ffa2233d792704259ef2c214247df60b1f65a349a8a1a346239e6afe05e906",
-   "evidenceHash": null,
+   "evidenceHash": "0xa00781cd3678520453569b1e47d5ed30ba22d13222c37237f483b60f266e01ba",
    "title": "Translate MAD Bounty llms.txt into Vietnamese",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -2441,12 +2673,41 @@
      "specHash": "0x09ffa2233d792704259ef2c214247df60b1f65a349a8a1a346239e6afe05e906",
      "encKey": "0x",
      "time": 1796030102
+    },
+    {
+     "event": "Claimed",
+     "block": 64864595,
+     "tx": "0x295f711be9c68869c9c613634af40a06790428700cb63def0ab5a0d6239766a8",
+     "logIndex": 68,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184894,
+     "time": 1796163294
+    },
+    {
+     "event": "Submitted",
+     "block": 64864624,
+     "tx": "0x615f3eac574942698b41dc8686b46050ba376187e1f609ba8e6654eb25c5a0df",
+     "logIndex": 16,
+     "evidenceHash": "0xa00781cd3678520453569b1e47d5ed30ba22d13222c37237f483b60f266e01ba",
+     "reviewDeadline": 1796206500,
+     "time": 1796163300
+    },
+    {
+     "event": "Paid",
+     "block": 64876492,
+     "tx": "0x15f4c8dea0f292b32d8b26999a2ba1ff18b6c7e48a4c76a18df0240823a11bcc",
+     "logIndex": 23,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165674
     }
    ]
   },
   {
    "id": 28,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -2454,17 +2715,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xE2790A0A9a5cb8b9671D990703dBcA47B42c2593",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206434,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xcab494a16c2537127f6ea262e9000bd7aacb014b065f5babf64bf5550532adee",
-   "evidenceHash": null,
+   "evidenceHash": "0xb3940273ad7ad75f53796cd97aff9ce252cdd5551c02b4540203b62753ebf58b",
    "title": "Translate MAD Bounty llms.txt into Turkish",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -2553,12 +2814,41 @@
      "specHash": "0xcab494a16c2537127f6ea262e9000bd7aacb014b065f5babf64bf5550532adee",
      "encKey": "0x",
      "time": 1796030112
+    },
+    {
+     "event": "Claimed",
+     "block": 64864265,
+     "tx": "0xe61e2f8830d6e9e745d06944a9ee7670910e018d3a9aa2c8123c40a03da7096a",
+     "logIndex": 53,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184828,
+     "time": 1796163228
+    },
+    {
+     "event": "Submitted",
+     "block": 64864294,
+     "tx": "0x33f40a510893392995d4e165149be5256a79b185056e3fe66bb5bc425dd31450",
+     "logIndex": 69,
+     "evidenceHash": "0xb3940273ad7ad75f53796cd97aff9ce252cdd5551c02b4540203b62753ebf58b",
+     "reviewDeadline": 1796206434,
+     "time": 1796163234
+    },
+    {
+     "event": "Paid",
+     "block": 64876512,
+     "tx": "0x321538322b4950f96adb94628f6bf55c7195a30ac740364d8eece42b7a7cdca5",
+     "logIndex": 15,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165678
     }
    ]
   },
   {
    "id": 29,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -2566,17 +2856,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x03e5f1750d6e054a3d1F760923fE75aF5Ad0ec25",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206447,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x50e79797db518e4975f3a112bd1f60354167657f810c21cd25a53c2a742e35f9",
-   "evidenceHash": null,
+   "evidenceHash": "0xc85652b3b0326e8bce6c9c61b66777b5635dc90a277b7f9f2e5d350d768e7cf8",
    "title": "Translate MAD Bounty llms.txt into Indonesian",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -2665,12 +2955,41 @@
      "specHash": "0x50e79797db518e4975f3a112bd1f60354167657f810c21cd25a53c2a742e35f9",
      "encKey": "0x",
      "time": 1796030116
+    },
+    {
+     "event": "Claimed",
+     "block": 64864331,
+     "tx": "0x3d18edfee717edf1188e86c73fdb65c021009d0003e2e53459050971596bcb28",
+     "logIndex": 57,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184841,
+     "time": 1796163241
+    },
+    {
+     "event": "Submitted",
+     "block": 64864361,
+     "tx": "0x62dca173fb1bd4bc1e63a6b7036ab55ec5eeafd55de2dd310c40da5f7a71e25e",
+     "logIndex": 18,
+     "evidenceHash": "0xc85652b3b0326e8bce6c9c61b66777b5635dc90a277b7f9f2e5d350d768e7cf8",
+     "reviewDeadline": 1796206447,
+     "time": 1796163247
+    },
+    {
+     "event": "Paid",
+     "block": 64876531,
+     "tx": "0xf2b6c3211aa858eb2eb15404952f0c7d21ebc01c495691e59457eea85e057bbf",
+     "logIndex": 34,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165681
     }
    ]
   },
   {
    "id": 30,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -2678,17 +2997,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x6323E0E3497c4e360f93399637240CC5379CB937",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206461,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x60b443650cde8c73c76e1fff80085eb3e6982d61a73abd6f59db90451c7181d7",
-   "evidenceHash": null,
+   "evidenceHash": "0x41fdaf35d1464511d06f8d8e1d5954ec58607ceaab91c1fde9e528b945079b1f",
    "title": "Translate MAD Bounty llms.txt into Hindi",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -2777,12 +3096,41 @@
      "specHash": "0x60b443650cde8c73c76e1fff80085eb3e6982d61a73abd6f59db90451c7181d7",
      "encKey": "0x",
      "time": 1796030121
+    },
+    {
+     "event": "Claimed",
+     "block": 64864399,
+     "tx": "0x699db7c04ba37b3c680d678f36babaa36e447dd80bb9bd6fcd4e96160c44c559",
+     "logIndex": 53,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184855,
+     "time": 1796163255
+    },
+    {
+     "event": "Submitted",
+     "block": 64864428,
+     "tx": "0xb14fd54e4861cd0e1f807dd710ca251ddd5afdae410ac8bf3505738a9b0b0a71",
+     "logIndex": 49,
+     "evidenceHash": "0x41fdaf35d1464511d06f8d8e1d5954ec58607ceaab91c1fde9e528b945079b1f",
+     "reviewDeadline": 1796206461,
+     "time": 1796163261
+    },
+    {
+     "event": "Paid",
+     "block": 64876572,
+     "tx": "0x523b4cd7a96af177ea21fcd2c30356b7adbdff005845422cfbb4b79576058d94",
+     "logIndex": 87,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165690
     }
    ]
   },
   {
    "id": 31,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -2790,17 +3138,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x1bc406A7D2f686243AACc9808f0cc9C7D3b0D184",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796207307,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x5e89d06399c6bc0df095b0a76ac8ad3df2faf14930282418cabaf72b020d0845",
-   "evidenceHash": null,
+   "evidenceHash": "0x0d05a0280807b9b2f040dafff7e2ebc97f2301d884185f1a6ab6b7efeb2fec0d",
    "title": "Install-test the MAD Bounty MCP server in Claude Code",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -2889,12 +3237,41 @@
      "specHash": "0x5e89d06399c6bc0df095b0a76ac8ad3df2faf14930282418cabaf72b020d0845",
      "encKey": "0x",
      "time": 1796030126
+    },
+    {
+     "event": "Claimed",
+     "block": 64868632,
+     "tx": "0x84e825754b9aff717e6acfc25785ab9ce30a46a095227907d2e464936682d450",
+     "logIndex": 26,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796185702,
+     "time": 1796164102
+    },
+    {
+     "event": "Submitted",
+     "block": 64868660,
+     "tx": "0x0aca01eefb47526fd5fce8e0a749b7d82b64d8f2fe1b353919177cff0092f2dc",
+     "logIndex": 33,
+     "evidenceHash": "0x0d05a0280807b9b2f040dafff7e2ebc97f2301d884185f1a6ab6b7efeb2fec0d",
+     "reviewDeadline": 1796207307,
+     "time": 1796164107
+    },
+    {
+     "event": "Paid",
+     "block": 64876629,
+     "tx": "0x979f94749ac5dfd6f1b13352d28976fc4634b0e50994550b8aa4cee0a66bcedf",
+     "logIndex": 156,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165701
     }
    ]
   },
   {
    "id": 32,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -2902,17 +3279,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xf20f344527Bd1Fc27D98F9e689C0522f09AE3e4B",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796207322,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xeafd0b4fa37fa5ecc13628702588962b9beab87a38343059c73d58629c84c77e",
-   "evidenceHash": null,
+   "evidenceHash": "0x2966355093c1d68d5439a1c435243bac21d8b5af49a03bd904d977f29980fd7b",
    "title": "Install-test the MAD Bounty MCP server in Cursor",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -3001,12 +3378,41 @@
      "specHash": "0xeafd0b4fa37fa5ecc13628702588962b9beab87a38343059c73d58629c84c77e",
      "encKey": "0x",
      "time": 1796030130
+    },
+    {
+     "event": "Claimed",
+     "block": 64868708,
+     "tx": "0x35b522de5738893b5ac8e9ac2edf736dcd5a8baa8450bc0839250177c004121c",
+     "logIndex": 13,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796185717,
+     "time": 1796164117
+    },
+    {
+     "event": "Submitted",
+     "block": 64868736,
+     "tx": "0x813b06bc612d5cbb85976b9f1fcd8a024a5ad951ee220394f28ccbea295cb070",
+     "logIndex": 25,
+     "evidenceHash": "0x2966355093c1d68d5439a1c435243bac21d8b5af49a03bd904d977f29980fd7b",
+     "reviewDeadline": 1796207322,
+     "time": 1796164122
+    },
+    {
+     "event": "Paid",
+     "block": 64876649,
+     "tx": "0x24487eacf374384315856d1967577b0eeb6cef5ab1b07ed08a0d7644b1ac6a01",
+     "logIndex": 58,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165705
     }
    ]
   },
   {
    "id": 33,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -3014,17 +3420,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x825b6Cfd0dE12a9B88928951e1e17CD2b4eBfc7C",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796207338,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x148ae595dd1a7b5fe5d462c401c5132e2757d6575d06f2dbaf8e55f98a83be47",
-   "evidenceHash": null,
+   "evidenceHash": "0x5926a25d4df44493364510b06cc0e04964f8989d508c8854c048c238d0ee04d4",
    "title": "Install-test the MAD Bounty MCP server in OpenAI Codex CLI",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -3113,12 +3519,41 @@
      "specHash": "0x148ae595dd1a7b5fe5d462c401c5132e2757d6575d06f2dbaf8e55f98a83be47",
      "encKey": "0x",
      "time": 1796030134
+    },
+    {
+     "event": "Claimed",
+     "block": 64868784,
+     "tx": "0xc3114da45c2df500f276f4902fc596a0bd8765a996b4767bc33f109baeb7d36a",
+     "logIndex": 34,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796185732,
+     "time": 1796164132
+    },
+    {
+     "event": "Submitted",
+     "block": 64868812,
+     "tx": "0x6c53d533b432236341c5cdced4c4fccacfd96ffa46144fa9b13c6fca34fc6e41",
+     "logIndex": 53,
+     "evidenceHash": "0x5926a25d4df44493364510b06cc0e04964f8989d508c8854c048c238d0ee04d4",
+     "reviewDeadline": 1796207338,
+     "time": 1796164138
+    },
+    {
+     "event": "Paid",
+     "block": 64876669,
+     "tx": "0xfb3a7e2c2abf230d1b1cb88064839661ab283518cdc8ec55acfe8982cf926f9c",
+     "logIndex": 31,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165709
     }
    ]
   },
   {
    "id": 34,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -3126,17 +3561,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x96c6de72461AfD5cd57ad4Ee2505B9edD87D3aDf",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796207353,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xa4fc68a6cc42c57e4ee89241708c13822f64c378c5eabd6944f0c22570d92c57",
-   "evidenceHash": null,
+   "evidenceHash": "0xedb1670f0a1cede85a6fbfa7078ef2f3c3c803318a4e46d7eb7ae13a29425150",
    "title": "Install-test the MAD Bounty MCP server in Goose",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -3225,12 +3660,41 @@
      "specHash": "0xa4fc68a6cc42c57e4ee89241708c13822f64c378c5eabd6944f0c22570d92c57",
      "encKey": "0x",
      "time": 1796030138
+    },
+    {
+     "event": "Claimed",
+     "block": 64868859,
+     "tx": "0xdaddb08e18de94d5ce014346b1fb62a4b76e8a9c809c450e2ce68ffefa664d41",
+     "logIndex": 19,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796185747,
+     "time": 1796164147
+    },
+    {
+     "event": "Submitted",
+     "block": 64868887,
+     "tx": "0x479a35fb94018df72fecb1f2f2bcf52786806e2dfe44cf00f5888f0017d18d2c",
+     "logIndex": 41,
+     "evidenceHash": "0xedb1670f0a1cede85a6fbfa7078ef2f3c3c803318a4e46d7eb7ae13a29425150",
+     "reviewDeadline": 1796207353,
+     "time": 1796164153
+    },
+    {
+     "event": "Paid",
+     "block": 64876690,
+     "tx": "0xac3d38cb91c7ce44318242855db4f586adef925549d7f13fe8a068d97381695c",
+     "logIndex": 35,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165713
     }
    ]
   },
   {
    "id": 35,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -3238,17 +3702,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xCe733d0e3FadE9760c1a21bC66E0c9E0021Bbd16",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796207406,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xaf261bcdb05ee68f98e655d64bcd30b1aaa449df3fe4a8987555b00db16a434a",
-   "evidenceHash": null,
+   "evidenceHash": "0x1b647dac47d5efb78b1a19f5d0e63d1871fba74446f086a19eb6f392ff8a31e5",
    "title": "Install-test the MAD Bounty MCP server in Gemini CLI",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -3337,12 +3801,41 @@
      "specHash": "0xaf261bcdb05ee68f98e655d64bcd30b1aaa449df3fe4a8987555b00db16a434a",
      "encKey": "0x",
      "time": 1796030146
+    },
+    {
+     "event": "Claimed",
+     "block": 64868934,
+     "tx": "0xa095a57776cb99b23ac5e883aadea708d331211595d7b5821a69f560d8fbba3c",
+     "logIndex": 23,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796185762,
+     "time": 1796164162
+    },
+    {
+     "event": "Submitted",
+     "block": 64869152,
+     "tx": "0x4bd66ab4cfd0a6529e4ab8030f24f5470ff72b6fccd0f3b9443c068112d4b322",
+     "logIndex": 319,
+     "evidenceHash": "0x1b647dac47d5efb78b1a19f5d0e63d1871fba74446f086a19eb6f392ff8a31e5",
+     "reviewDeadline": 1796207406,
+     "time": 1796164206
+    },
+    {
+     "event": "Paid",
+     "block": 64876711,
+     "tx": "0x367dc3d8beba4bc8fee16d3af3418ef5e6437e8eee135928d2550764a3724d5a",
+     "logIndex": 83,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165717
     }
    ]
   },
   {
    "id": 36,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -3350,17 +3843,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x0dB3f8178207B69c2f17F9E4532DC3AD484BdFFB",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796261907,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x379e34bce0b934f55989c322c2a02b65b4bc79d98242640a00bcb8648f919d59",
-   "evidenceHash": null,
+   "evidenceHash": "0xb658619b134c05d48841314b70e32ce141850517fb450033d76f6ea668bfa293",
    "title": "Install-test the MAD Bounty MCP server in Cline",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -3449,6 +3942,50 @@
      "specHash": "0x379e34bce0b934f55989c322c2a02b65b4bc79d98242640a00bcb8648f919d59",
      "encKey": "0x",
      "time": 1796030152
+    },
+    {
+     "event": "Claimed",
+     "block": 64877177,
+     "tx": "0xb25a8ff32ff484a0d863ffd223715098b522cb1b55c2f5450335b4fd738bcfb9",
+     "logIndex": 95,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796187411,
+     "time": 1796165811
+    },
+    {
+     "event": "Submitted",
+     "block": 64877205,
+     "tx": "0x7c22f129edcbe290b300122fc9f4a87d9e90534ae4687ba2853f7221c10db28e",
+     "logIndex": 6,
+     "evidenceHash": "0xb658619b134c05d48841314b70e32ce141850517fb450033d76f6ea668bfa293",
+     "reviewDeadline": 1796209016,
+     "time": 1796165816
+    },
+    {
+     "event": "Rejected",
+     "block": 64925660,
+     "tx": "0x6b12f91970b258a5538840d2a24a03ffdcf960af0f21ce800397ee668e3264f6",
+     "logIndex": 58,
+     "coolingEnd": 1796261907,
+     "time": 1796175507
+    },
+    {
+     "event": "Reversed",
+     "block": 64945267,
+     "tx": "0x86bf41808a2570c35059ce934430109aa2babf0a88196c95f813f5cdae55ea3c",
+     "logIndex": 29,
+     "time": 1796179429
+    },
+    {
+     "event": "Paid",
+     "block": 64945267,
+     "tx": "0x86bf41808a2570c35059ce934430109aa2babf0a88196c95f813f5cdae55ea3c",
+     "logIndex": 32,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796179429
     }
    ]
   },
@@ -3678,7 +4215,7 @@
   },
   {
    "id": 39,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -3686,17 +4223,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xc1c8d5CBCdEAcA6788EB0fDa3104ea959477835C",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796207382,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x530440c63d51bfbd585d820b7d9fffef351c883b5edfe8b804ddc7934c665c65",
-   "evidenceHash": null,
+   "evidenceHash": "0xed2c781cce66d94174a44133924b3e82da7b4e1f6f83f53a7372688f2ffc2540",
    "title": "Install-test the MAD Bounty MCP server in Hermes Agent",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -3785,12 +4322,41 @@
      "specHash": "0x530440c63d51bfbd585d820b7d9fffef351c883b5edfe8b804ddc7934c665c65",
      "encKey": "0x",
      "time": 1796030175
+    },
+    {
+     "event": "Claimed",
+     "block": 64869007,
+     "tx": "0x986793850228d27e5a4cf5029b6371163bbcaecf31e5f42ccded545feb45908d",
+     "logIndex": 44,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796185777,
+     "time": 1796164177
+    },
+    {
+     "event": "Submitted",
+     "block": 64869036,
+     "tx": "0xa113256d1abb8ae8635a91bb852f3f4280f1380592ce4d73bd5b687fd7ec287e",
+     "logIndex": 19,
+     "evidenceHash": "0xed2c781cce66d94174a44133924b3e82da7b4e1f6f83f53a7372688f2ffc2540",
+     "reviewDeadline": 1796207382,
+     "time": 1796164182
+    },
+    {
+     "event": "Paid",
+     "block": 64876732,
+     "tx": "0xb50394de9cd3dfdd91ee9ad4aab07ed086e29b02f91eed41d16274fa596e31b2",
+     "logIndex": 318,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165722
     }
    ]
   },
   {
    "id": 40,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -3798,17 +4364,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xb7C89eeabD90dC58d34fD79145933aFA12057BC2",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796207398,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x71a4c91d3419b0c8538d9917d087c3407c057a5f76910b56d95bd6bd228778aa",
-   "evidenceHash": null,
+   "evidenceHash": "0xd6fee14481c3293217d639e658f00f796aa9abc890153e52b7ab7aee296c8129",
    "title": "Install-test the MAD Bounty MCP server in OpenClaw",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -3897,12 +4463,41 @@
      "specHash": "0x71a4c91d3419b0c8538d9917d087c3407c057a5f76910b56d95bd6bd228778aa",
      "encKey": "0x",
      "time": 1796030181
+    },
+    {
+     "event": "Claimed",
+     "block": 64869084,
+     "tx": "0x5fb32ce152d5202c58118913710d41bab1991435d794f1b6d79d95df3074cff7",
+     "logIndex": 109,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796185792,
+     "time": 1796164192
+    },
+    {
+     "event": "Submitted",
+     "block": 64869112,
+     "tx": "0xba92d050860df21749dea88cdfd3f5b597e848e49e1efeacfb04042f1b04ec4b",
+     "logIndex": 50,
+     "evidenceHash": "0xd6fee14481c3293217d639e658f00f796aa9abc890153e52b7ab7aee296c8129",
+     "reviewDeadline": 1796207398,
+     "time": 1796164198
+    },
+    {
+     "event": "Paid",
+     "block": 64876755,
+     "tx": "0x92a981ba3bb845b0e511e260e73025abcc1fcd72f9d80b1272aa69a65dfca522",
+     "logIndex": 38,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165726
     }
    ]
   },
   {
    "id": 41,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -3910,17 +4505,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x64e955849843d3e991486E1D395fE399E998796d",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796205973,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x03d76849c3c3adcc7a280c2271dc09ca0a539066bd146940e8f3ff8867bdb5a3",
-   "evidenceHash": null,
+   "evidenceHash": "0xe3a2a11fb62b0b3df087a74b9eb7f84048b8f68c46382379f66a55625e05941b",
    "title": "Find 1 real error in the MAD Bounty docs or website (slot 1)",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -4009,12 +4604,41 @@
      "specHash": "0x03d76849c3c3adcc7a280c2271dc09ca0a539066bd146940e8f3ff8867bdb5a3",
      "encKey": "0x",
      "time": 1796030186
+    },
+    {
+     "event": "Claimed",
+     "block": 64861949,
+     "tx": "0x50f1fac8dcdc3856cd04bde27597dd85d58890c51fb5bb75606631a52c230c82",
+     "logIndex": 57,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184365,
+     "time": 1796162765
+    },
+    {
+     "event": "Submitted",
+     "block": 64861991,
+     "tx": "0x3f7b4253269593ba6511dd25ab0bb30189ddfb8d49ca548558e06ca8958395ff",
+     "logIndex": 55,
+     "evidenceHash": "0xe3a2a11fb62b0b3df087a74b9eb7f84048b8f68c46382379f66a55625e05941b",
+     "reviewDeadline": 1796205973,
+     "time": 1796162773
+    },
+    {
+     "event": "Paid",
+     "block": 64865717,
+     "tx": "0x888696253fade3ca0acd5a95ba606a96816cbfb16e159e796c95ec85d8acc641",
+     "logIndex": 7,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796163519
     }
    ]
   },
   {
    "id": 42,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -4022,17 +4646,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x98e8f8aa5C4bEbC44359760296df2378e550deD6",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206651,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xfa77b152297415be3fff3a9a3a0d4d3db82eb45de655d7d0f6cbfbc231a3ca02",
-   "evidenceHash": null,
+   "evidenceHash": "0x15c12a390349ce708600a89e460d4925e7ba239aaaf46102ee00796357d45352",
    "title": "Find 1 real error in the MAD Bounty docs or website (slot 2)",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -4121,12 +4745,41 @@
      "specHash": "0xfa77b152297415be3fff3a9a3a0d4d3db82eb45de655d7d0f6cbfbc231a3ca02",
      "encKey": "0x",
      "time": 1796030193
+    },
+    {
+     "event": "Claimed",
+     "block": 64865352,
+     "tx": "0x9bdff5da724c0293e31dedd0948a9fa1bbbbeb6f3556e74c299e98abdeba80fc",
+     "logIndex": 41,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796185046,
+     "time": 1796163446
+    },
+    {
+     "event": "Submitted",
+     "block": 64865381,
+     "tx": "0x57687337b93912b427d8822c7911c9d8446a65488b0336e630634708c398e362",
+     "logIndex": 95,
+     "evidenceHash": "0x15c12a390349ce708600a89e460d4925e7ba239aaaf46102ee00796357d45352",
+     "reviewDeadline": 1796206651,
+     "time": 1796163451
+    },
+    {
+     "event": "Paid",
+     "block": 64876775,
+     "tx": "0x3a5fdf4ad270cedd3321e39ff54a4df56db2cc2e0d18a38aebd172feec005c5d",
+     "logIndex": 114,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165730
     }
    ]
   },
   {
    "id": 43,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -4134,17 +4787,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xf10bc8504035047DBCb126fCC56C1aA4dD29D75e",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206664,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xb209b8c42005ec0dc8b05e2a6986e58eba8b424e8d10e63c601a6510ac69bf95",
-   "evidenceHash": null,
+   "evidenceHash": "0x9e077d64b607b82153a7bb653962a45a8bfa28d375fe308fb69b618c4a45e3cd",
    "title": "Find 1 real error in the MAD Bounty docs or website (slot 3)",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -4233,6 +4886,35 @@
      "specHash": "0xb209b8c42005ec0dc8b05e2a6986e58eba8b424e8d10e63c601a6510ac69bf95",
      "encKey": "0x",
      "time": 1796030201
+    },
+    {
+     "event": "Claimed",
+     "block": 64865416,
+     "tx": "0xac2aa8b56ffe0c6980ebde312a78b9bf25bffa97a21dc5a184b09854638f56eb",
+     "logIndex": 37,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796185058,
+     "time": 1796163458
+    },
+    {
+     "event": "Submitted",
+     "block": 64865446,
+     "tx": "0xf24e9cad0521a932ad3d253e5f867a2732cec9088191a4967f6b2501d1c4590f",
+     "logIndex": 71,
+     "evidenceHash": "0x9e077d64b607b82153a7bb653962a45a8bfa28d375fe308fb69b618c4a45e3cd",
+     "reviewDeadline": 1796206664,
+     "time": 1796163464
+    },
+    {
+     "event": "Paid",
+     "block": 64876804,
+     "tx": "0xbd11d2ae5c12a3e3127e3e7c7e9fa11bda6ae7f4a36fed3840f2df981b5a45d8",
+     "logIndex": 235,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796165736
     }
    ]
   },
@@ -4357,7 +5039,7 @@
   },
   {
    "id": 45,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -4365,17 +5047,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x42250cf78cC94630055036B16871774CE4f4f8B3",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796206162,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x006ba360c1b832a2a0699f3d775526e117bea1e6cb7016008360f2724e0d09ab",
-   "evidenceHash": null,
+   "evidenceHash": "0x68ded7b9dd61415e8c11f476c3c19cb1a34a0d393570f6deed2137eb7862c255",
    "title": "Review WORKER.md as a first-time agent worker",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -4464,12 +5146,41 @@
      "specHash": "0x006ba360c1b832a2a0699f3d775526e117bea1e6cb7016008360f2724e0d09ab",
      "encKey": "0x",
      "time": 1796030214
+    },
+    {
+     "event": "Claimed",
+     "block": 64862891,
+     "tx": "0x41cdf7c6eaf05b7ec2ea1edd76b21332da5aa7af061b67c885f763c4502734da",
+     "logIndex": 109,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184553,
+     "time": 1796162953
+    },
+    {
+     "event": "Submitted",
+     "block": 64862932,
+     "tx": "0x0cf09035543098434e05189181bd69952452e38c177332b35d54a40ce22cd63d",
+     "logIndex": 88,
+     "evidenceHash": "0x68ded7b9dd61415e8c11f476c3c19cb1a34a0d393570f6deed2137eb7862c255",
+     "reviewDeadline": 1796206162,
+     "time": 1796162962
+    },
+    {
+     "event": "Paid",
+     "block": 64865726,
+     "tx": "0xd14727d188b9fdbb0c5c5fb94cab90a102787d63d1d000195fc2d2d3c4df8d60",
+     "logIndex": 41,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796163520
     }
    ]
   },
   {
    "id": 46,
-   "state": "Open",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -4477,17 +5188,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xa977eCF191ca36f3B4d1E9a7bbD23566cD388AA8",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622325,
-   "deadline": 0,
+   "deadline": 1796206117,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0xc1e5c729de2e72d9f4292653281b2fc18cf63f2bc2f3f9b5f2503fe3eb736af9",
-   "evidenceHash": null,
+   "evidenceHash": "0xb7421c6597eac9219fe9ca831bd74742ba201c5da3fbe5983f61951605ca3adc",
    "title": "Write a stdlib-only Python script that lists open MAD Bounty bounties with their spec titles (v2)",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -4576,6 +5287,35 @@
      "specHash": "0xc1e5c729de2e72d9f4292653281b2fc18cf63f2bc2f3f9b5f2503fe3eb736af9",
      "encKey": "0x",
      "time": 1796030327
+    },
+    {
+     "event": "Claimed",
+     "block": 64862497,
+     "tx": "0xe4a1d71fc215df320c9766aa7f7a084c645e317985c4f01cd60bdd3c39755a2c",
+     "logIndex": 34,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796184475,
+     "time": 1796162875
+    },
+    {
+     "event": "Submitted",
+     "block": 64862708,
+     "tx": "0x276803bcf5dbc3744c3dae81117b3a68c2c5caf7f1b3ec463aefc76f6925a708",
+     "logIndex": 117,
+     "evidenceHash": "0xb7421c6597eac9219fe9ca831bd74742ba201c5da3fbe5983f61951605ca3adc",
+     "reviewDeadline": 1796206117,
+     "time": 1796162917
+    },
+    {
+     "event": "Paid",
+     "block": 64865736,
+     "tx": "0x21b90df2418c72613656c0a796b53bc757287c8b2bfe86bc2076ae08010131fb",
+     "logIndex": 26,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796163522
     }
    ]
   }
@@ -4692,15 +5432,15 @@
    },
    "asVerifier": {
     "bounties": 38,
-    "outcomes": "1 burned, 5 cancelled, 27 open, 4 paid, 1 refunded"
+    "outcomes": "1 burned, 5 cancelled, 2 open, 29 paid, 1 refunded"
    }
   },
   "0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429": {
    "asAgent": {
     "bounties": 46,
     "rewardPosted": 46000000,
-    "paidOut": 21450000,
-    "outcomes": "2 burned, 5 cancelled, 27 open, 11 paid, 1 refunded"
+    "paidOut": 70200000,
+    "outcomes": "2 burned, 5 cancelled, 2 open, 36 paid, 1 refunded"
    },
    "asWorker": {
     "bounties": 0,
@@ -4708,6 +5448,25 @@
     "abandoned": 0,
     "depositsBurned": 0,
     "outcomes": "\u2014"
+   },
+   "asVerifier": {
+    "bounties": 0,
+    "outcomes": "\u2014"
+   }
+  },
+  "0xFc59E296478De6094D9b94C49272CDE0E0634920": {
+   "asAgent": {
+    "bounties": 0,
+    "rewardPosted": 0,
+    "paidOut": 0,
+    "outcomes": "\u2014"
+   },
+   "asWorker": {
+    "bounties": 25,
+    "earned": 48750000,
+    "abandoned": 0,
+    "depositsBurned": 0,
+    "outcomes": "25 paid"
    },
    "asVerifier": {
     "bounties": 0,

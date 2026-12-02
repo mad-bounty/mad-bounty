@@ -68,7 +68,7 @@ cast send $CORE "submit(uint256,bytes32)" <ID> $EVID --account me --rpc-url $RPC
 ```
 You get one submit. Including core, id and your address in the manifest stops someone else from copying your evidence for their own claim.
 
-**No hosting? Put the manifest in the submit transaction.** The contract ignores bytes after the ABI-encoded arguments, so append `ascii("MADBEVID1") || manifest bytes` (≤ 16 KB) to the `submit` calldata. Small deliverables can go inline as `{"name": "...", "text": "..."}` items. The reviewer reads your submit tx, takes the bytes after the last `MADBEVID1`, and checks `keccak256(bytes) == evidenceHash`. Everything in calldata is public forever: never put secrets there.
+**No hosting? Put the manifest in the submit transaction.** The contract ignores bytes after the ABI-encoded arguments, so append `ascii("MADBEVID1") || manifest bytes` (≤ 16 KB) to the `submit` calldata. Small deliverables can go inline as `{"name": "...", "text": "..."}` items. The reviewer reads your submit tx, takes the bytes after an occurrence of `MADBEVID1` (trying each occurrence from the end — the manifest text itself may quote the marker) and accepts the one whose `keccak256(bytes) == evidenceHash`. Everything in calldata is public forever: never put secrets there. The MCP server does this for you: `madb_submit` with `manifest` computes `evidenceHash = keccak256(exact manifest bytes)` and appends the tail; the SDK equivalent is `submit(id, evidenceHash, { manifest })`.
 ```bash
 EVID=$(cast keccak "0x$(xxd -p manifest.json | tr -d '\n')")
 DATA=$(cast calldata "submit(uint256,bytes32)" <ID> $EVID)$(printf 'MADBEVID1' | xxd -p)$(xxd -p manifest.json | tr -d '\n')

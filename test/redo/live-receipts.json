@@ -1,0 +1,252 @@
+{
+ "Posted": [
+  {
+   "id": 1,
+   "tx": "0x2706545b39d643b01a7a167d231e2873a29b9efb866f550dfd6fbcde4ba547b6",
+   "gasUsed": 272098,
+   "effGasPrice": 6000000,
+   "l1Fee": 791402741,
+   "nlogs": 2
+  },
+  {
+   "id": 2,
+   "tx": "0x821ff50dc661991e57478416b7a765b77207461a09510ac9840c58d620f4a595",
+   "gasUsed": 272098,
+   "effGasPrice": 6000000,
+   "l1Fee": 1110586601,
+   "nlogs": 2
+  },
+  {
+   "id": 3,
+   "tx": "0x124050debf4ad272d009930698a9f8d4a6fd22362b1f78c2f49ebd79b138db01",
+   "gasUsed": 272098,
+   "effGasPrice": 6303157,
+   "l1Fee": 1003556554,
+   "nlogs": 2
+  }
+ ],
+ "Cancelled": [
+  {
+   "id": 1,
+   "tx": "0x5d802ab907c47780ae41ca1b1a6a3f422a49bb0f47cd62f2dbee8773932cb627",
+   "gasUsed": 60650,
+   "effGasPrice": 5275000,
+   "l1Fee": 756352753,
+   "nlogs": 2
+  },
+  {
+   "id": 2,
+   "tx": "0x20ab0c6bbc9ee3c10c541890c2dabb26d03251c70f867dc4220c54aa1d38f653",
+   "gasUsed": 60650,
+   "effGasPrice": 6000000,
+   "l1Fee": 794573569,
+   "nlogs": 2
+  },
+  {
+   "id": 5,
+   "tx": "0xda8aa22d9cd70565cf7229c43f329ba66121774f32884347d3194b5f28de1ff7",
+   "gasUsed": 60650,
+   "effGasPrice": 5728529,
+   "l1Fee": 446121162,
+   "nlogs": 2
+  }
+ ],
+ "Expired": [
+  {
+   "id": 3,
+   "tx": "0x8b2dc2c2e86324988de1ef9ed6566bbb7a506694ed438951f6150c4355137472",
+   "gasUsed": 62445,
+   "effGasPrice": 6004421,
+   "l1Fee": 681790870,
+   "nlogs": 2
+  }
+ ],
+ "Claimed": [
+  {
+   "id": 4,
+   "tx": "0x6d0eceacab4d4e2ea6c423c86bce1020d60ea30b617cfbe3261170abfc7e3c94",
+   "gasUsed": 125040,
+   "effGasPrice": 6248751,
+   "l1Fee": 1028884984,
+   "nlogs": 2
+  },
+  {
+   "id": 5,
+   "tx": "0x1a99fdbd5a8715b1406a7316644a687172b9da22a38cd45b8c35b19abe5093e1",
+   "gasUsed": 96762,
+   "effGasPrice": 6000000,
+   "l1Fee": 769295569,
+   "nlogs": 2
+  },
+  {
+   "id": 6,
+   "tx": "0xbf2e306763b95513c3b1845e9e32902fc65d73354776fdf0d861eb138a9755cc",
+   "gasUsed": 96762,
+   "effGasPrice": 5881852,
+   "l1Fee": 803261108,
+   "nlogs": 2
+  }
+ ],
+ "Submitted": [
+  {
+   "id": 4,
+   "tx": "0x4f00b7bd4f69db4562638b8a9b87a18ca5c9811a52157c2e7609c26d65cb809d",
+   "gasUsed": 55889,
+   "effGasPrice": 6000000,
+   "l1Fee": 724164827,
+   "nlogs": 1
+  },
+  {
+   "id": 6,
+   "tx": "0xf9e21d0d42a591960f34a4d3367e380b4ffa82d6668b1342126a0b27ac6cb78f",
+   "gasUsed": 55889,
+   "effGasPrice": 6000000,
+   "l1Fee": 803261108,
+   "nlogs": 1
+  },
+  {
+   "id": 7,
+   "tx": "0xd40dfcf5d8ab8687d3ad6199ae4c1ab84884fe12b0b5e7599be519143449798b",
+   "gasUsed": 55889,
+   "effGasPrice": 6000000,
+   "l1Fee": 724868284,
+   "nlogs": 1
+  }
+ ],
+ "Paid": [
+  {
+   "id": 4,
+   "tx": "0xae56d7f01eac7815d81bc1329842c12f06930a60c85ce9a29cb38278377af24e",
+   "gasUsed": 98498,
+   "effGasPrice": 6000000,
+   "l1Fee": 724164827,
+   "nlogs": 3
+  },
+  {
+   "id": 6,
+   "tx": "0xad50cd5d17d45b293b98f2a101621bdb0e36fda0eed84519c733f33e59f00ed6",
+   "gasUsed": 82011,
+   "effGasPrice": 6000000,
+   "l1Fee": 732943830,
+   "nlogs": 4
+  },
+  {
+   "id": 7,
+   "tx": "0x42f634315a404c0cd8e6406174fb98c026582a7f3e6cbbcacb74b7a4af5bcf37",
+   "gasUsed": 89715,
+   "effGasPrice": 6100000,
+   "l1Fee": 1095781143,
+   "nlogs": 4
+  }
+ ],
+ "Abandoned": [
+  {
+   "id": 5,
+   "tx": "0xb010969ca96e297f7137d3116e9c5b1e09f88becdce996a3d492cf45c263cc28",
+   "gasUsed": 66466,
+   "effGasPrice": 6000000,
+   "l1Fee": 446121162,
+   "nlogs": 2
+  }
+ ],
+ "Rejected": [
+  {
+   "id": 6,
+   "tx": "0xeebb3181e625e447e36380c53a64956584144130cee820878fd7bef2a654e063",
+   "gasUsed": 32362,
+   "effGasPrice": 6000000,
+   "l1Fee": 803261108,
+   "nlogs": 1
+  },
+  {
+   "id": 7,
+   "tx": "0xc7ba51d754dd9a7b23f35af1bc46a5986cdb4b50ccdb9bcb949a2c9d56c78b7c",
+   "gasUsed": 41747,
+   "effGasPrice": 5101128,
+   "l1Fee": 958586840,
+   "nlogs": 1
+  },
+  {
+   "id": 9,
+   "tx": "0xc10ae3f82b0892d8e384d88d722c98ec6029cfd31ae917631f3b00febadfb38e",
+   "gasUsed": 32362,
+   "effGasPrice": 6000871,
+   "l1Fee": 816966591,
+   "nlogs": 1
+  }
+ ],
+ "Reversed": [
+  {
+   "id": 6,
+   "tx": "0xad50cd5d17d45b293b98f2a101621bdb0e36fda0eed84519c733f33e59f00ed6",
+   "gasUsed": 82011,
+   "effGasPrice": 6000000,
+   "l1Fee": 732943830,
+   "nlogs": 4
+  },
+  {
+   "id": 7,
+   "tx": "0x42f634315a404c0cd8e6406174fb98c026582a7f3e6cbbcacb74b7a4af5bcf37",
+   "gasUsed": 89715,
+   "effGasPrice": 6100000,
+   "l1Fee": 1095781143,
+   "nlogs": 4
+  },
+  {
+   "id": 12,
+   "tx": "0x927a93c7e9c7641d9fd93e3f67116cb06261e111db0dbf76f6f71f63a4f1e86e",
+   "gasUsed": 107949,
+   "effGasPrice": 6013223,
+   "l1Fee": 1181169511,
+   "nlogs": 5
+  }
+ ],
+ "ReviewExtended": [
+  {
+   "id": 8,
+   "tx": "0x3ebfb2c7e369691f04d13f21e4294205c9c59fd48f54c07b036079da5a441251",
+   "gasUsed": 33613,
+   "effGasPrice": 6000336,
+   "l1Fee": 816966591,
+   "nlogs": 1
+  }
+ ],
+ "Paid_byTimeout": [
+  {
+   "id": 8,
+   "tx": "0xfe550b349394d4b6b35d396d4d716aeced795f7a753c2174f4a2ca0838d84b77",
+   "gasUsed": 78278,
+   "effGasPrice": 7200000,
+   "l1Fee": 466544113,
+   "nlogs": 3
+  }
+ ],
+ "Refunded": [
+  {
+   "id": 9,
+   "tx": "0xf894e9ae345f36b7e893b5e7f7942817ebbe180db8e3b627242f1838589dab39",
+   "gasUsed": 74968,
+   "effGasPrice": 6000000,
+   "l1Fee": 466544113,
+   "nlogs": 3
+  }
+ ],
+ "Burned": [
+  {
+   "id": 10,
+   "tx": "0x90fd2d886dcb3c2e1d6514acf074c5accb22322d296989d04394e2413b47abc3",
+   "gasUsed": 60640,
+   "effGasPrice": 6005559,
+   "l1Fee": 474720470,
+   "nlogs": 2
+  },
+  {
+   "id": 18,
+   "tx": "0x38ef68d6627f87e892ebd848c89983b58cfaa78e113d962f2ad4ada6ab598ffb",
+   "gasUsed": 60640,
+   "effGasPrice": 6000000,
+   "l1Fee": 433831923,
+   "nlogs": 2
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+Compiling 4 files with Solc 0.8.34
+Solc 0.8.34 finished in 10.67s
+Compiler run successful!
+
+Ran 1 test for test/redo/rt3/Rt3KitCost.t.sol:Rt3KitCostTest
+[PASS] test_rt3_full_kit_deploy_gas() (gas: 7726894)
+Logs:
+  core (incl vault impl) 2589442
+  MADReceipts copy 715306
+  MADAttest copy 519522
+  FallbackVerifier 1199214
+  OnchainCheckVerifier 836930
+  HashRevealVerifier 623347
+  MultiVerifier 1228877
+  TOTAL kit gas 7712638
+  USD @ 0.006 gwei, ETH 1680 (micro) 77743
+  USD @ 0.006 gwei, ETH 1680 (cents) 7
+  USD @ 6 gwei, ETH 1680 (micro) 77743391
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.04s (769.29ms CPU time)
+
+Ran 3 tests for test/redo/rt3/Rt3ForkCopy.t.sol:Rt3ForkCopyTest
+[PASS] test_rt3_claimAuthorizer_reads_canonical_receipts() (gas: 74173)
+Logs:
+  staticcall ok true retbytes 256
+  fork-visible canonical worker paid count 0
+
+[PASS] test_rt3_fork_imports_canonical_reputation() (gas: 4793895)
+Logs:
+  RT3 import: deploy gas 715659
+  RT3 import: recordMany(46) gas 4057047
+  RT3 import: agent posted / paid / volume 44 36 36000000
+  RT3 worker paid 25
+  RT3 worker burned/refunded/distinct 0 0 1
+  RT3 import: verifier accepted / rejected 29 2
+  RT3 import: micro-USD at 0.006 gwei, ETH 1680 48108
+
+[PASS] test_rt3_mad0_full_cycle_cost() (gas: 3169282)
+Logs:
+  MAD0 core deploy gas 2591613
+  MAD0 state Paid? true
+  MAD0 treasury(forker) USDC after accept 0
+  MAD0 worker received 204000000
+  MAD0 core deploy micro-USD at 0.006 gwei 26123
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 32.86s (34.36s CPU time)
+
+Ran 2 test suites in 32.86s (33.90s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
