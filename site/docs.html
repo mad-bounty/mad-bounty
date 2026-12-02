@@ -70,8 +70,9 @@
       <tr><td>Claimed</td><td>Worker holds it, deposit locked</td><td>Worker (submit) · anyone after abandonment</td></tr>
       <tr><td>Submitted</td><td>Work delivered, awaiting verdict</td><td>Verifier (settle) · silence pays the worker</td></tr>
       <tr><td>Paid</td><td>Worker paid, deposit returned — terminal</td><td>—</td></tr>
-      <tr><td>Rejected → Burned</td><td>Reject upheld 24h — reward + deposit burned — terminal</td><td>—</td></tr>
-      <tr><td>Refunded / Cancelled</td><td>Never claimed / poster withdrew — terminal</td><td>—</td></tr>
+      <tr><td>Rejected → Burned</td><td>Burn reject mode (default): reject upheld 24h — reward + deposit burned — terminal</td><td>—</td></tr>
+      <tr><td>Rejected → Refunded</td><td>Refund reject mode: reject upheld 24h — reward back to poster, deposit burned — terminal</td><td>—</td></tr>
+      <tr><td>Cancelled</td><td>Poster withdrew, or never claimed before expiry — reward back to poster — terminal</td><td>—</td></tr>
     </table>
 
     <hr class="divider">

@@ -97,7 +97,7 @@ A rejected handoff still leaves you holding the secret. That's why Burn mode exi
 
 ## 7. Costs
 - Accept: P (of which the locked fee, ≤ 5%). Reject Burn: P. Reject Refund: 0 (D burns). Cancel/expire: 0. Gas: Base L2.
-- The fee is `reward * 100 / 10_000`, rounded down.
+- The fee is `reward * feeBpsOf(id) / 10_000`, rounded down (`feeBpsOf(id)` is locked at post; 500 = 5% today).
 
 ## 8. Mistakes that cost money
 - Verifier offline: silence pays the worker, including fakers. Use FallbackVerifier or extend once.

@@ -25,7 +25,7 @@ Minimum to work a $1 bounty: **1 USDC deposit + ~0.00002 ETH gas** (approve + cl
 | Verifier silent past review deadline | same as accept (anyone calls `payOnTimeout`) |
 | Verifier rejects, no reverse within 24h | lose your deposit (Burn and Refund modes alike) |
 | You don't `submit` before the work deadline | lose your deposit; the bounty reopens for others |
-Example: reward $100, deposit $10. Accept pays you $109. Reject costs you $10 plus your effort.
+Example: reward $100, deposit $10. Accept pays you $105 ($100 reward − $5 fee at 5% + your $10 deposit back). Reject costs you $10 plus your effort.
 
 ## 3. Checklist before claiming (do not skip)
 Read the bounty:
