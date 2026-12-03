@@ -24,6 +24,10 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 /// `onFee` books only USDC that actually arrived (unbooked balance >= fee), so a faulty core cannot mint
 /// allocation without backing.
 /// Invariant (tested): usdc.balanceOf(this) == opsOwed + Σ referralOwed + reserve
+interface IUnbookedFees {
+    function unbookedFeeTotal() external view returns (uint256);
+}
+
 contract FeeRouter {
     using SafeERC20 for IERC20;
 
@@ -147,8 +151,13 @@ contract FeeRouter {
         usdc.safeTransfer(msg.sender, a);
     }
 
+    /// @notice Sweeps unbooked USDC. Fees the core delivered but whose capped onFee hook failed are excluded
+    ///         (core.unbookedFeeTotal) so they stay bookable via core.bookFee and their allocation is not lost.
     function sync() external {
         uint256 accounted = opsOwed + payablesTotal + reserve;
+        if (core.code.length != 0) {
+            try IUnbookedFees(core).unbookedFeeTotal() returns (uint256 pending) { accounted += pending; } catch {}
+        }
         uint256 bal = usdc.balanceOf(address(this));
         if (bal > accounted) {
             uint256 extra = bal - accounted;
