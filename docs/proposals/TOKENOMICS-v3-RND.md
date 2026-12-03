@@ -801,3 +801,28 @@ reversal history), and the v2 `escalate` appeal path (§6 #13).
   Primary utility stays §19 (MAD-denominated bounties).
 - Liveness note: if a quorum signer's stake is committed elsewhere, that signer can't count; if the panel can't
   form a quorum, v1's silence-pays-worker applies. Poster's risk when choosing the panel.
+
+### 20.1 Game-theory check (sim_v3.py T12) — RECOMMEND DROP
+
+Players are fast, rational agents. R = $100, stake 1.5 × R = $150 of MAD, bribe $20 per side.
+
+| game | without stake | with stake | does the stake change the best move? |
+|---|---|---|---|
+| G1 equivocation, bribes paid up front | sells both sides (+$40) | still +$40: slashing is burn-only, so the losing buyer gains nothing by submitting the proof; nobody slashes | **no** |
+| G1 equivocation, bribes paid on outcome (agents enforce this with escrow) | +$20, same as selling one side | +$20 | **no**, it was never better than one side |
+| G1 with a 25% slasher reward | — | −$110 to −$130, so it stops equivocation | yes, but only for a strategy that is already not rational under outcome-paid bribes |
+| G2 one-sided bribe to accept junk (the real attack) | worker gains up to $95 | identical: consistent signatures are never slashable | **no** |
+| G3 honest reviewer | earns the subsidy | must lock $150 per open verdict; at $1 tickets the subsidy is $0.015, so no one stakes | it **adds friction** for the honest side |
+
+Result: in every game the stake either changes nothing or only blocks a move that rational agents would not
+make anyway. It never touches the attack that matters (G2), and it costs honest reviewers capital.
+
+What actually produces the honest outcome is already in the protocol, and none of it needs MAD:
+1. **BURN on reject**: a poster who judges gains nothing from rejecting (R + D burn), so spite rejects cost money.
+2. **Silence pays the worker**: a reviewer who disappears can't hold funds hostage.
+3. **Deposit sized by e\* = D/(R − fee + D)**: junk work is −EV below that false-accept rate.
+4. **The poster chooses the panel**: G2's victim is the party that picked the reviewers; reputation
+   (MADReceipts reject/reversal history) prices it.
+
+**Recommendation:** drop the reviewer stake from MAD's utility list and do not deploy `StakedPanel`. Keep the
+code and tests in `src/v2`/`test/v2` as the record of why. MAD utility = §19 MAD bounties + buyback/burn.

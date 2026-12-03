@@ -119,3 +119,18 @@ T11 rev 3: fee-funded LP at p0 $0.002 (FDV $200,000); claims = reserve / p0 (sel
   -> a fee-only pool is a 53c-on-the-dollar exit if every early user sells at once, at ANY size;
      post-launch GMV of ~$50k/mo is what holds p0 against steady selling.
 
+==============================================================================
+T12 reviewer stake: does it change any rational agent's best move?  (R = $100)
+==============================================================================
+  G1 equivocate, bribes upfront    , slasher gets 0%: slash credible=False EV $ +40.00 vs one-side $+20.00 -> equivocates
+  G1 equivocate, bribes upfront    , slasher gets 25%: slash credible=True  EV $-110.00 vs one-side $+20.00 -> does not
+  G1 equivocate, bribes conditional, slasher gets 0%: slash credible=False EV $ +20.00 vs one-side $+20.00 -> does not
+  G1 equivocate, bribes conditional, slasher gets 25%: slash credible=True  EV $-130.00 vs one-side $+20.00 -> does not
+  G2 one-sided bribe to accept junk, stake $    0: panel loss $0.00 -> min bribe ~$0 + reputation; worker gain up to R-fee = $95  (stake changes nothing)
+  G2 one-sided bribe to accept junk, stake $  150: panel loss $0.00 -> min bribe ~$0 + reputation; worker gain up to R-fee = $95  (stake changes nothing)
+  G3 honest reviewer: $1.50 subsidy for $150 locked 2d -> 182% APR (but at $1 tickets subsidy is $0.015 -> no one stakes)
+  G3 honest reviewer: $1.50 subsidy for $150 locked 10d -> 36% APR (but at $1 tickets subsidy is $0.015 -> no one stakes)
+  -> equivocation is not a rational strategy when bribes are paid on outcome (agents can enforce
+     that with escrow), and burn-only slashing is not credible anyway. The stake never changes the
+     one move that matters (one-sided bribe). It adds capital lock-up and friction for honest agents.
+

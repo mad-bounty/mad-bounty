@@ -311,6 +311,43 @@ def t11():
     print()
 
 
+
+
+def t12():
+    """Reviewer-stake game theory (StakedPanel). Rational, fast agents; R = $100 bounty."""
+    print("=" * 78)
+    print("T12 reviewer stake: does it change any rational agent's best move?  (R = $100)")
+    print("=" * 78)
+    R, S, gas, sub = 100.0, 150.0, 0.01, 1.50
+    # G1 equivocation: signer sells an accept sig to the worker and a reject sig to the poster.
+    for pay in ("upfront", "conditional"):
+        b = 20.0
+        gain = 2 * b if pay == "upfront" else b          # conditional: only the winning side pays
+        honest = b if pay == "conditional" else b        # selling one side only
+        for slasher_cut in (0.0, 0.25):
+            # who slashes? the losing buyer holds the conflicting sig. Burn-only: slashing pays it nothing.
+            slasher_gain = slasher_cut * S - gas
+            p_slash = 1.0 if slasher_gain > 0 else 0.0   # rational: slashes only if it pays
+            ev = gain - p_slash * S
+            print(f"  G1 equivocate, bribes {pay:11s}, slasher gets {slasher_cut:.0%}: "
+                  f"slash credible={p_slash == 1.0!s:5s} EV ${ev:+7.2f} vs one-side ${honest:+.2f}"
+                  f" -> {'equivocates' if ev > honest else 'does not'}")
+    # G2 one-sided bribe: worker pays panel to accept junk. Stake is never slashable (consistent sigs).
+    for stake in (0.0, S):
+        bribe_cost_to_panel = 0.0                        # nothing on-chain happens to a consistent signer
+        print(f"  G2 one-sided bribe to accept junk, stake ${stake:>5.0f}: panel loss ${bribe_cost_to_panel:.2f}"
+              f" -> min bribe ~$0 + reputation; worker gain up to R-fee = ${R * 0.95:.0f}  (stake changes nothing)")
+    # G3 honest reviewer economics with stake
+    for days in (2, 10):
+        apr = sub / S * 365 / days
+        print(f"  G3 honest reviewer: ${sub:.2f} subsidy for ${S:.0f} locked {days}d -> {apr:.0%} APR "
+              f"(but at $1 tickets subsidy is $0.015 -> no one stakes)")
+    print("  -> equivocation is not a rational strategy when bribes are paid on outcome (agents can enforce")
+    print("     that with escrow), and burn-only slashing is not credible anyway. The stake never changes the")
+    print("     one move that matters (one-sided bribe). It adds capital lock-up and friction for honest agents.")
+    print()
+
+
 if __name__ == "__main__":
-    for t in (t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11):
+    for t in (t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12):
         t()
