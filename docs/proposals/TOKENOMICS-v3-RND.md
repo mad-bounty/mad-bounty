@@ -767,3 +767,37 @@ only thing to protect is anything that *reads* volume:
 2. Buyback and burn from USDC fees (30–70%). **Value accrual.**
 3. Panel reviewer stake at R ≥ $100 (§7.4). **Secondary sink.**
 Not utilities, by design: governance, fee discount, staking yield, MAD required to use the USDC path.
+
+---
+
+## 20. Reviewer stake: verified scope (12-03) — replaces the §7.4 claim
+
+Built and tested: `src/v2/StakedPanel.sol` (periphery adapter, works on the **live v1 core unchanged**),
+`test/v2/StakedPanel.t.sol` 10/10 incl. fuzz, run against the real `MADBountyCore`.
+
+**How it works.** The poster names the panel (signers, m-of-n) and `stakeEach` in MAD. Signers deposit MAD
+into the adapter. Each signer counted toward a quorum must have that much FREE stake. It is committed to that
+bounty (one stake cannot back two open verdicts) and released permissionlessly at deadline + 1 day. Withdrawals
+wait 7 days and stay slashable meanwhile.
+
+**What it provably enforces (tests):** quorum without stake reverts · no collateral reuse · committed stake
+can't be withdrawn · withdraw-and-run fails · **equivocation** (one signer signs both ACCEPT and REJECT for the
+same bounty/evidence, i.e. sells its vote to both sides) is slashable by anyone holding both signatures, and the
+stake is **burned** (never paid to the slasher, so nobody profits from framing) · a forged or same-side pair is
+not slashable · MAD held == Σ stakes on every path.
+
+**What it cannot enforce, pinned by `test_LIMIT_consistentBribedAccept_isNotSlashable`:** a panel bribed by
+ONE side that signs consistently (e.g. accepts junk for the worker). No contract can tell junk from good work.
+That is the main way a reviewer cheats, so **the stake does not stop it.** It only makes equivocation
+expensive, and its real value is **commitment**: a reviewer with MAD locked and visible has skin in the game and
+a record. Defence against one-sided bribes stays: poster chooses the panel, reputation (MADReceipts reject/
+reversal history), and the v2 `escalate` appeal path (§6 #13).
+
+**Corrections to §7.4:**
+- "Slash = burn on a proven cheat" is true **only for equivocation**. Do not market the stake as fraud insurance.
+- Required at R ≥ $100 → becomes **poster's choice** (`stakeEach = 0` gives a plain panel). A hard requirement
+  would block every honest panel until MAD has a market.
+- Demand: real but small and lumpy, because it is locked only while a verdict is open. Not a valuation driver.
+  Primary utility stays §19 (MAD-denominated bounties).
+- Liveness note: if a quorum signer's stake is committed elsewhere, that signer can't count; if the panel can't
+  form a quorum, v1's silence-pays-worker applies. Poster's risk when choosing the panel.
