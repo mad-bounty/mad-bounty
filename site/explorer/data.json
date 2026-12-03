@@ -5,8 +5,8 @@
  "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
  "usdcDecimals": 6,
  "deployBlock": 62801963,
- "generatedAt": "2026-12-02 23:45 UTC",
- "block": 65323898,
+ "generatedAt": "2026-12-03 00:17 UTC",
+ "block": 65333496,
  "note": "Amounts are USDC base units (6 decimals) as strings. States: Open, Claimed, Submitted, Rejected, Paid, Burned, Refunded, Cancelled.",
  "stats": {
   "bountiesPosted": 46,

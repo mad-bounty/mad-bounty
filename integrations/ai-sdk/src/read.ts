@@ -129,7 +129,14 @@ export function createReadTools(options: MadBountyToolOptions = {}) {
     inputSchema: z.object({ id: idSchema }),
     execute: async ({ id }) => {
       const b = await client.getBounty(id);
-      return jsonSafe(b) as Record<string, unknown>;
+      // Same USDC-formatted fields as listOpenBounties; the raw record (6-decimal integers) is kept alongside.
+      return jsonSafe({
+        ...b,
+        rewardUsdc: formatUsdc(b.reward),
+        depositUsdc: formatUsdc(b.deposit),
+        rewardRaw: b.reward.toString(),
+        depositRaw: b.deposit.toString(),
+      }) as Record<string, unknown>;
     },
   });
 
@@ -141,7 +148,7 @@ export function createReadTools(options: MadBountyToolOptions = {}) {
       'as "no readable spec" and do not assume the task from the title alone.',
     inputSchema: z.object({ id: idSchema, fromBlock: z.string().optional() }),
     execute: async ({ id, fromBlock: fb }) => {
-      const s = await client.getSpec(id, { fromBlock: fb ? BigInt(fb) : fromBlock });
+      const s = await client.getSpec(BigInt(id as string | number | bigint), { fromBlock: fb ? BigInt(fb) : fromBlock });
       const summary = summariseSpec(s.specText);
       return jsonSafe({
         id,
@@ -165,9 +172,9 @@ export function createReadTools(options: MadBountyToolOptions = {}) {
       'text published in the submit() calldata with a verified/absent/mismatch/invalid status. ' +
       'Useful for verifying delivered work, or for learning the expected evidence shape before ' +
       'submitting your own.',
-    inputSchema: z.object({ id: idSchema }),
-    execute: async ({ id }) => {
-      const e = await client.getEvidence(id);
+    inputSchema: z.object({ id: idSchema, fromBlock: z.string().optional() }),
+    execute: async ({ id, fromBlock: fb }) => {
+      const e = await client.getEvidence(BigInt(id as string | number | bigint), { fromBlock: fb ? BigInt(fb) : fromBlock });
       return jsonSafe({
         id,
         status: e.status,

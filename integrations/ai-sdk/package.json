@@ -20,7 +20,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:live": "npm run build && node --test test/live/live-read.test.mjs"
   },
   "peerDependencies": {
     "ai": "^7.0.0"

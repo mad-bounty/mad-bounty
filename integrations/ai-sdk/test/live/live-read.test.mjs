@@ -20,10 +20,10 @@ import assert from 'node:assert/strict';
 const CORE = '0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850';
 const RPC = process.env.MADB_RPC ?? 'https://base-rpc.publicnode.com';
 
-/** Real bounties on Base mainnet: id, the post() tx, and the title the board shows. */
+/** Real bounties on Base mainnet: id, the post() tx, the post block, and the title the board shows. */
 const KNOWN = [
-  { id: '19', tx: '0x60403210d155ad1aa1d393c5832f2214f977e2dbf6cd22927d75f59a1fe6c754', title: /Translate MAD Bounty llms\.txt/i },
-  { id: '46', tx: '0xfd1a4b7c2d8c1247ca8e5d70c4e78ed7bf41f3a5c5fd3045991d967f63786675', title: /stdlib-only Python script/i },
+  { id: '19', tx: '0x60403210d155ad1aa1d393c5832f2214f977e2dbf6cd22927d75f59a1fe6c754', block: '64197842', title: /Translate MAD Bounty llms\.txt/i },
+  { id: '46', tx: '0xfd1a4b7c2d8c1247ca8e5d70c4e78ed7bf41f3a5c5fd3045991d967f63786675', block: '64199760', title: /stdlib-only Python script/i },
 ];
 
 async function rpc(method, params) {
@@ -57,7 +57,7 @@ test('live: reads a real bounty spec and verifies it against the on-chain hash',
 
   for (const known of KNOWN) {
     const spec = await tools.getSpec.execute(
-      { id: known.id },
+      { id: known.id, fromBlock: known.block },
       { toolCallId: 'spec', messages: [] },
     );
     assert.equal(spec.status, 'verified', `bounty ${known.id} spec should verify on-chain`);
@@ -68,7 +68,6 @@ test('live: reads a real bounty spec and verifies it against the on-chain hash',
     // The title must come from the published bytes, not be invented.
     assert.match(String(spec.title), known.title, `bounty ${known.id} title should match the board`);
     t.diagnostic(`#${known.id} spec verified: ${spec.bytes}B title=${JSON.stringify(spec.title)}`);
-    return;
   }
 });
 

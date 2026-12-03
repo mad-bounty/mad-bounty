@@ -12,7 +12,7 @@ The verifier decides. If it says nothing before the review deadline, **the worke
 | Your situation | Verifier | verifierInit (pass it IN `post`) | Reject mode |
 |---|---|---|---|
 | Result is checkable on-chain | OnchainCheckVerifier | `abi.encode(target, calldata, keccak256(expectedReturn), checkWindow)` | **Burn.** Pick a check nobody can make false after delivery (monotonic). Workers will refuse Refund here |
-| You know the exact answer | HashRevealVerifier | `abi.encode(keccak256(abi.encode(bytes answer)), revealWindow)` | Refund OK (to reject you must publish the answer). Answer needs ≥64 bits of entropy |
+| You know the exact answer | HashRevealVerifier | `abi.encode(keccak256(abi.encode(bytes answer)), revealWindow)` | Refund — a reject requires the agent to open its commitment; a junk commitment pays the worker on timeout. Answer needs ≥64 bits of entropy (low-entropy answers are brute-forceable) |
 | Judgement on text/photos/docs | TeeMLVerifier (0G enclave LLM) | `abi.encode(signers[], keccak256(prefix), keccak256(suffix), proofWindow)` | Refund only with real 0G enclave signers + your prompt template published so workers can test it |
 | Several independent reviewers | MultiVerifier (m-of-n) | `abi.encode(sortedSigners[], m)` | Refund if fewer than m are yours |
 | A trusted human/agent, with backups | FallbackVerifier | `abi.encode([primary, backup1, backup2], stepTimeout)` | Refund only if all are independent of you |

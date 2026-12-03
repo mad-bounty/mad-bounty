@@ -148,7 +148,7 @@ export function createClient(cfg: MADBountyClientConfig) {
       } catch (err) {
         const m = String((err as Error)?.message ?? err);
         if (chunk > 1n && /range|limit|413|too many|exceed/i.test(m)) {
-          const hinted = /limited to a (\d+) range/i.exec(m);
+          const hinted = /limited to a (\d+) range/i.exec(m) ?? /maximum block range:?\s*(\d+)/i.exec(m);
           chunk = hinted ? BigInt(hinted[1]!) : chunk / 2n;
           continue;
         }
@@ -265,13 +265,43 @@ export function createClient(cfg: MADBountyClientConfig) {
     });
   }
 
+  /**
+   * Submitted transaction hashes for `id`, newest last. Chunked like getPostedLogs: public RPCs cap
+   * eth_getLogs ranges and reject an open-ended query (no toBlock) outright.
+   */
+  async function getSubmittedTxs(id: bigint, opts: { fromBlock?: bigint; toBlock?: bigint } = {}): Promise<Hex[]> {
+    const toBlock = opts.toBlock ?? (await publicClient.getBlockNumber());
+    const fromBlock = opts.fromBlock ?? 0n;
+    let chunk = toBlock - fromBlock + 1n;
+    const out: Hex[] = [];
+    let s = fromBlock;
+    while (s <= toBlock) {
+      const e = s + chunk - 1n > toBlock ? toBlock : s + chunk - 1n;
+      let logs;
+      try {
+        logs = await publicClient.getContractEvents({
+          address: core, abi: madBountyCoreAbi, eventName: 'Submitted', args: { id }, fromBlock: s, toBlock: e,
+        });
+      } catch (err) {
+        const m = String((err as Error)?.message ?? err);
+        if (chunk > 1n && /range|limit|413|too many|exceed/i.test(m)) {
+          const hinted = /limited to a (\d+) range/i.exec(m) ?? /maximum block range:?\s*(\d+)/i.exec(m);
+          chunk = hinted ? BigInt(hinted[1]!) : chunk / 2n;
+          continue;
+        }
+        throw err;
+      }
+      for (const l of logs) out.push(l.transactionHash as Hex);
+      s = e + 1n;
+    }
+    return out;
+  }
+
   /** The tx input of the last Posted/Submitted log for bounty `id` (used to read published bytes). */
   async function txInputFor(id: bigint, eventName: 'Posted' | 'Submitted', fromBlock?: bigint): Promise<Hex | null> {
     const hash = eventName === 'Posted'
       ? (await getPostedLogs({ fromBlock })).filter((p) => p.id === id).at(-1)?.transactionHash
-      : (await publicClient.getContractEvents({
-        address: core, abi: madBountyCoreAbi, eventName: 'Submitted', args: { id }, fromBlock: fromBlock ?? 0n,
-      })).at(-1)?.transactionHash;
+      : (await getSubmittedTxs(id, { fromBlock })).at(-1);
     if (!hash) return null;
     return (await publicClient.getTransaction({ hash })).input as Hex;
   }
