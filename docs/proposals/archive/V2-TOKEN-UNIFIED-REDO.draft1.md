@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-12-03 — superseded.** Current: `docs/V2-SPEC.md` (protocol) and `docs/TOKENOMICS.md` (token). Kept as the research record; do not build from it.
+
 # MAD Bounty v2 + token: one unified design
 
 Status: proposal. Nothing deployed. Written 2026-12-02 as an independent redo — the prior drafts in

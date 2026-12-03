@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-12-03 — superseded.** Current: `docs/V2-SPEC.md` (protocol) and `docs/TOKENOMICS.md` (token). Kept as the research record; do not build from it.
+
 # MAD Bounty v2 proposal: revise step + provably independent verifiers
 
 Status: PARKED FOR NEXT VERSION (Stephen 12-02, "keep these for our next version"). Recommendations adopted as the v2 plan: revise round waits for real volume; pilot Verdikta first (after auditing its contracts); app hides REFUND mode unless the verifier is level 1+. Nothing here is deployed. The v1 core is immutable; core changes mean a new core next to it.

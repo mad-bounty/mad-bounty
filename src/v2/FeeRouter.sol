@@ -5,7 +5,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 /// @title FeeRouter (MAD Bounty v2 treasury) — fee split + pre-launch MAD allocation ledger. NOT DEPLOYED.
-/// @notice Design: docs/proposals/TOKENOMICS-v3-RND.md rev 3 (§5, §15). Numbers: token-sim/sim_v3.py.
+/// @notice Design: docs/TOKENOMICS.md (canonical) + docs/V2-SPEC.md. Numbers: docs/proposals/token-sim/sim_v3.py.
 ///
 /// rev 3 (Stephen 12-03): the fee credit is REMOVED. Pre-launch, no USDC goes back to the funder. Each funder
 /// accrues a MAD allocation = (fee it paid and did not get back) / P0, and that USDC accrues to the LP reserve,

@@ -38,7 +38,7 @@ interface IUSDCLike {
 ///         Honest security statement: the ONLY assumption is that at least one party spends ~$0.0001 of inference
 ///         and ~2 minutes of attention to recompute before the challenge window closes. Nobody must be honest;
 ///         somebody must be watching. The failure mode is a bounty whose bond is too small to be worth a
-///         challenger's gas — quantified in docs/proposals/VERIFIER-DESIGN-v2.md §1.6 and measured in
+///         challenger's gas — quantified in docs/proposals/archive/VERIFIER-DESIGN-v2.md §1.6 and measured in
 ///         test/redo/judge/ReExecJudge.t.sol.
 ///
 ///         Deviations from AdapterBase's house style, both required by the mechanism:

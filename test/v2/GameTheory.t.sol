@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 import {MADBountyCore} from "../../src/MADBountyCore.sol";
 import {PeripheryBase} from "../../periphery/test/PeripheryBase.sol";
 
-/// Game-theory facts about the LIVE v1 core that every verifier option inherits (TOKENOMICS-v3 §21).
+/// Game-theory facts about the LIVE v1 core that every verifier option inherits (docs/V2-SPEC.md §3, research record: docs/proposals/archive/TOKENOMICS-v3-RND.md §21).
 /// Reward 100, deposit 10, fee 5%, BURN mode.
 contract GameTheoryTest is PeripheryBase {
     address judge = makeAddr("posterJudge");

@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-12-03 — superseded.** Current: `docs/V2-SPEC.md` (protocol) and `docs/TOKENOMICS.md` (token). Kept as the research record; do not build from it.
+
 # MAD tokenomics v3: research and design (2026-12-03, rev 3)
 
 > **Rev 3 (Stephen 12-03, same day) — CURRENT. Read §18 first.** The fee credit is removed. Pre-launch, no USDC

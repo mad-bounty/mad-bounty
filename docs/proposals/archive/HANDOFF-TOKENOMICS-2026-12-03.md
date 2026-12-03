@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-12-03 — superseded.** Current: `docs/V2-SPEC.md` (protocol) and `docs/TOKENOMICS.md` (token). Kept as the research record; do not build from it.
+
 # Handoff: MAD Bounty tokenomics (v3) — new session brief
 
 ## Read these first, in this order

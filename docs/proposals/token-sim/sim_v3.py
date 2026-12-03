@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MAD tokenomics v3 rev 2: verification sim (2026-12-03).
 
-Every number in TOKENOMICS-v3-RND.md (rev 2) comes from here. Re-run: python3 sim_v3.py
+Every number in docs/TOKENOMICS.md and docs/proposals/archive/TOKENOMICS-v3-RND.md comes from here. Re-run: python3 sim_v3.py
 
 Rev 1 of this file had two defects that rev 2 fixes (TOKENOMICS-v3 §14, C-1/C-2):
   - T1 credited 100% of the fee and spent it on the SAME bounty that earned it, so net fee was $0 and the

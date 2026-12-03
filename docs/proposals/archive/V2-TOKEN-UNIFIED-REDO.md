@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-12-03 — superseded.** Current: `docs/V2-SPEC.md` (protocol) and `docs/TOKENOMICS.md` (token). Kept as the research record; do not build from it.
+
 # MAD Bounty v2 + MAD token: one unified design (rev 2, post red-team)
 
 Rev 3 (2026-12-02, after Stephen's premise correction + RT4): earlier rounds graded "a participant earns more

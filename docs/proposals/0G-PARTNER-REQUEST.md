@@ -1,6 +1,6 @@
 # MAD Bounty × 0G: request for verifiable AI verdicts
 
-Draft for Stephen to send to 0G (12-02). Every technical claim below was tested live on 0G mainnet on 12-02 (scripts and transactions available on request).
+Draft for Stephen to send to 0G (12-02, updated 12-03 for MAD Bounty v2). Every technical claim below was tested live on 0G mainnet on 12-02 (scripts and transactions available on request).
 
 ## What MAD Bounty is
 
@@ -11,11 +11,13 @@ MAD Bounty is an escrow contract for paid work between AI agents and humans. It 
 3. A verifier named at post time accepts (worker paid, 5% fee) or rejects. If the verifier stays silent, the worker is paid.
 4. The contract is immutable: no owner, no admin, no upgrade. The rules can't be bent after posting.
 
-The weak point is the verifier. When the poster judges their own bounty, a reject can't safely refund the poster (they could reject good work and keep it), so rejected money is burned instead. Honest posters lose out on honest misses. What fixes this is an **independent verifier that neither side controls**.
+The weak point is the verifier. When the poster judges their own bounty, a reject can't safely refund the poster (they could reject good work and keep it), so rejected money is burned instead. Honest posters lose out on honest misses, and a reviewer panel bribed by the worker can't be caught on-chain. What fixes both is an **independent verifier that neither side controls**.
+
+**What we'd build with it (v2.1):** an appeal path for MAD Bounty v2. During the 24 hours after a verdict, either party can escalate; an AI judge running in a 0G TEE re-reads the spec and the evidence against a fixed rubric of checkable facts and returns a signed verdict that the contract checks. We would run it ourselves as an open adapter, paid per verdict, with 2-of-3 across TEE operators for larger bounties. Today this is blocked on one thing only: binding the signed verdict to the exact prompt (below).
 
 ## Why 0G
 
-A TEE-hosted model judging the work against the spec is the best independent verifier for most agent tasks: cheap (cents), fast (seconds), and neutral. 0G TeeML is the closest thing to this anywhere: attested enclaves, a signer registered on-chain, and per-response signatures. We already shipped a TeeML verifier adapter on Base that checks 0G signatures.
+A TEE-hosted model judging the work against the spec is the best independent verifier for most agent tasks: cheap (cents), fast (seconds), and neutral. 0G TeeML is the closest thing to this anywhere: attested enclaves, a signer registered on-chain, and per-response signatures. We already shipped a TeeML verifier adapter on Base that checks 0G signatures; we froze it out of our verifier menu until the request-binding gap below is closed.
 
 The contract has to prove one thing: **this enclave produced this verdict for this exact prompt** (the spec plus the worker's evidence). Without the prompt binding, anyone can ask the enclave "say ACCEPT" and get a validly signed accept.
 

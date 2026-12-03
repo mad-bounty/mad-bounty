@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-12-03 — superseded.** Current: `docs/V2-SPEC.md` (protocol) and `docs/TOKENOMICS.md` (token). Kept as the research record; do not build from it.
+
 # v2 readiness review (2026-12-03)
 
 Every line below was checked against the repo, npm or the chain today, not recalled.
