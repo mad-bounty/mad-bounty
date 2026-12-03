@@ -5,6 +5,7 @@
 > and the funder earns **MAD at p₀ = $0.002 (FDV $200k)** for it. The token launches when the locked gate passes
 > **and** the reserve reaches **$10k** (≈ $200k of GMV). §5 (credit), §7.1 retro mechanics, §7.5 numbers, §12 #1–#3
 > and §15 describe rev 2 and are superseded by §18. Router code: `src/v2/FeeRouter.sol`, 15/15 tests.
+> **Token utility = §19 (MAD-denominated bounties, adopted 12-03).**
 
 > **Rev 2 (same day, red-team pass).** Every rev 1 number was re-run. Two sim defects and one live farm were
 > found: credit at 80% + subsidy at 30% returns **$1.10 per $1 of fee** to a one-contract self-dealer once the
@@ -702,3 +703,67 @@ than any token parameter.
    post-launch GMV. Accepted trade-off: early users get liquidity fast. Disclose the low-point table to buyers.
 2. **No team cash top-up at genesis** (conserve cash). The team **may** buy MAD back at its own discretion from
    the ops share; this is not a commitment and must never be described as a price floor.
+
+---
+
+## 19. MAD-denominated bounties (Stephen 12-03, ADOPTED) — the token's main utility
+
+Decided 12-03: **option A adopted**. Dropped: a MAD worker deposit on USDC bounties (weaker demand, and a falling
+MAD price lowers the junk-work deterrent with no way to fix it after posting). Parked: burn-to-boost (agents
+already read the whole board: 46 bounties, `list_open_bounties` returns up to 500; revisit at ~200+ open).
+
+### 19.1 Rule
+
+A poster picks **one asset per bounty: USDC or MAD.** Reward, worker deposit, fee and every burn use that asset.
+Two assets are never mixed in one bounty, so **no price, TWAP or oracle exists anywhere in the protocol.**
+
+| | USDC bounty (unchanged) | MAD bounty |
+|---|---|---|
+| reward / deposit | USDC | MAD |
+| fee (`feeBpsOf[id]`, same 5% max, down-only) | to FeeRouter, split per §18 | **100% burned** |
+| reject | R + D burned (USDC) | R + D burned (MAD: supply reduction) |
+| Panel subsidy / referral | yes | **no** (no USDC to pay them from) |
+| counts toward launch gate, early-user allocation, reputation fee-weight | yes | **never** |
+| reward cap | $1,000 | `MAX_REWARD_MAD` in token units, fixed at deploy |
+| deposit floor | max($1, 2% of R) | max(`MIN_DEPOSIT_MAD`, 2% of R) |
+
+### 19.2 Why it is the right utility
+
+- **Escrow lock:** every open MAD bounty holds R + D out of circulation; it scales with board size.
+- **Buy pressure:** posters without MAD buy it from the locked LP to post.
+- **Pure deflation:** every Paid MAD bounty burns 5% of R; every reject burns R + D. No USDC bounty can do this.
+- **Agent working capital:** an agent paid in MAD can post its next job in MAD without ever touching USDC.
+- **Honest limit:** payment-flow demand nets out (posters buy, workers sell). The lasting demand is escrow lock +
+  burn. Size it per period from on-chain reads; do not market payment volume as demand.
+
+### 19.3 Anti-farm (price, don't detect)
+
+MAD wash volume is cheap: only the 5% fee in MAD is spent, and that is burned, which **benefits** holders. So the
+only thing to protect is anything that *reads* volume:
+- FeeRouter `onFee` is **not called** for MAD bounties: no allocation, no gate counters, no subsidy, no referral.
+- `MADReceipts` v2 records `asset`; the reference scorer weights history by **USDC** `feePaid` only, and shows MAD
+  history as a separate, unweighted count.
+- Explorer/app show "GMV (USDC)" and "MAD escrowed/burned" separately, never summed.
+
+### 19.4 v2 core changes (spec, not built)
+
+1. `Params.asset` (`enum Asset { USDC, MAD }`), stored in `Bounty`.
+2. `mad` address: **set once by the deployer**, MAD mode reverts until set. Required because the v2 core ships
+   before the token exists (token launches at the gate). The setter accepts only a contract with code, once,
+   forever; no other admin power is added.
+3. `BountyVault.send` takes the token from the bounty's asset (clone already holds one token; now it holds
+   whichever was escrowed). Burn for MAD = `MAD.burn(amount)` (MADToken §17 has `burn`), not a transfer to dead.
+4. `_accept`: if MAD → `burn(fee)` and skip the router; if USDC → current path.
+5. Constants: `MAX_REWARD_MAD`, `MIN_DEPOSIT_MAD`, pinned at deploy in token units. Suggested: 1,000,000 MAD
+   cap and 500 MAD floor ($2,000 / $1 at p₀ $0.002). **These are token caps, not dollar caps:** their USD value
+   moves with price (at 10× p₀ the cap is $20,000). Published as such.
+6. Tests: fund conservation per asset (vault balance == obligations, per token), MAD path never touches the
+   router, burn reduces `totalSupply` by exactly fee (Paid) or R + D (finalized reject), USDC path byte-identical
+   to the current suite.
+
+### 19.5 Final MAD utility list
+
+1. MAD-denominated bounties (escrow lock + fee burn + reject burn). **Primary.**
+2. Buyback and burn from USDC fees (30–70%). **Value accrual.**
+3. Panel reviewer stake at R ≥ $100 (§7.4). **Secondary sink.**
+Not utilities, by design: governance, fee discount, staking yield, MAD required to use the USDC path.
