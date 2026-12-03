@@ -43,9 +43,9 @@ The bootstrap issues **no token**: a poster earns a **non-transferable fee credi
 volume, decaying linearly to a permanent 20% at $2.5M cumulative GMV, expiring in 12 months, spendable only
 against a future fee. `feePaid[id]` records **net** USDC, so credit cannot manufacture reputation or allocation.
 The token has a **fixed 100M supply** and never inflates. Post-launch, **30% of fees buy MAD and burn it**, so the
-yield is `1.5% × GMV / market cap` — which at $1M GMV and a $1M cap is 0.15%, i.e. a story, not a yield. The
-token launches on a **GMV gate** ($2M trailing-90d from non-team funders, OR a ticket-size proof, OR a design
-partner), never on a fee count, because fee is a fixed percentage and only GMV measures the working board.
+yield is `1.5% × GMV / market cap`, small at launch and growing with GMV. The token launches on the **locked
+gate**: 3 external funders OR $1,000 of external fees OR a design partner, plus the D conjunction. MAD can also be
+locked as a **deterrent stake** (slash = burn), its main demand sink; anything that must repay a victim stays USDC.
 
 ## What this session should produce
 
