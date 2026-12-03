@@ -1,0 +1,106 @@
+==============================================================================
+T1  one contract = funder + worker + Panel verifier + referrer: cash back per $1 net fee
+==============================================================================
+  (credit valued at face: a broker can resell it by running a client's job through its
+   address and charging less than the fee, so credit counts as cash-equivalent)
+  rev 1: credit 80% + subsidy 30%                  back $1.10  margin -0.10  FARM: profitable
+  rev 2 at G=0: credit 50% + sub 30% + ref 10%     back $0.90  margin +0.10  loses
+  rev 2 at floor: credit 20% + sub 30% + ref 10%   back $0.60  margin +0.40  loses
+  -> rev 1 is a 10%/cycle farm once credit is brokered. Invariant I-1: r + s + q <= 0.90.
+
+==============================================================================
+T2  credit rate vs cumulative Paid GMV (no timer)
+==============================================================================
+  G = $          0  ->  credit  50.0% of net fee
+  G = $     10,000  ->  credit  49.9% of net fee
+  G = $    100,000  ->  credit  48.8% of net fee
+  G = $    500,000  ->  credit  44.0% of net fee
+  G = $  1,000,000  ->  credit  38.0% of net fee
+  G = $  2,500,000  ->  credit  20.0% of net fee
+  G = $ 10,000,000  ->  credit  20.0% of net fee
+  cost for one actor to push G to the floor (grief early users): $125,000 of fees
+
+==============================================================================
+T3  continuous poster, fee = 1 per bounty: what they actually pay
+==============================================================================
+  r=0.80: earn on NET pays 0.556 (discount 44.4%; r/(1+r) = 44.4%)   earn on GROSS pays 0.500 (discount 50.0%)
+  r=0.50: earn on NET pays 0.667 (discount 33.3%; r/(1+r) = 33.3%)   earn on GROSS pays 0.500 (discount 50.0%)
+  r=0.20: earn on NET pays 0.833 (discount 16.7%; r/(1+r) = 16.7%)   earn on GROSS pays 0.800 (discount 20.0%)
+  -> rev 2 earns credit on net, so credit never earns credit.
+
+==============================================================================
+T4  redemption surge: $100 Panel bounty (fee $5), funder holds $50 of credit
+==============================================================================
+  per-fee redemption cap 100%: credit used $5.00  net $0.00  verifier $0.00  rest $0.00
+  per-fee redemption cap  50%: credit used $2.50  net $2.50  verifier $0.75  rest $1.75
+  -> uncapped, a fully-credited bounty pays its verifier $0 and buys back nothing.
+
+==============================================================================
+T5  retroactive allocation: what pre-launch fees buy
+==============================================================================
+  rev 1 (20M pro rata, $0.01 p0): farmer $ 1,000 net fee -> 10.0M MAD = $  100,000 (x100)  per-address cap: sybils make it free
+  rev 1 (20M pro rata, $0.01 p0): farmer $10,000 net fee -> 18.2M MAD = $  181,818 (x18)  per-address cap: sybils make it free
+  rev 2 honest funder, own verifier         : $1 net -> credit 0.50 + cash 0.00 + MAD@p0 0.50 = 1.00
+  rev 2 self-dealer w/ Panel sybil+referrer : $1 net -> credit 0.50 + cash 0.40 + MAD@p0 0.10 = 1.00
+  -> rev 2 returns exactly $1.00 at the genesis price. Any profit needs the market above p0:
+     the reward working. Max ever bought this way: 10M MAD = $10,000 at p0.
+
+==============================================================================
+T6  genesis liquidity at p0 = $0.001 (FDV $100,000); liquidity allocation 50M MAD
+==============================================================================
+    LP USDC  core MAD  USDC to pump 2x  after 1M MAD dump  after 5M dump
+  $   5,000      5.0M $          2,301               72%           28%
+  $  10,000     10.0M $          4,602               84%           48%
+  $  25,000     25.0M $         11,506               93%           72%
+  $  50,000     50.0M $         23,012               96%           84%
+
+  chosen: $10,000 USDC + 10.0M MAD core, 40.0M MAD single-sided ladder [p0, 100 p0]
+   net buy demand  core only  core+ladder       MAD bought  USDC locked in LP
+  $        10,000       3.6x         1.4x             8.5M $           20,000
+  $        50,000      30.2x         3.6x            26.3M $           60,000
+  $       250,000     100.0x        30.3x            45.5M $          260,000
+  $     1,000,000     100.0x       100.0x            50.0M $        1,010,000
+  -> the ladder converts a demand spike into permanent locked depth instead of a candle early
+     holders dump into. It costs no USDC and its proceeds never leave the pool.
+
+==============================================================================
+T7  burn yield = buyback share x 5% x (net/gross) x GMV / market cap
+==============================================================================
+  GMV $    100,000/yr, cap $    100,000:  1.25% ..  3.50%
+  GMV $  1,000,000/yr, cap $  1,000,000:  1.25% ..  3.50%
+  GMV $  1,000,000/yr, cap $ 10,000,000:  0.12% ..  0.35%
+  GMV $ 10,000,000/yr, cap $ 10,000,000:  1.25% ..  3.50%
+  formula to publish: yield = b x 5% x (net/gross) x GMV / cap, b in [0.30, 0.70] realised per period
+
+==============================================================================
+T8  at the locked gate: launch reserve, credit outstanding, retro (team-funded excluded)
+==============================================================================
+  ext $1,000 + team $500 net: reserve $1,425  credit liability $750  retro 0.45M MAD (0.45%); burned unused 9.55M
+  ext $5,000 + team $1,000 net: reserve $5,340  credit liability $3,000  retro 1.95M MAD (1.95%); burned unused 8.05M
+  -> reserve USDC > retro value at p0 in every case: early users can always exit into it.
+
+==============================================================================
+T9  deterrent stake: S x P(caught) >= cheat gain  ->  S >= R / P(caught)
+==============================================================================
+  reward $   10  P(caught) 50%: stake $    20  =   0.02M MAD at p0,  0.00M at 10x p0
+  reward $   10  P(caught) 90%: stake $    11  =   0.01M MAD at p0,  0.00M at 10x p0
+  reward $  100  P(caught) 50%: stake $   200  =   0.20M MAD at p0,  0.02M at 10x p0
+  reward $  100  P(caught) 90%: stake $   111  =   0.11M MAD at p0,  0.01M at 10x p0
+  reward $1,000  P(caught) 50%: stake $ 2,000  =   2.00M MAD at p0,  0.20M at 10x p0
+  reward $1,000  P(caught) 90%: stake $ 1,111  =   1.11M MAD at p0,  0.11M at 10x p0
+  demand sink = open staked bounty value x stake ratio. At $100k of open staked work, ratio 1.5:
+    cap $    100,000:  150.0% of supply locked
+    cap $  1,000,000:   15.0% of supply locked
+    cap $ 10,000,000:    1.5% of supply locked
+  -> real at small caps, negligible at large ones. A demand sink, not a valuation thesis.
+
+==============================================================================
+T10 GMV needed for a 5%/yr burn yield (b = buyback share of net, net/gross = 1)
+==============================================================================
+  cap $  1,000,000  b=0.30: GMV $   3,333,333/yr =    33,333 $100 bounties or   3,333 $1,000 bounties
+  cap $  1,000,000  b=0.70: GMV $   1,428,571/yr =    14,286 $100 bounties or   1,429 $1,000 bounties
+  cap $  5,000,000  b=0.30: GMV $  16,666,667/yr =   166,667 $100 bounties or  16,667 $1,000 bounties
+  cap $  5,000,000  b=0.70: GMV $   7,142,857/yr =    71,429 $100 bounties or   7,143 $1,000 bounties
+  cap $ 10,000,000  b=0.30: GMV $  33,333,333/yr =   333,333 $100 bounties or  33,333 $1,000 bounties
+  cap $ 10,000,000  b=0.70: GMV $  14,285,714/yr =   142,857 $100 bounties or  14,286 $1,000 bounties
+

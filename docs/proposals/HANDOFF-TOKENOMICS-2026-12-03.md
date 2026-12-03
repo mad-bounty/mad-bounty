@@ -89,3 +89,11 @@ honestly even when it is small.
 
 The token exists to reward the people who grow the protocol; a rising price is that reward working. Do not
 re-impose "launch only when the yield is real". Rev 1 of the v3 doc made that mistake and it was reverted.
+
+## Session result (12-03, rev 2)
+
+Done: TOKENOMICS-v3 rev 2 in place (§14 challenge log, §15 router spec, §16 bootstrap/distribution, §17 token
+spec); `sim_v3.py` rewritten (T1–T10, output in `sim_v3_output.txt`); `src/v2/FeeRouter.sol` + `test/v2/FeeRouter.t.sol`
+19/19 (`forge test --match-path 'test/v2/*'`, with FOUNDRY_INVARIANT_FAIL_ON_REVERT=true). The paragraph above
+("80% of the fee", "20% retro") is rev 1 — superseded by rev 2 §1/§5/§7. Next: Stephen signs off §12; v2 core author
+wires §15's settlement sequence; token contracts stay spec until a gate leg is in reach.

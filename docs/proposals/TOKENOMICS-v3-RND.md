@@ -1,4 +1,12 @@
-# MAD tokenomics v3: research and design (2026-12-03)
+# MAD tokenomics v3: research and design (2026-12-03, rev 2)
+
+> **Rev 2 (same day, red-team pass).** Every rev 1 number was re-run. Two sim defects and one live farm were
+> found: credit at 80% + subsidy at 30% returns **$1.10 per $1 of fee** to a one-contract self-dealer once the
+> credit is brokered (§14 C-1). Rev 2 changes the credit to **50% → 20%, earned on net, max 50% of any one fee**;
+> adds a **10% integrator share** (the distribution mechanism, §5.5); replaces the 20% pro-rata retro slice
+> with a **fee-priced retro capped at 10%** (§7.1); and sets genesis liquidity at **$10k + a 40M single-sided
+> ladder** (§7.5). The FeeRouter is now code with 19 passing Foundry tests (§15). §12 decisions are resolved
+> with numbers; §14 lists every challenge and its disposition. Internal; do not publish token numbers.
 
 Supersedes the token sections (§4, §4A, §5 router split, §9 token rows, §10.2) of `V2-TOKEN-UNIFIED-REDO.md`,
 which Stephen marked NOT FINAL on 12-03. Everything numeric here comes from `token-sim/sim_v3.py`; run it to
@@ -11,21 +19,24 @@ machinery is deliberately dropped below, and §13 states what was kept and why.
 
 ## 1. Recommendation in eight lines
 
-1. **The bootstrap phase issues no tokens.** It issues a **non-transferable fee credit** worth up to 100% of the
-   fee, decaying with cumulative volume. It costs the protocol forgone future revenue, not cash.
+1. **The bootstrap phase issues no tokens.** It issues a **non-transferable fee credit** worth 50% of the net
+   fee, decaying to 20% with cumulative volume, and an **integrator share** (10% of net fee, USDC) to whoever
+   routes the bounty. It costs the protocol forgone future revenue, not cash. (rev 2: was 80–100%, §14 C-1)
 2. **The token has a fixed supply and never inflates after genesis.** No `EpochMinter`, no β, no emission curve,
    no ramp, no TWAP. Three of the four hardest attacks in the v2 draft exist only because emission existed.
-3. **All post-launch value comes from one place: 30% of fees buy MAD and burn it.** That gives a yield an
-   outsider can compute before buying: `yield = 1.5% × GMV / market cap`.
-4. **That formula is the honest reason not to launch early.** At $1–20 tickets the yield is ~0.01–1.5%. The token
-   only becomes an investment when GMV grows by orders of magnitude and ticket size grows with it.
+3. **All post-launch value comes from one place: 30–70% of net fees buy MAD and burn it** (30% floor; unused
+   subsidy and integrator shares land there too). Yield an outsider can compute before buying:
+   `yield = b × 5% × (net/gross) × GMV / market cap`, b ∈ [0.30, 0.70], realised b published per period.
+4. **That formula is what a buyer is betting on, stated up front.** At launch-scale GMV the burn yields well under
+   1%. Per Stephen's premise the token rewards growth; the formula tells the buyer how much growth (T10).
 5. **The launch gate is the one locked on 12-03 (§11)**; GMV is the measure of value, not the gate, because fee is a fixed percentage: 5% of GMV regardless of whether
    that is a million $1 jobs or ten thousand $500 jobs. GMV is the ticket-size-neutral measure.
 6. **The protocol works without the token.** Reputation is on-chain records; verifier payment is USDC. The token
    is a claim on future fees and a way to capitalise, not a component the core needs. Say so publicly.
 7. **No governance, no fee discount, no staking yield, no presale.** Each one breaks a mechanism below.
-8. **Build the credit mechanism now** (it is what makes the bootstrap work), and **deploy the token when the
-   locked §11 gate fires** (3 external funders OR $1,000 external fees OR a design partner, plus the D conjunction). Shipping the token contract behind a gate costs nothing and commits us to nothing.
+8. **Build the credit mechanism now** (it is what makes the bootstrap work: `src/v2/FeeRouter.sol`, 19 Foundry
+   tests incl. 5 invariants over 128k calls, §15), and **deploy the token only when the locked §11 gate fires**
+   (3 external funders OR $1,000 external fees OR a design partner, plus D). Token contracts are spec-only (§17).
 
 ---
 
@@ -91,7 +102,7 @@ arrives when the protocol can carry it.
 3. **A reward must be worth more to a real user than to a farmer.** A fee credit is worth face value to someone
    who will post again and nothing to anyone else, because it cannot be sold. That asymmetry is the anti-farm
    property, and it is why the bootstrap reward is credit and not tokens.
-4. **Compute the yield before selling the asset.** `1.5% × GMV / mcap` is one line, checkable by a buyer in ten
+4. **Compute the yield before selling the asset.** `b × 5% × GMV / mcap` is one line, checkable by a buyer in ten
    seconds. If it is bad, publish it anyway; a buyer who finds out later is a buyer lost forever.
 5. **The protocol must survive the token going to zero.** USDC escrow, USDC verifier pay, on-chain reputation.
    Nothing in the core reads a price.
@@ -104,52 +115,76 @@ arrives when the protocol can carry it.
 ### 5.1 Mechanism
 
 ```
-creditBps(gmvCum) =  8000  for gmvCum = 0          (80% of the fee back as credit)
-                     8000 → 2000 linear over gmvCum ∈ (0, $2.5M]     (80% → 20%)
-                     2000  forever after                            (20% permanent, returning posters)
+creditBps(G) = 5000 − 3000 × min(G, $2.5M) / $2.5M      G = cumulative Paid GMV (reward), on-chain
+             = 50% at G = 0  →  20% at $2.5M  →  20% forever
 ```
 
-- A poster's fee generates `creditBps × fee` of **credit** on their own address.
-- Credit is **not transferable, not sellable, and expires 12 months after it is earned.**
-- Credit is applied automatically to that address's **next** fee, and only against fees. It cannot be withdrawn.
-- **`feePaid[id]` records the USDC actually transferred, i.e. net of credit.** This is load-bearing; see §10.1.
+- A fee generates `creditBps × net fee` of **credit** on the **funder's** address, earned on **net** (credit
+  never earns credit; earning on gross would compound a 50% rate into a 50% steady discount, `sim_v3.py` T3).
+- Credit is **not transferable** and expires **365 days after the address last earned** (rolling: one active
+  user never loses it, one-shot farmers do).
+- At settlement, credit covers **at most 50% of that bounty's fee**. It is refunded to the funder out of the
+  escrowed fee; the worker's payout is unchanged.
+- **`feePaid[id]` records the USDC actually transferred, i.e. net of credit.** Load-bearing; see §10.1.
 
-### 5.2 Why a non-transferable credit is not farmable
+What a continuous poster actually pays (T3, closed form `r/(1+r)`): **33% off at launch, 17% off at the floor.**
 
-`sim_v3.py` T1, a self-dealer running 20 bounties at $20:
+### 5.2 Why the credit is priced, not detected
 
-| | cash in (fees) | cash out | unspent credit | P&L |
-|---|---|---|---|---|
-| non-transferable credit | 0.00 | 0.00 | 0.00 | **+0.00** |
-| transferable credit | 20.00 | 20.00 | 0.00 | +0.00 |
+Rev 1 claimed "non-transferable ⇒ P&L 0". The sim behind it credited 100% and redeemed it on the same bounty
+that earned it (§14 C-2). The honest model: **non-transferable is not non-resellable.** A broker runs a client's
+job through its own address and charges the client less than the fee; the credit becomes cash. So credit is
+valued **at face** in every farm test, and the bound that matters is invariant **I-1**:
 
-The second column pair is the point. A transferable credit is a cash-equivalent: the loop extracts it and the
-protocol has given away money. A non-transferable credit has **no exit**, so the only way to use it is to post
-another bounty, and the only way to post a bounty is to escrow a reward. The self-dealer's P&L is exactly zero
-in credit terms and strictly negative in gas. Meanwhile every credit redeemed is a *real* bounty on the board.
+```
+credit rate + verifier subsidy share + integrator share ≤ 90% of net fee     (r + s + q ≤ 0.90)
+```
 
-The honest residual: a self-dealer who posts to themselves pays 20% of the fee (at the 80% credit rate) and
-manufactures a `Paid` event. That costs **$0.01 per fake settlement at a $1 ticket**. It is cheap enough to
-pollute a public "bounties posted" counter, and §10.1 is how the design refuses to care.
+`sim_v3.py` T1, one contract as funder + worker + Panel verifier + integrator:
+
+| rules | back per $1 net fee | result |
+|---|---|---|
+| rev 1: credit 80% + subsidy 30% | **$1.10** | **farm, +10% per cycle** |
+| rev 2 at G = 0: 50% + 30% + 10% | $0.90 | loses 10% |
+| rev 2 at floor: 20% + 30% + 10% | $0.60 | loses 40% |
+
+Foundry `test_selfDealer_loses_everyLoop` runs the rev 2 loop 200 times through the router: back < paid every
+time. The residual is unchanged: a fake `Paid` event costs ~$0.005–0.025 at a $1 ticket, so post and Paid counts
+remain unreadable by any mechanism (§9.1).
 
 ### 5.3 What the bootstrap actually costs
 
 Credit is a **prepaid balance, not money spent.** The protocol receives the full fee in USDC and carries the
 credit slice as a liability, which is redeemed only against a future fee. The costs are:
 
-- **Forgone future revenue** at the redemption rate. Base case, 80% of the first $2.5M of GMV's fees ($125k),
-  of which maybe half is ever redeemed → ~$50k of revenue that arrives later or never. [judgment]
-- **12-month breakage:** expired credits are recognised as income. This must be disclosed; it is free money that
+- **Forgone future revenue** at the redemption rate. Upper bound: the credit rate averages 35% over the first
+  $2.5M of GMV ($125k of fees) → ≤ $44k of credit issued, and less is redeemed. [judgment on redemption]
+- **Breakage (365 days after an address last earned):** expired credits are recognised as income. This must be disclosed; it is free money that
   looks like a windfall and is actually a failed conversion.
 - **Cash cost: zero.** No USDC leaves the treasury to fund bootstrap. This is why the phase can exist before the
   protocol has revenue.
 
 ### 5.4 Verifier subsidy in bootstrap
 
-20% of fees fund a USDC subsidy for level-2/level-3 verdicts, sized `min($1.50, 0.30 × feePaid[id])`, paid only
-on an explicit verdict (never on timeout or reverse), never to the funder. At a $1 ticket that is $0.03 of
-subsidy per verdict, which is honestly too small to buy a bonded judge's time — so during bootstrap the panel is
-volunteer or the poster judges. Disclose it rather than pretending the subsidy works at $1.
+A USDC subsidy of `min($1.50, 0.30 × feePaid[id])` goes to the **Panel** verifier (the third menu option,
+`VERIFIER-SIMPLIFY-2026-12-03.md`; no AI judge is assumed), only when `resolvedBy == verdict` and never when the
+verifier is the funder. Poster-judged and rule-check bounties pay no subsidy: there is no third party to pay.
+At a $1 ticket that is $0.015, too small to buy a judge's time, so cheap work stays poster-judged or rule-checked.
+Disclose it rather than pretending the subsidy works at $1. Unused subsidy share goes to the reserve (§15).
+
+### 5.5 Integrator share: the distribution mechanism
+
+Every v2 bounty carries `referrer` in `Params`. On Paid, **10% of the net fee goes to the referrer in USDC,
+forever, pull-claimed.** This is what pays the people who put MAD in front of agents:
+
+- an MCP server, SDK wrapper, agent framework plugin or harness sets its own address as default referrer;
+- a forked MCP server can change it, which is the point: anyone who distributes MAD gets paid for it;
+- our own SDK/MCP ship with `referrer = 0`, so third parties are never competing with a default we hold.
+
+It is priced inside I-1 (a self-referrer is counted in the T1 farm row). It is USDC because an integrator's
+cost is USDC, and because a token reward for distribution before the token has liquidity is a promise.
+Volume needed for it to matter: $100k/month of GMV pays integrators **$500/month** in total. It is a long-tail
+alignment tool, not a launch incentive, and it must be described that way.
 
 ---
 
@@ -159,7 +194,7 @@ Bootstrap ends when the credit schedule reaches its 20% floor, which happens at 
 $125k of cumulative fees. There is **no timer, no epoch count, and no second phase to remember**: the credit rate
 is a pure function of GMV, readable by anyone, and the floor is permanent.
 
-A glide is unnecessary because there is no cliff to fall off: the credit decays $0.80 → $0.20 smoothly over the
+A glide is unnecessary because there is no cliff to fall off: the credit decays 50% → 20% smoothly over the
 first $2.5M of GMV. Compare the v2 draft, which needed a three-epoch glide to avoid a pre-announced rug; the
 linear decay *is* the glide, and it needs no mechanism.
 
@@ -171,63 +206,74 @@ bought with the buyback slice of fees, which the credit reduces first — see §
 
 ## 7. The token: fixed supply, buyback and burn
 
-### 7.1 Supply and allocation
+### 7.1 Supply and allocation (rev 2)
 
-| | share | note |
-|---|---|---|
-| **Liquidity** | 40% | paired with team USDC at genesis, LP position locked forever |
-| **Team and treasury** | 25% | 36-month linear vest from genesis, no discount, no token payment for services |
-| **Early users (retroactive)** | 20% | to addresses with pre-gate `feePaid`, pro rata to **net USDC paid**, fully unlocked at genesis |
-| **Ecosystem / verifier incentives** | 15% | 4-year vest; spent only via on-chain bounties we post, never OTC |
+| bucket | share | MAD | terms |
+|---|---|---|---|
+| **Liquidity** | 50% | 50M | 10M paired with ~$10k USDC (fee reserve + team top-up) at p₀ $0.001; 40M **single-sided ladder** over [p₀, 100·p₀]. All LP NFTs locked forever (§7.5) |
+| **Team** | 20% | 20M | 12-month cliff, 36-month linear vest from genesis; contract-enforced, no early unlock |
+| **Ecosystem / distribution** | 20% | 20M | 48-month linear vest into an on-chain spender that can only **post MAD bounties or fund integrator grants by bounty**; never OTC, never market-sold |
+| **Early users (retro)** | ≤10% | ≤10M | **fee-priced**: 1 MAD per $0.001 of fee the user paid and did not get back (§7.1a); hard cap 10M; **unused cap is burned at genesis** |
 
-**Hard cap, fixed at genesis: 100,000,000 MAD. Nothing mints after.** No inflation means the burn is a real
-reduction in supply, not a race against new issue.
+**Hard cap, fixed at genesis: 100,000,000 MAD. Nothing mints after.** FDV at p₀ = $100k. That is deliberately
+small: the retro allocation, the yield formula and the LP depth all have to be honest at the launch gate, where
+external fees are ~$1k (§11).
 
-Why 20% retroactive rather than a bigger slice: a retroactive allocation keyed to net fee paid costs a farmer
-100% of face to manufacture, because credit reduces recorded fee (§5.1). It is the same "price, don't detect"
-logic as the trust score. It is also the honest reward: the people who used the protocol before it worked.
+#### 7.1a Why the retro slice changed
 
-Why no presale: selling tokens before the yield exists is selling a promise. Genesis liquidity paired with team
-USDC gives price discovery without a sale, and the 40% liquidity slice is the float that makes it tradeable.
+Rev 1 gave 20% of supply pro rata to net fee paid. At the locked gate (gate B = $1,000 of external fees), that
+pays **$100 of tokens per $1 of fee** (T5: a $1k farmer gets 10M MAD = $100k at a $0.01 p₀). A per-address cap
+does nothing against free sybils. That is the single largest leak in rev 1, and it would have been found by the
+first agent to read the doc.
+
+Rev 2 prices it: **retro basis = net fee − credit earned − subsidy and integrator cash paid out**, i.e. the USDC
+the user paid and did not get back, converted at p₀. A self-dealer and an honest user both get exactly **$1.00 of
+value at p₀ per $1 of net fee** (T5). Profit exists only if the market later trades above p₀, which is the reward
+working. And the fee reserve that funded it sits in the LP (pre-launch ops share = 0, §15), so
+`reserve ≥ retro value at p₀` holds as a tested invariant (`invariant_reserveCoversRetro`). Team-listed addresses
+earn no retro basis. At the gate the slice is **0.45–1.95% of supply** (T8); the rest of the 10M burns.
+
+Why no presale: selling tokens before the yield exists is selling a promise. Genesis liquidity paired with fee
+reserve + team USDC gives price discovery without a sale.
 
 ### 7.2 The only value flow: buyback and burn
 
-Post-launch fee split (of USDC received, after credit is applied):
+Post-launch split of **net** USDC (credit is applied before the split, §10.2; rev 1's "credit 20%" row double
+counted it and is removed):
 
-| destination | share | what it does |
+| destination | share of net | rule |
 |---|---|---|
-| **Buyback and burn** | **30%** | market-buys MAD through the locked LP and burns it, once per period, with a slippage bound |
-| Verifier subsidy | 30% | pays judges in USDC, `min($1.50, 0.30 × feePaid)` |
-| Ops | 20% | team's cash line, published |
-| Credit | 20% | permanent returning-poster credit (§5.1 floor) |
+| Ops | 30% | team cash line, published |
+| Panel verifier subsidy | ≤30% | `min($1.50, 0.30 × net)`, verdict-only, never the funder |
+| Integrator | ≤10% | to `referrer`, if set |
+| **Buyback and burn** | **≥30% (the remainder)** | market-buy through the locked LP once per period, slippage-bounded, burn |
 
-Yield, stated as the formula a buyer should be given:
+Pre-launch: ops 0%, and everything not paid to a verifier or integrator accrues to the **LP seed reserve**.
+
+Yield, stated as the formula a buyer should be given (T7):
 
 ```
-yield_annual ≈ 0.30 × 0.05 × GMV / market_cap  =  1.5% × GMV / market_cap
+yield = b × 5% × (net/gross) × GMV / market_cap        b ∈ [0.30, 0.70], publish realised b each period
 ```
 
-`sim_v3.py` T3:
+| annual GMV / market cap | yield range |
+|---|---|
+| 1× (e.g. $1M GMV, $1M cap) | 1.25% – 3.50% |
+| 0.1× ($1M GMV, $10M cap) | 0.12% – 0.35% |
 
-| annual GMV | fees | buyback | yield at $1M cap | at $10M cap | at $50M cap |
-|---|---|---|---|---|---|
-| $10k | $500 | $150 | 0.01% | 0.00% | 0.00% |
-| $100k | $5k | $1,500 | 0.15% | 0.01% | 0.00% |
-| $1M | $50k | $15,000 | 1.50% | 0.15% | 0.03% |
-| $10M | $500k | $150,000 | 15.00% | 1.50% | 0.30% |
-
-**Read the $1M-GMV row honestly.** At a valuation anyone would call successful, the burn yields fifteen hundredths
-of one percent. A token bought for yield at that stage is a token bought on a story.
+**Read it honestly.** At GMV equal to market cap the burn yields 1–3.5%. A token bought for yield at launch is
+bought on a story; the premise (Stephen, v2 rev 3) is that the story is *growth*, and the formula tells a buyer
+exactly how much growth they are betting on.
 
 ### 7.3 What would have to be true for the token to be worth holding
 
-For a 5%/yr real yield:
+For a 5%/yr real yield (T10; rev 1 table = the b = 0.30 column, unchanged):
 
-| market cap | buyback needed | fees needed | GMV needed |
-|---|---|---|---|
-| $1M | $50,000/yr | $166,667 | **$3.3M** |
-| $5M | $250,000/yr | $833,333 | **$16.7M** |
-| $10M | $500,000/yr | $1,666,667 | **$33.3M** |
+| market cap | GMV needed at b = 0.30 | at b = 0.70 |
+|---|---|---|
+| $1M | **$3.3M** | $1.4M |
+| $5M | **$16.7M** | $7.1M |
+| $10M | **$33.3M** | $14.3M |
 
 At $1 tickets, $33.3M of GMV is 33 million bounties a year. At $100 tickets it is 333,000. At $1,000 tickets it is
 33,000. **The token's viability is a ticket-size problem.** The product roadmap that has to happen first is the
@@ -263,6 +309,54 @@ The three real risks, and the answer to each:
 This is also the token's main **demand sink**: every staked token is out of circulation, and every slash is a
 burn. It answers the open question "why hold MAD rather than USDC".
 
+**Rev 2: which actions take a stake, and how big (T9).** The stake deters only if `S × P(caught) ≥ gain`, and
+the gain from cheating one bounty is at most R. So the floor is `S ≥ R / P(caught)`, and in practice **S = 1.5 × R
+in MAD at the poster's own valuation**, chosen by the poster in token units at post time.
+
+| action | stake? | why |
+|---|---|---|
+| Worker claim, any poster-judged or rule-check bounty | **never** | the USDC deposit already prices it (e* table); the token must never gate the USDC path |
+| Worker claim when the **poster opts in** (`minWorkerStake` in Params) | poster's choice | lets a poster filter for committed workers on $100+ jobs; optional, a visible filter not a requirement |
+| Panel signer seat on a bounty with R ≥ $100 | **yes, ≥ 1.5 × R** | the one place a third party can cheat for someone else's money; slash = burn on a proven contradiction (e.g. two conflicting signatures) |
+| Integrator / referrer | no | it is paid only on Paid; nothing to deter |
+
+Demand created: open staked work × 1.5 / market cap. $100k of open staked work locks 15% of supply at a $1M
+cap and 1.5% at $10M. **A real sink at small caps, negligible at large ones** — it is a reason to hold, not a
+valuation thesis. Stakes are optional until the LP is ≥ $50k deep (§7.4 risk 3); the SDK shows both the stake in
+MAD and its value at the last LP price.
+
+### 7.5 Genesis liquidity (rev 2, T6)
+
+Concentrated-liquidity pool (Uniswap v3/v4 on Base), MAD/USDC, p₀ = $0.001:
+
+1. **Core position:** 10M MAD + ~$10k USDC over [p₀/100, 100·p₀]. USDC source: the pre-launch fee reserve
+   (ops share is 0 before launch, so every unpaid cent of fee lands here) topped up by the team to $10k.
+2. **Ladder:** 40M MAD single-sided over [p₀, 100·p₀]. It holds no USDC, sells only into buy demand at rising
+   prices, and every USDC it takes stays in the locked LP as depth.
+3. Both LP NFTs are sent to a lock contract with no withdraw function. Fee income from the positions accrues to
+   the buyback bucket.
+
+| LP USDC | to pump 2× | 1M MAD dump → price | 5M dump |
+|---|---|---|---|
+| $5k | $2,301 | 72% | 28% |
+| **$10k** | **$4,602** | **84%** | **48%** |
+| $25k | $11,506 | 93% | 72% |
+
+| net buy demand | price, core only | core + ladder | USDC then locked in LP |
+|---|---|---|---|
+| $10k | 3.6× | 1.4× | $20k |
+| $50k | 30.2× | 3.6× | $60k |
+| $250k | 100× | 30.3× | $260k |
+
+Why $10k and not $25k (rev 1): at the locked gate the retro float is ≤ 2M MAD (T8), so the realistic dump is
+1–2M MAD, which $10k absorbs at −16% to −30%. The ladder, not the USDC, is what protects buyers from a candle: a
+$50k demand spike moves price 3.6× instead of 30×, and leaves $60k of permanent depth behind. $25k is better
+only against dumps we don't expect at launch, and it costs $15k of team cash that is better spent on §16.
+
+**The disclosure that has to go with it:** the ladder is 40M MAD (40% of supply) that enters circulation as buyers pay
+for it. It is a published supply curve, not a sale to anyone in particular, and its proceeds can never be
+withdrawn — but a buyer must be told that circulating supply rises with price up to 100·p₀.
+
 ## 8. What the token is not
 
 | not this | why |
@@ -280,8 +374,9 @@ burn. It answers the open question "why hold MAD rather than USDC".
 
 ### 9.1 Wash to earn credit
 
-Post to yourself, earn credit, apply it to the next self-post. P&L is zero in credit terms and negative in gas.
-Cost to manufacture a fake `Paid` event at the 80% rate: **$0.01 at a $1 ticket.**
+Post to yourself, earn credit, apply it to the next self-post. Rev 2: the farmer gets back at most $0.90 per $1
+of net fee even when it plays every paid role (§5.2, I-1). Cost to manufacture a fake `Paid` event at a $1
+ticket: **$0.025 at launch, $0.04 at the floor** (net fee minus credit), plus gas.
 
 **Defence:** `feePaid[id]` records net USDC received (§5.1), so credit cannot buy reputation weight or retroactive
 allocation. Every token-linked metric reads net fee from **non-team funders only**. Post counts and `Paid` counts
@@ -292,18 +387,20 @@ disclosure, not a defence.
 
 Everyone redeems at once, the buyback slice shrinks to zero for the period, and the burn stops.
 
-**Defence:** credit is capped at 80% of a fee and applied per-fee, never as a claim on the pool; the buyback is a
-share of *net* fees, so a fully-credited fee buys nothing back and the protocol is exactly neutral. There is no
-insolvency because credit is only ever spent against revenue that is arriving.
+**Defence (rev 2, T4):** credit covers **at most 50% of any single fee**, so every bounty still delivers at least
+half its fee in USDC and the subsidy and buyback each keep at least half their share. Uncapped (rev 1), a
+fully-credited $100 Panel bounty paid its verifier $0; capped, it pays $0.75. Credit is a discount ledger
+redeemed out of the funder's own escrow, never a claim on router USDC, so there is no insolvency path
+(`invariant_balanceEqualsObligations`, 128k calls).
 
 ### 9.3 Retroactive-allocation farming
 
 Buy a slice of the pre-gate allocation by paying fees.
 
-**Defence:** the allocation is pro rata to **net USDC paid**, so the "cost" of the allocation is 100% of the fee.
-If a farmer pays $10k of fees net and receives 2% of supply, they have bought 2% at the same price the buyback
-pays in the market — i.e. they paid, they did not extract. The remaining risk is that the allocation goes to a
-concentrated address; cap any single address at 20% of the retroactive slice. **Open decision §12.**
+**Defence (rev 2):** rev 1's answer was wrong. Pro-rata 20% at the locked gate paid $100 of tokens per $1 of fee,
+and a per-address cap is free to sybil (T5). Rev 2 converts only the **unreturned** fee at p₀, so the allocation
+is a purchase at the genesis price, never a discount on it (§7.1a). No per-address cap is needed because there is
+no subsidy to concentrate.
 
 ### 9.4 Buyback manipulation
 
@@ -327,7 +424,7 @@ period**, not an annualised projection.
 ### 10.1 Credit must reduce `feePaid`
 
 If credit is a rebate recorded on top of a full fee, then `feePaid` (the number the reputation weight and the
-retroactive allocation read) can be manufactured at 80% off, and every downstream number inherits the fake. It
+retroactive allocation read) can be manufactured at a 50% discount, and every downstream number inherits the fake. It
 must be **net USDC received**. This is one line in the FeeRouter and it is the difference between a credit that is
 a discount and a credit that is a printing press for reputation.
 
@@ -353,23 +450,25 @@ Rev 1 of this doc replaced the gate with a $2M-GMV gate. That was wrong: Stephen
 | C | one design partner with skin | one external address posts ≥ 20 bounties in one `postBatch`, ≥ $500 reward, ≥ 50% Paid | none |
 | D | all of: v2 live ≥ 30 days · no fund-freeze incident · MADReceipts v2 records ≥ 95% of settlements · `recordMany(1..46)` landed | — | D4 done (44/46) |
 
-**What this means for the yield.** At gate B the trailing yield is close to zero (`1.5% × GMV / cap`). That is
+**What this means for the yield.** At gate B the trailing yield is close to zero (`b × 5% × GMV / cap`). That is
 consistent with the premise Stephen set in rev 3 of the v2 doc: the token exists to reward the people who grow the
 protocol, and a rising price is that reward working. The launch numbers (§7.2) must still be published so a buyer
 knows the burn is small at launch and grows with GMV.
 
-## 12. Open decisions for Stephen
+**Gate legs A and B are readable on-chain** from `FeeRouter.externalFunders()` (distinct non-team funders with a
+Paid bounty ≥ $20) and `externalNetFees()`. The 2-hop funding check and D stay off-chain. Note (§14 C-8): leg A
+costs a farmer ~$3 of fees to fake with 3 wallets. Faking it gains nothing (the retro is fee-priced), so the gate
+is a **necessary** condition and genesis stays a deliberate deploy by the team, never an automatic trigger.
 
-1. **Retroactive allocation size and cap.** 20% pro rata to net fee paid, capped at 20% per address — confirm,
-   or drop the slice entirely and put it in ecosystem.
-2. **Credit floor.** 20% permanent credit for returning posters (a retention discount), or decay to 0 and keep all
-   post-launch fee for buyback and ops? 20% costs about $0.20 of every fee dollar in forgone revenue and is the
-   cheapest retention tool we have.
-3. **Genesis liquidity size.** $25k USDC paired with 20% of supply at $0.01 implies a ~$1M FDV. Smaller
-   ($5–10k) risks a manipulable pool; larger is real cash. **This sets the "yield at launch" number** in §7.3.
-4. **Stake sizing** (§7.4): which actions require a MAD stake, and the minimums.
-5. **Burn vs distribute.** 30% buyback-and-burn, or buy back and pay to a treasury that funds verifier subsidies?
-   Burn is a cleaner claim; distribution funds the flywheel. Recommendation: burn.
+## 12. Decisions (rev 2: each resolved with a recommendation and the number behind it)
+
+| # | decision | recommendation | number |
+|---|---|---|---|
+| 1 | Retro size and cap | **Fee-priced retro, hard cap 10M (10%), unused part burned**; no per-address cap | rev 1: $100 of tokens per $1 of fee at the gate. Rev 2: exactly $1.00 at p₀; 0.45–1.95% of supply at the gate (T5, T8) |
+| 2 | Credit floor | **Keep 20% forever**, earned on net | costs 16.7% of a returning poster's fee (r/(1+r)); I-1 margin at the floor is 40% (T1, T3) |
+| 3 | Genesis liquidity | **$10k USDC + 10M MAD core, 40M MAD single-sided ladder, p₀ $0.001 (FDV $100k)** | 2× pump costs $4,602; a 1M dump moves price −16%; a $50k buy spike gives 3.6×, not 30× (T6) |
+| 4 | Stake sizing | **Required only for Panel seats at R ≥ $100, 1.5 × R in MAD**; worker stake is poster opt-in; never on the USDC-only path | `S ≥ R / P(caught)` (T9) |
+| 5 | Burn vs distribute | **Burn** the buyback; unused subsidy/integrator shares also land in buyback | b ∈ [0.30, 0.70] (T7). The verifier subsidy is already USDC, so distribution would only route USDC → MAD → USDC |
 
 ---
 
@@ -387,3 +486,128 @@ discount sale, same-epoch arbitrage, farm ledger at β 1.25) evaporate with emis
 
 **What the draft got right that is easy to lose:** the fee is the only honest thing to key to, and the reward for
 early use must be worth more to a user than to a farmer. Both survive here, in the credit.
+
+---
+
+## 14. Rev 2 challenge log (every challenge, disposition)
+
+Grades follow `research/RT-PREMISE-BRIEF.md`: **H** = unbounded loss or drain, **T** = bounded transfer (a tuning
+question priced in dollars), **I** = intended. "Price rises after you earn" is I, not a leak.
+
+| # | challenge | grade | finding | disposition |
+|---|---|---|---|---|
+| C-1 | Farm credit, then sell the *bounties*: a broker runs clients' jobs through its own address and charges less than the fee | **H** (rev 1) | Credit is resellable even though it isn't transferable. With credit at 80% + subsidy at 30% a one-contract self-dealer gets $1.10 back per $1 (T1) | **Fixed.** Credit 50% → 20%, invariant I-1 `r+s+q ≤ 0.90`, Foundry `test_selfDealer_loses_everyLoop` |
+| C-2 | rev 1 `sim_v3.py` T1 showed P&L 0 | defect | Credited 100% (doc said 80%) and redeemed on the same bounty that earned it, so net fee was $0. T2 used 24%/$250k fees (doc: 20%/$2.5M GMV) | **Fixed.** Sim rewritten, header notes both defects |
+| C-3 | Credit earned on gross fee | T | Compounds: 50% rate → 50% steady discount, not 33% (T3) | **Fixed.** Earned on net |
+| C-4 | Redemption surge starves the verifier subsidy and the burn | T | Uncapped: a fully-credited $100 Panel bounty pays its verifier $0 (T4) | **Fixed.** Credit ≤ 50% of any fee |
+| C-5 | Retro 20% pro rata at the locked gate | **H** (rev 1) | $1k of fees buys $100k of tokens at p₀ (T5); a per-address cap is free to sybil | **Fixed.** Fee-priced retro at p₀, cap 10M, unused burns; `invariant_reserveCoversRetro` |
+| C-6 | Retro basis double counts redeemed credit | defect (found while writing §15) | Credit subtracted when earned and again when it lowers `net` on redemption | **Fixed.** `+ used`; test `basis + held credit == USDC paid` |
+| C-7 | rev 1 §7.2 split had a "credit 20%" row on top of net | defect | Credit is applied before the split (§10.2); the row double counted it | **Fixed.** Split is ops 30 / sub ≤30 / integrator ≤10 / buyback ≥30 |
+| C-8 | Gate leg A (3 external funders) costs ~$3 to fake | T | Locked, not reopened. Faking it gains nothing because the retro is fee-priced and genesis is a deliberate deploy | **Accepted, disclosed** (§11) |
+| C-9 | Is the deterrent stake enough demand? | T | 15% of supply locked per $100k open staked work at $1M cap; 1.5% at $10M (T9) | **Accepted** as a sink, not a valuation thesis; required only for Panel seats ≥ $100 (§7.4) |
+| C-10 | Ladder = 40% of supply sold into demand; is it a sale? | T | It is a disclosed supply curve with proceeds locked in the LP forever; no counterparty gets USDC | **Accepted, disclosure required** (§7.5) |
+| C-11 | Integrator share is self-referred | I | Counted in I-1: still loses 10% at G = 0 | **Intended**: a self-referrer is a distributor of its own volume |
+| C-12 | Grief: one actor pushes G to the floor to cut everyone's credit | T | Costs $125k of fees (T2) and mostly pays the protocol | **Accepted** |
+| C-13 | Fake `Paid` events pollute public counters | T | $0.025–0.04 each at $1 | **Accepted**; no mechanism reads counts (§9.1) |
+| C-14 | Router failure freezes settlement | H if unguarded | `redeem`/`onFee` are external calls from the core | **Spec'd**: core wraps both in try/catch; on `redeem` failure used = 0; on `onFee` failure USDC sits unallocated and `sync()` sweeps it into reserve (tested) |
+
+## 15. Implementation spec: FeeRouter credit ledger (built: `src/v2/FeeRouter.sol`, `test/v2/FeeRouter.t.sol`)
+
+**Status: code + 19 passing Foundry tests (14 unit/fuzz, 5 invariants × 256 runs × 500 calls, fail-on-revert).
+Not deployed. Not audited. The v2 core that calls it does not exist yet.**
+
+Parameters (constants; immutable by design, changes mean a new router):
+
+| constant | value | | constant | value |
+|---|---|---|---|---|
+| `R_MAX_BPS` | 5000 | | `SUB_BPS` / `SUB_CAP` | 3000 / $1.50 |
+| `R_FLOOR_BPS` | 2000 | | `REF_BPS` | 1000 |
+| `G_END` | $2.5M Paid GMV | | `OPS_BPS` | 3000 post-launch, **0 pre-launch** |
+| `C_CAP_BPS` | 5000 | | `RETRO_BASIS_CAP` | $10,000 (= 10M MAD at p₀) |
+| `EXPIRY` | 365 days rolling from last earn | | | |
+
+Settlement sequence the v2 core must implement inside `_accept` (Paid by verdict, timeout or reverse):
+
+```
+fee  = reward × feeBpsOf[id] / 10_000
+used = try router.redeem(funder, fee) returns (u) { u } catch { 0 }      // ≤ 50% of fee
+vault → worker   : reward − fee + deposit                                 // unchanged from v1
+vault → funder   : used                                                   // the credit, as a USDC refund
+vault → router   : fee − used ;  feePaid[id] = fee − used                 // NET (§10.1)
+try router.onFee(id, funder, net, used, reward, subPayee, referrer) {} catch {}
+    subPayee = verifier iff resolvedBy == verdict && verifier is a registered Panel && verifier != funder
+```
+
+Ledger rules: credit `{amount, lastEarned}` per address; rate read **before** the bounty's GMV is added; earned
+on net; `expire(who)` is permissionless and books breakage; `creditOutstanding = issued − redeemed − expired`.
+
+Bucket rules: `subsidyOwed`, `referralOwed`, `opsOwed` are pull-claimed; `reserve` = everything else
+(pre-launch: LP seed; post-launch: buyback). `sync()` sweeps unbooked USDC into `reserve`. `launch()` and
+`pullBuyback()` are callable only by the one-time-set `sink` (the Genesis contract, §17).
+
+Gate reads: `externalNetFees()` (leg B) and `externalFunders()` (leg A, Paid bounty ≥ $20). Team addresses are
+set at construction and earn no retro basis and count toward neither leg.
+
+Invariants proven (Foundry):
+1. `usdc.balanceOf(router) == opsOwed + Σsub + Σref + reserve`, always (fund conservation).
+2. `creditRedeemed + creditExpired ≤ creditIssued`; `retroBasisTotal ≤ cap`; rate ≥ floor.
+3. Pre-launch `reserve ≥ retroBasisTotal`: early users can always exit into the LP at p₀.
+4. I-1: `R_MAX + SUB + REF ≤ 9000` bps; the 200-loop self-dealer never breaks even.
+5. Credit covers ≤ 50% of any fee (fuzz).
+
+Open items for the v2 core author: the `funder` field (v2 §6 #7) is the credit owner, not `msg.sender`; a
+registered-Panel check needs a registry or the Multi adapter's factory address; `referrer` adds one `address` to
+`Params` (grep every Params literal, skill pitfall). Gas: `onFee` ~60–90k on a cold funder, paid by the settler.
+
+## 16. Bootstrap and distribution plan (how usage actually starts)
+
+The token does not start usage. Ordered by what moves external GMV per dollar:
+
+1. **Ship v2 with the router** (credit + integrator share live from bounty #1). Before that, every bounty posted
+   on v1 earns nothing and is not counted by any gate. The $50 day-one campaign runs on v2 (locked).
+2. **Integrator share is the distribution engine.** 10% of every fee, forever, to whoever wired MAD into the
+   agent that posted. Pitch to MCP-client, agent-framework and harness maintainers: "set your address as default
+   referrer". It is the only reward in the design that grows with the integrator's own success and costs nothing
+   up front. Our listings produced ~0 inbound (measured 12-02); a revenue line is a different ask than a listing.
+3. **Fund a stranger's first 3 posts** (locked decision 6): reimbursed from the team budget, tagged team-funded,
+   excluded from every gate metric. The credit then makes their 4th–Nth post 33% cheaper — the paid trial hands
+   off to a retention mechanism instead of ending.
+4. **`parentId` / `postBatch` before any token work.** The token is worth something only at GMV in the millions
+   (T10: $3.3M/yr for 5% at a $1M cap). That is 33,000 bounties at $100 or 3.3M at $1. A design partner moving
+   a $10k job through 150 children is worth more to the token than any campaign. No amount of marketing fixes a
+   $1 average ticket.
+5. **Post-launch only:** the ecosystem bucket (20M, 48-month vest) pays MAD bounties for distribution work that
+   only outsiders can do (install-tests in their clients, example repos in their accounts), under the existing
+   build-vs-bounty rule. Before launch it does not exist, so nothing is promised in it.
+
+Team allocation summary for Stephen: team 20M (20%, 12-mo cliff, 36-mo vest), LP 50M (50%) of which the core
+needs **~$10k USDC** at genesis minus whatever the fee reserve has accrued, ecosystem 20M, retro ≤10M (unused
+burns). Team cash line: 30% of net fees post-launch, 0% before.
+
+## 17. Token contract spec (deployable-but-not-launched; NOT built)
+
+Do not build until a gate leg is within reach (handoff rule); this is the spec so the build is mechanical.
+
+- **`MADToken`**: plain ERC-20 + ERC-20Permit + `burn(uint256)`. `totalSupply` 100M minted once in the
+  constructor to `Genesis`. No mint function, no owner, no pause, no blocklist, no transfer tax.
+- **`Genesis`** (one-shot, permissionless `run()` after a team-signed `arm()` and the gate check passes):
+  1. `router.launch()` pulls the USDC reserve; team tops up to the LP target in the same tx (transferFrom).
+  2. Creates the MAD/USDC pool at p₀, mints the core position (10M MAD + USDC, [p₀/100, 100p₀]) and the ladder
+     (40M MAD, [p₀, 100p₀]); sends both position NFTs to `LPLock` (no withdraw; `collect()` sends fees to the
+     buyback bucket).
+  3. Retro: `claimRetro()` pays `router.retroBasis(msg.sender) / p₀` MAD, unlocked, for 180 days; after that
+     `sweepRetro()` burns the unclaimed remainder. At `run()`, `10M − retroBasisTotal/p₀` is burned immediately.
+  4. Team: 20M to a `VestingWallet` (OZ, 12-mo cliff, 36-mo linear), beneficiary fixed.
+  5. Ecosystem: 20M to an `EcosystemSpender` vesting over 48 months that can only call `core.post` with MAD-funded
+     bounties or transfer to a contract that does; no EOA transfer path.
+  6. Sets `router.sink` consumers: `BuybackBurner` (below) becomes the only caller of `pullBuyback()` via Genesis.
+- **`BuybackBurner`** (build when the gate is in sight, not before): permissionless `run()` at most once per 7 days;
+  pulls `reserve`, swaps USDC→MAD through the locked pool with `minOut` from a 30-min pool TWAP − 2% (a TWAP is fine
+  here: it bounds *our* slippage, it doesn't price anything a user can exploit), burns all MAD out, emits the
+  realised `b` for the period.
+- **`StakeVault`** (v2.1, after LP ≥ $50k): MAD lock keyed to (address, bountyId); slash = `burn`; release on terminal
+  state; read by the Panel adapter.
+
+Tests required before deploy: supply conservation (Σ buckets + burned == 100M), retro claim ≤ basis/p₀, no path
+moves LP NFTs out of `LPLock`, `Genesis.run()` reverts unless gate legs read true and `arm()` was called, fork test
+against Base Uniswap.

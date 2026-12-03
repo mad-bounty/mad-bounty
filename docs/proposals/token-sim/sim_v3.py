@@ -1,130 +1,282 @@
 #!/usr/bin/env python3
-"""MAD tokenomics v3: throwaway verification sim (2026-12-03).
+"""MAD tokenomics v3 rev 2: verification sim (2026-12-03).
 
-Tests three claims made in TOKENOMICS-v3-RND.md before they are shown to Stephen:
-  T1  a non-transferable fee credit cannot be farmed for profit (bootstrap reward)
-  T2  fee-conditioned emission (no timer) has zero issuance at zero fees
-  T3  buyback-and-burn gives a fee yield that is computable from volume + market cap
+Every number in TOKENOMICS-v3-RND.md (rev 2) comes from here. Re-run: python3 sim_v3.py
 
-All numbers in the doc come from here. Re-run: python3 sim_v3.py
+Rev 1 of this file had two defects that rev 2 fixes (TOKENOMICS-v3 §14, C-1/C-2):
+  - T1 credited 100% of the fee and spent it on the SAME bounty that earned it, so net fee was $0 and the
+    "P&L 0" result was an artefact. The doc said 80%.
+  - T2 used floor 24% over $250k fees; the doc said 20% over $2.5M GMV.
+
+Tests
+  T1  return per $1 of net fee to one contract playing every role (incl. credit resold via a broker)
+  T2  credit rate vs cumulative Paid GMV (the decay the FeeRouter implements)
+  T3  continuous poster: effective discount (credit earned on NET vs on GROSS)
+  T4  redemption surge: verifier subsidy with and without the 50% per-fee redemption cap
+  T5  retroactive allocation: rev 1 (20% pro rata) vs rev 2 (unreturned fee converts at p0)
+  T6  genesis liquidity: pump cost / dump impact by LP USDC; single-sided ladder vs core only
+  T7  burn yield with credit and unused-share routing
+  T8  at the locked gate: launch reserve, credit outstanding, retro size
+  T9  deterrent stake: the stake that makes a cheat -EV, and the demand it creates
 """
-from dataclasses import dataclass
+from math import sqrt
 
-FEE_BPS = 500          # 5% max, admin down-only (Stephen 12-03)
-USDC = 1_000_000       # 6dp
+FEE = 500 / 10_000            # 5% max, admin down-only (locked 12-03)
 
-
-@dataclass
-class Split:
-    ops: float
-    verifier: float
-    buyback: float
-    credit: float
-
-    def total(self):
-        t = self.ops + self.verifier + self.buyback + self.credit
-        assert abs(t - 1.0) < 1e-9, t
-        return t
+# ---------------------------------------------------------------- rev 2 parameters (§5, §7)
+R_MAX = 0.50                  # credit rate at G = 0, earned on NET fee
+R_FLOOR = 0.20                # permanent floor
+G_END = 2_500_000.0           # cumulative Paid GMV at which the floor is reached
+S_SUB = 0.30                  # verifier subsidy share of net fee (Panel verdicts only), cap $1.50
+SUB_CAP = 1.50
+Q_REF = 0.10                  # integrator (referrer) share of net fee
+C_CAP = 0.50                  # max share of any single fee that credit may cover
+SUPPLY = 100_000_000
+P0 = 0.001                    # genesis price, USDC per MAD (FDV $100k)
+RETRO_CAP = 10_000_000        # retro bucket ceiling; unused part burns at genesis
 
 
-BOOT = Split(ops=0.00, verifier=0.20, buyback=0.00, credit=0.80)
-STEADY = Split(ops=0.40, verifier=0.30, buyback=0.30, credit=0.00)
+def credit_rate(g):
+    return R_MAX - (R_MAX - R_FLOOR) * min(max(g, 0.0), G_END) / G_END
 
 
-def t1_credit_farm(rounds=20, reward=20.0, transferable=False):
-    """A self-dealer posts, pays the fee, earns credit, spends the credit.
-
-    Non-transferable credit is only spendable on the next fee. The only way to
-    convert it is to do another real bounty, so the loop cannot end with cash.
-    """
-    credit = 0.0
-    cash_out = 0.0
-    cash_in = 0.0
-    for _ in range(rounds):
-        fee = reward * FEE_BPS / 10_000
-        cash_in += fee                      # the fee the poster pays
-        credit += fee                       # bootstrap: 100% of the fee comes back as credit
-        if transferable:
-            cash_out += credit              # a transferable credit is a cash-equivalent
-            credit = 0.0
-        spent = min(credit, fee)
-        credit -= spent
-        cash_in -= spent                    # discount applied to the next fee
-    return {
-        "rounds": rounds,
-        "gmv": rounds * reward,
-        "fees_paid_net": cash_in,
-        "credit_unspent": credit,
-        "cash_out": cash_out,
-        "pnl": cash_out - cash_in,
-    }
-
-
-def t2_emission(cumulative_fees, f_target=250_000.0, floor=0.24):
-    """Rebate rate decays linearly in cumulative fees. No timer, no cliff."""
-    if cumulative_fees <= 0:
-        return 0.0
-    rate = 1.0 - (1.0 - floor) * min(cumulative_fees / f_target, 1.0)
-    return max(rate, floor)
-
-
-def t3_yield(annual_gmv, market_cap, split=STEADY):
-    fees = annual_gmv * FEE_BPS / 10_000
-    buyback = fees * split.buyback
-    return {
-        "annual_gmv": annual_gmv,
-        "annual_fees": fees,
-        "buyback_usd": buyback,
-        "fee_yield_on_cap": (buyback / market_cap) * 100 if market_cap else float("inf"),
-    }
-
-
-def main():
+def t1():
     print("=" * 78)
-    print("T1  fee credit, non-transferable vs transferable")
+    print("T1  one contract = funder + worker + Panel verifier + referrer: cash back per $1 net fee")
     print("=" * 78)
-    for tr in (False, True):
-        r = t1_credit_farm(transferable=tr)
-        tag = "transferable " if tr else "non-transferable"
-        print(f"  {tag}: {r['rounds']} bounties @$20  gmv=${r['gmv']:.0f}  "
-              f"net fee=${r['fees_paid_net']:.2f}  cash out=${r['cash_out']:.2f}  "
-              f"unspent credit=${r['credit_unspent']:.2f}  P&L=${r['pnl']:+.2f}")
-    print("  -> a non-transferable credit has no cash exit: P&L is 0 and the only way")
-    print("     to use it is to post another real bounty. It is a discount, not a reward.")
-
+    print("  (credit valued at face: a broker can resell it by running a client's job through its")
+    print("   address and charging less than the fee, so credit counts as cash-equivalent)")
+    rows = [
+        ("rev 1: credit 80% + subsidy 30%", 0.80, 0.30, 0.00),
+        ("rev 2 at G=0: credit 50% + sub 30% + ref 10%", R_MAX, S_SUB, Q_REF),
+        ("rev 2 at floor: credit 20% + sub 30% + ref 10%", R_FLOOR, S_SUB, Q_REF),
+    ]
+    for name, r, s, q in rows:
+        back = r + s + q
+        verdict = "FARM: profitable" if back > 1 else "loses"
+        print(f"  {name:48s} back ${back:.2f}  margin {1 - back:+.2f}  {verdict}")
+    print("  -> rev 1 is a 10%/cycle farm once credit is brokered. Invariant I-1: r + s + q <= 0.90.")
     print()
-    print("=" * 78)
-    print("T2  rebate rate vs cumulative fees (fee-conditioned, no timer)")
-    print("=" * 78)
-    for f in (0, 100, 1_000, 10_000, 50_000, 100_000, 250_000, 1_000_000):
-        print(f"  cumulative fees ${f:>9,}  ->  rebate {t2_emission(f) * 100:5.1f}%")
-    print("  -> at $0 fees the rate is defined but nothing is emitted; issuance is a")
-    print("     function of fees paid, so the token cannot mint into an empty board.")
 
+
+def t2():
+    print("=" * 78)
+    print("T2  credit rate vs cumulative Paid GMV (no timer)")
+    print("=" * 78)
+    for g in (0, 10_000, 100_000, 500_000, 1_000_000, 2_500_000, 10_000_000):
+        print(f"  G = ${g:>11,}  ->  credit {credit_rate(g) * 100:5.1f}% of net fee")
+    print(f"  cost for one actor to push G to the floor (grief early users): ${G_END * FEE:,.0f} of fees")
     print()
-    print("=" * 78)
-    print("T3  fee yield: what the burn is actually worth")
-    print("=" * 78)
-    print(f"  {'annual GMV':>12} {'fees':>10} {'buyback':>10}   yield on market cap")
-    for gmv in (10_000, 100_000, 1_000_000, 10_000_000):
-        for cap in (1_000_000, 10_000_000, 50_000_000):
-            y = t3_yield(gmv, cap)
-            print(f"  ${gmv:>11,} ${y['annual_fees']:>9,.0f} ${y['buyback_usd']:>9,.0f}   "
-                  f"cap ${cap / 1e6:.0f}M -> {y['fee_yield_on_cap']:6.2f}%/yr")
-        print()
 
+
+def t3_steady(r, earn_on_net=True, c=C_CAP, n=400):
+    bal, nets = 0.0, []
+    for _ in range(n):
+        used = min(bal, c)
+        bal -= used
+        net = 1.0 - used
+        bal += r * (net if earn_on_net else 1.0)
+        nets.append(net)
+    tail = nets[n // 2:]
+    return sum(tail) / len(tail)
+
+
+def t3():
     print("=" * 78)
-    print("T4  bootstrap credit cost: 50 bounties at $1, and what repeats it")
+    print("T3  continuous poster, fee = 1 per bounty: what they actually pay")
     print("=" * 78)
-    gmv = 50 * 1.0
-    fees = gmv * FEE_BPS / 10_000
-    print(f"  50 bounties @ $1 = ${gmv:.0f} GMV, ${fees:.2f} fees")
-    print(f"  bootstrap split: ops ${fees * BOOT.ops:.2f}  verifier ${fees * BOOT.verifier:.2f}  "
-          f"credit ${fees * BOOT.credit:.2f}")
-    print(f"  each credit is a claim on a FUTURE fee, so it costs {fees * BOOT.credit / 2.50:.1f}x "
-          f"the fee pool in forgone revenue, not cash out the door")
-    print("  the working assumption to falsify: a credit converts at >=1 repeat bounty per credit.")
+    for r in (0.80, R_MAX, R_FLOOR):
+        a, b = t3_steady(r, True), t3_steady(r, False)
+        print(f"  r={r:.2f}: earn on NET pays {a:.3f} (discount {1 - a:.1%}; r/(1+r) = {r / (1 + r):.1%})"
+              f"   earn on GROSS pays {b:.3f} (discount {1 - b:.1%})")
+    print("  -> rev 2 earns credit on net, so credit never earns credit.")
+    print()
+
+
+def t4():
+    print("=" * 78)
+    print("T4  redemption surge: $100 Panel bounty (fee $5), funder holds $50 of credit")
+    print("=" * 78)
+    for cap in (1.0, C_CAP):
+        used = min(50.0, cap * 5.0)
+        net = 5.0 - used
+        sub = min(SUB_CAP, S_SUB * net)
+        print(f"  per-fee redemption cap {cap:4.0%}: credit used ${used:.2f}  net ${net:.2f}  "
+              f"verifier ${sub:.2f}  rest ${net - sub:.2f}")
+    print("  -> uncapped, a fully-credited bounty pays its verifier $0 and buys back nothing.")
+    print()
+
+
+def t5():
+    print("=" * 78)
+    print("T5  retroactive allocation: what pre-launch fees buy")
+    print("=" * 78)
+    ext = 1_000.0
+    for farm in (1_000.0, 10_000.0):
+        share = farm / (farm + ext)
+        tok = 0.20 * SUPPLY * share
+        print(f"  rev 1 (20M pro rata, $0.01 p0): farmer ${farm:>6,.0f} net fee -> {tok / 1e6:4.1f}M MAD = "
+              f"${tok * 0.01:>9,.0f} (x{tok * 0.01 / farm:.0f})  per-address cap: sybils make it free")
+    for label, s, q in (("honest funder, own verifier", 0, 0), ("self-dealer w/ Panel sybil+referrer", S_SUB, Q_REF)):
+        basis = 1 - R_MAX - s - q
+        print(f"  rev 2 {label:36s}: $1 net -> credit {R_MAX:.2f} + cash {s + q:.2f} + "
+              f"MAD@p0 {basis:.2f} = {R_MAX + s + q + basis:.2f}")
+    print("  -> rev 2 returns exactly $1.00 at the genesis price. Any profit needs the market above p0:")
+    print(f"     the reward working. Max ever bought this way: {RETRO_CAP / 1e6:.0f}M MAD = ${RETRO_CAP * P0:,.0f} at p0.")
+    print()
+
+
+class Pool:
+    """Concentrated-liquidity pool; price = USDC per MAD; positions (pa, pb, L)."""
+
+    def __init__(self, p, pos):
+        self.p, self.pos = p, list(pos)
+
+    def _L(self, lo, hi):
+        return sum(L for a, b, L in self.pos if a <= lo * (1 + 1e-12) and b >= hi * (1 - 1e-12))
+
+    def _edges(self):
+        return sorted({x for a, b, _ in self.pos for x in (a, b)})
+
+    def buy(self, usdc):
+        out = 0.0
+        while usdc > 1e-9:
+            ups = [e for e in self._edges() if e > self.p * (1 + 1e-12)]
+            if not ups:
+                break
+            nxt = ups[0]
+            L = self._L(self.p, nxt)
+            if L == 0:
+                self.p = nxt
+                continue
+            need = L * (sqrt(nxt) - sqrt(self.p))
+            if usdc >= need:
+                out += L * (1 / sqrt(self.p) - 1 / sqrt(nxt)); usdc -= need; self.p = nxt
+            else:
+                sp = sqrt(self.p) + usdc / L
+                out += L * (1 / sqrt(self.p) - 1 / sp); self.p = sp * sp; usdc = 0
+        return out
+
+    def sell(self, mad):
+        got = 0.0
+        while mad > 1e-9:
+            dn = [e for e in self._edges() if e < self.p * (1 - 1e-12)]
+            if not dn:
+                break
+            nxt = dn[-1]
+            L = self._L(nxt, self.p)
+            if L == 0:
+                self.p = nxt
+                continue
+            need = L * (1 / sqrt(nxt) - 1 / sqrt(self.p))
+            if mad >= need:
+                got += L * (sqrt(self.p) - sqrt(nxt)); mad -= need; self.p = nxt
+            else:
+                sp = 1 / (1 / sqrt(self.p) + mad / L)
+                got += L * (sqrt(self.p) - sp); self.p = sp * sp; mad = 0
+        return got
+
+
+def genesis(p0, usdc, ladder_mad, top=100.0, span=100.0):
+    """Core: two-sided over [p0/span, p0*span], holding `usdc` below price. Ladder: MAD-only over [p0, p0*top]."""
+    pa, pb = p0 / span, p0 * span
+    L = usdc / (sqrt(p0) - sqrt(pa))
+    pos = [(pa, pb, L)]
+    core_mad = L * (1 / sqrt(p0) - 1 / sqrt(pb))
+    if ladder_mad:
+        a, b = p0, p0 * top
+        pos.append((a, b, ladder_mad / (1 / sqrt(a) - 1 / sqrt(b))))
+    return Pool(p0, pos), core_mad
+
+
+def t6():
+    LIQ = 50_000_000
+    print("=" * 78)
+    print(f"T6  genesis liquidity at p0 = ${P0} (FDV ${SUPPLY * P0:,.0f}); liquidity allocation {LIQ / 1e6:.0f}M MAD")
+    print("=" * 78)
+    print(f"  {'LP USDC':>9} {'core MAD':>9} {'USDC to pump 2x':>16} {'after 1M MAD dump':>18} {'after 5M dump':>14}")
+    for usdc in (5_000, 10_000, 25_000, 50_000):
+        pool, cm = genesis(P0, usdc, 0)
+        L = pool.pos[0][2]
+        pump = L * (sqrt(2 * P0) - sqrt(P0))
+        d1 = Pool(P0, pool.pos); d1.sell(1e6)
+        d5 = Pool(P0, pool.pos); d5.sell(5e6)
+        print(f"  ${usdc:>8,} {cm / 1e6:>8.1f}M ${pump:>15,.0f} {d1.p / P0:>17.0%} {d5.p / P0:>13.0%}")
+    usdc = 10_000
+    _, cm = genesis(P0, usdc, 0)
+    ladder = LIQ - cm
+    with_l, _ = genesis(P0, usdc, ladder)
+    core, _ = genesis(P0, usdc, 0)
+    print(f"\n  chosen: ${usdc:,} USDC + {cm / 1e6:.1f}M MAD core, {ladder / 1e6:.1f}M MAD single-sided ladder [p0, 100 p0]")
+    print(f"  {'net buy demand':>15} {'core only':>10} {'core+ladder':>12} {'MAD bought':>16} {'USDC locked in LP':>18}")
+    for d in (10_000, 50_000, 250_000, 1_000_000):
+        a = Pool(P0, core.pos); a.buy(d)
+        b = Pool(P0, with_l.pos); out = b.buy(d)
+        print(f"  ${d:>14,} {a.p / P0:>9.1f}x {b.p / P0:>11.1f}x {out / 1e6:>15.1f}M ${usdc + d:>17,}")
+    print("  -> the ladder converts a demand spike into permanent locked depth instead of a candle early")
+    print("     holders dump into. It costs no USDC and its proceeds never leave the pool.")
+    print()
+
+
+def t7():
+    print("=" * 78)
+    print("T7  burn yield = buyback share x 5% x (net/gross) x GMV / market cap")
+    print("=" * 78)
+    for gmv, cap in ((100_000, 100_000), (1_000_000, 1_000_000), (1_000_000, 10_000_000), (10_000_000, 10_000_000)):
+        lo = 0.30 * FEE / (1 + R_FLOOR) * gmv / cap      # every share paid, all posters at the floor
+        hi = 0.70 * FEE * gmv / cap                      # no Panel verdicts, no referrer, no credit
+        print(f"  GMV ${gmv:>11,}/yr, cap ${cap:>11,}: {lo:6.2%} .. {hi:6.2%}")
+    print("  formula to publish: yield = b x 5% x (net/gross) x GMV / cap, b in [0.30, 0.70] realised per period")
+    print()
+
+
+def t8():
+    print("=" * 78)
+    print("T8  at the locked gate: launch reserve, credit outstanding, retro (team-funded excluded)")
+    print("=" * 78)
+    for ext, team, panel, ref in ((1_000, 500, 0.10, 0.20), (5_000, 1_000, 0.20, 0.50)):
+        net = ext + team
+        sub = net * panel * S_SUB
+        refp = net * ref * Q_REF
+        reserve = net - sub - refp
+        credit = net * R_MAX
+        basis = ext * (1 - R_MAX) - ext * panel * S_SUB - ext * ref * Q_REF
+        tok = basis / P0
+        print(f"  ext ${ext:,} + team ${team:,} net: reserve ${reserve:,.0f}  credit liability ${credit:,.0f}  "
+              f"retro {tok / 1e6:.2f}M MAD ({tok / SUPPLY:.2%}); burned unused {(RETRO_CAP - tok) / 1e6:.2f}M")
+    print("  -> reserve USDC > retro value at p0 in every case: early users can always exit into it.")
+    print()
+
+
+def t9():
+    print("=" * 78)
+    print("T9  deterrent stake: S x P(caught) >= cheat gain  ->  S >= R / P(caught)")
+    print("=" * 78)
+    for R in (10, 100, 1_000):
+        for pc in (0.5, 0.9):
+            s_usd = R / pc
+            print(f"  reward ${R:>5,}  P(caught) {pc:.0%}: stake ${s_usd:>6,.0f}  = {s_usd / P0 / 1e6:6.2f}M MAD at p0, "
+                  f"{s_usd / (P0 * 10) / 1e6:5.2f}M at 10x p0")
+    locked_frac = lambda open_gmv, ratio, cap: open_gmv * ratio / cap
+    print("  demand sink = open staked bounty value x stake ratio. At $100k of open staked work, ratio 1.5:")
+    for cap in (100_000, 1_000_000, 10_000_000):
+        print(f"    cap ${cap:>11,}: {locked_frac(100_000, 1.5, cap):7.1%} of supply locked")
+    print("  -> real at small caps, negligible at large ones. A demand sink, not a valuation thesis.")
+    print()
+
+
+def t10():
+    print("=" * 78)
+    print("T10 GMV needed for a 5%/yr burn yield (b = buyback share of net, net/gross = 1)")
+    print("=" * 78)
+    for cap in (1_000_000, 5_000_000, 10_000_000):
+        for b in (0.30, 0.70):
+            gmv = 0.05 * cap / (b * FEE)
+            print(f"  cap ${cap:>11,}  b={b:.2f}: GMV ${gmv:>12,.0f}/yr = {gmv / 100:>9,.0f} $100 bounties "
+                  f"or {gmv / 1000:>7,.0f} $1,000 bounties")
+    print()
 
 
 if __name__ == "__main__":
-    main()
+    for t in (t1, t2, t3, t4, t5, t6, t7, t8, t9, t10):
+        t()
