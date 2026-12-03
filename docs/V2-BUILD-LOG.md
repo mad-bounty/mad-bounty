@@ -7,7 +7,8 @@ Canonical authority: `docs/V2-SPEC.md`. No mainnet transactions, publishing, or 
 - **Phase 1 (fc6ec66):** MADBountyCoreV2 scaffold + 65 core tests. Compile green, 188 root + 155 periphery pass.
 - **Phase 2 (fc6ec66):** v2 adapters (OnchainCheckV2, HashRevealV2, PanelV2 m-of-n + ladder), MADReceiptsV2. 72 adapter tests. 
 - **Phase 3 (fc6ec66):** Cross-check #1 against spec (independent reviewer). **1 Medium, 5 Low/Info.** All fixed.
-- **Phase 4 (2984088 → review fixes):** Integration e2e (core+router+adapters+receipts; launch+sunset). Green at review fixes commit.
+- **Phase 4 (2984088 → review fixes):** Integration e2e (core+router+adapters+receipts; launch+sunset). Review-1 fixes in 5aeb712.
+- **Verified at 38a954f (commands re-run):** root `forge test --no-match-path 'test/Fork*'` = 20 suites, 208 passed / 0 failed; periphery (`FOUNDRY_TEST=periphery/test`) = 12 suites, 155 passed / 0 failed; total 363. The "212/212" in the 5aeb712 commit message was written before the run finished and is WRONG; 208 + 155 is the real count. Fork suites not included in this run.
 - Phases 5–8: pending.
 
 ## Decisions made without Stephen
