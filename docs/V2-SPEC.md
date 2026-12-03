@@ -123,5 +123,27 @@ No. Checked against the code and the game-theory tests:
 | # | question | recommendation |
 |---|---|---|
 | O-1 | ~~Keep the 10% referral share?~~ | **DECIDED: keep**, `referrer != funder` |
-| O-2 | Send the 0G note (§6)? | yes, after Stephen's edit |
+| O-2 | ~~Send the 0G note (§6)?~~ | **DECIDED: sent to Stephen 12-03** |
 | O-3 | ~~Leave subsidy code in FeeRouter at 0, or delete it?~~ | **DECIDED: deleted** (20/20 tests) |
+
+## 11. Pre-build gaps (found 12-03, must close before build)
+
+**Need a decision**
+| # | gap | recommendation |
+|---|---|---|
+| G-1 | **Never-launch exit.** FeeRouter `reserve` can leave only via `launch()`. If the token never launches, pre-launch fees are locked forever. | `sunset()` permissionless after 24 months from v2 deploy with no launch: each allocation holder claims `allocationOf × P0` USDC back pro rata; the team-funded remainder goes to ops. Makes the allocation a refundable claim, not a bare promise. |
+| G-2 | **Admin keys can redirect the reserve.** The deployer sets `sink` once; a wrong or malicious sink receives the whole reserve at `launch()`. Also unassigned: `feeAdmin`, `ops`, the `mad` setter, the team list. | Pin `sink` at FeeRouter construction to the CREATE2 address of a published Genesis bytecode (no setter). `feeAdmin` = Stephen's treasury EOA 0x4a14…5aF7. `ops` = same EOA. `mad` set-once by the deployer, only to the address Genesis deployed. Team list published with the deploy. |
+| G-3 | **MAD-bounty caps** (C10) have no values. | `MAX_REWARD_MAD = 500,000` MAD (= $1,000 at p₀); deposit 10% of reward, no floor (same rule as USDC). Token units, disclosed as such. |
+
+**Spec detail to write (no decision needed)**
+- `postBatch` / `parentId`: parent is a label (no escrow), one funding pull for the batch, per-child cancel, max children per tx, one referrer per batch.
+- Funder authorisation: EIP-712 `FundPost(funder, paramsHash, nonce, deadline)` + how USDC is pulled (allowance to core, or EIP-2612/3009 permit).
+- Revisions per verifier type: poster calls `requestRevision` directly; Panel needs an m-of-n `Revise` signature type; rule checks cannot request revisions.
+- `MADReceipts` v2 fields and scorer weighting (USDC `feePaid`, `resolvedBy`, `reversed`, `asset`).
+- v2 `TERMS()` text + frozen manual + `manualHash`.
+- Genesis claim window vs the 1-month early-user vest (align: claimable with linear 30-day vest, unclaimed after 180 days burns).
+- Coexistence with v1: SDK/MCP/explorer read both cores; v1 stays live and is never migrated.
+
+**Approvals needed before mainnet (not before build)**
+- External AI audits, ~$350–400 (Guardix + Savant + V12) on the final code.
+- Sepolia/mainnet deploy gas (cents) and Stephen's signature for the deploy.
