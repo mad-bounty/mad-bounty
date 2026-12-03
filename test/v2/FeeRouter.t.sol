@@ -49,11 +49,10 @@ contract FeeRouterTest is Test {
         usdc = new MockUSDC();
         address[] memory t = new address[](1);
         t[0] = team;
-        r = new FeeRouter(IERC20(address(usdc)), ops, t);
-        core = new CoreStub(r, usdc);
         sink = new SinkStub();
+        r = new FeeRouter(IERC20(address(usdc)), ops, t, address(sink));
+        core = new CoreStub(r, usdc);
         r.setCore(address(core));
-        r.setSink(address(sink));
     }
 
     function _settle(address funder, uint256 reward, address ref) internal returns (uint256) {
@@ -77,7 +76,55 @@ contract FeeRouterTest is Test {
         r.onFee(1, alice, 1, 1, address(0));
         vm.prank(alice);
         vm.expectRevert(FeeRouter.NotDeployer.selector);
-        r.setSink(address(sink));
+        r.setCore(address(2));
+        assertEq(r.sink(), address(sink), "sink fixed at construction, no setter");
+    }
+
+    /// onFee refuses to book USDC that never arrived (a faulty core can't mint unbacked allocation).
+    function test_onFee_requiresBacking() public {
+        vm.prank(address(core));
+        vm.expectRevert(FeeRouter.Unbacked.selector);
+        r.onFee(1, alice, 5e6, 100e6, address(0));
+    }
+
+    // ------------------------------------------------------------------ sunset (V2-SPEC G-1)
+    function test_sunset_tooEarly_thenRefundsAtP0() public {
+        _settle(alice, 100e6, integ);                 // reserve 4.5, alice 2,250 MAD
+        _settle(team, 100e6, address(0));             // +5 reserve, no allocation
+        vm.expectRevert(FeeRouter.TooEarly.selector);
+        r.sunset();
+        vm.warp(r.SUNSET_AT());
+        r.sunset();
+        assertEq(r.reserve(), 4.5e6, "reserve == allocation x P0");
+        assertEq(r.opsOwed(), 5e6, "team-funded remainder to ops");
+        vm.prank(alice); r.claimRefund();
+        assertEq(usdc.balanceOf(alice), 4.5e6, "exact USDC backing returned");
+        vm.prank(alice);
+        vm.expectRevert(FeeRouter.NothingToRefund.selector);
+        r.claimRefund();
+        vm.expectRevert(FeeRouter.Closed.selector);
+        sink.doLaunch(r);
+        _invariant();
+    }
+
+    function test_sunset_afterwards_feesGoToOps_noAllocation() public {
+        vm.warp(r.SUNSET_AT());
+        r.sunset();
+        _settle(alice, 100e6, integ);
+        assertEq(r.allocationOf(alice), 0);
+        assertEq(r.opsOwed(), 4.5e6);
+        assertEq(r.reserve(), 0);
+        usdc.mint(address(r), 1e6); r.sync();
+        assertEq(r.opsOwed(), 5.5e6, "stray USDC never inflates the refund pool");
+        _invariant();
+    }
+
+    function test_noSunsetAfterLaunch() public {
+        _fillReserve();
+        sink.doLaunch(r);
+        vm.warp(r.SUNSET_AT());
+        vm.expectRevert(FeeRouter.Closed.selector);
+        r.sunset();
     }
 
     function test_noUsdcBackToFunder_fullFeeToReserve_preLaunch() public {
@@ -209,7 +256,20 @@ contract FeeRouterHandler is Test {
     function claimRef(uint256 a) external { vm.prank(actors[a % 4]); r.claimReferral(); }
     function claimOps() external { r.claimOps(); }
     function stray(uint256 x) external { usdc.mint(address(r), bound(x, 0, 3_000e6)); r.sync(); } // makes launch reachable
-    function tryLaunch() external { if (!r.launched() && r.reserveReady()) { sink.doLaunch(r); ++launches; } }
+    function tryLaunch() external {
+        if (!r.launched() && !r.sunsetted() && r.reserveReady()) { sink.doLaunch(r); ++launches; }
+    }
+    uint256 public sunsets;
+    function trySunset(uint256 t) external {
+        if (t % 50 != 0) return;                      // rare: most runs exercise launch
+        if (r.launched() || r.sunsetted()) return;
+        vm.warp(r.SUNSET_AT());
+        r.sunset(); ++sunsets;
+    }
+    function refund(uint256 a) external {
+        if (!r.sunsetted() || r.allocationOf(actors[a % 4]) == 0) return;
+        vm.prank(actors[a % 4]); r.claimRefund();
+    }
     function buyback() external { if (r.launched()) sink.doBuyback(r); }
 }
 
@@ -218,11 +278,10 @@ contract FeeRouterInvariant is StdInvariant, Test {
 
     function setUp() public {
         usdc = new MockUSDC();
-        r = new FeeRouter(IERC20(address(usdc)), address(0x0915), new address[](0));
-        core = new CoreStub(r, usdc);
         sink = new SinkStub();
+        r = new FeeRouter(IERC20(address(usdc)), address(0x0915), new address[](0), address(sink));
+        core = new CoreStub(r, usdc);
         r.setCore(address(core));
-        r.setSink(address(sink));
         h = new FeeRouterHandler(r, core, usdc, sink);
         targetContract(address(h));
     }
@@ -233,7 +292,7 @@ contract FeeRouterInvariant is StdInvariant, Test {
 
     /// Pre-launch every allocated MAD is backed by its fee at P0 inside the reserve.
     function invariant_reserveBacksAllocation() public view {
-        if (!r.launched()) assertGe(r.reserve() * 1e18, r.allocationTotal() * r.P0());
+        if (!r.launched()) assertGe(r.reserve() * 1e18, r.allocationTotal() * r.P0());   // pre-launch AND post-sunset
         assertLe(r.allocationTotal(), r.ALLOC_CAP());
     }
 
@@ -244,5 +303,6 @@ contract FeeRouterInvariant is StdInvariant, Test {
 
     function afterInvariant() public view {
         console.log("settles", h.calls(), "launches", h.launches());
+        console.log("sunsets", h.sunsets());
     }
 }

@@ -1,6 +1,6 @@
 # MAD Bounty v2 — canonical specification
 
-**Status: SPEC, not built (Stephen 12-03: "wait on the build until everything is spec'd").**
+**Status: SPEC COMPLETE (12-03). Build on Stephen's go.**
 This file is the single source of truth for v2. Where any other document disagrees, this one wins.
 Supporting evidence lives in `docs/proposals/` (tokenomics, verifier, research); superseded drafts are in
 `docs/proposals/archive/`.
@@ -126,24 +126,70 @@ No. Checked against the code and the game-theory tests:
 | O-2 | ~~Send the 0G note (§6)?~~ | **DECIDED: sent to Stephen 12-03** |
 | O-3 | ~~Leave subsidy code in FeeRouter at 0, or delete it?~~ | **DECIDED: deleted** (20/20 tests) |
 
-## 11. Pre-build gaps (found 12-03, must close before build)
+## 11. Pre-build gaps — DECIDED 12-03 (Stephen agreed all three)
 
-**Need a decision**
-| # | gap | recommendation |
+| # | decision | status |
 |---|---|---|
-| G-1 | **Never-launch exit.** FeeRouter `reserve` can leave only via `launch()`. If the token never launches, pre-launch fees are locked forever. | `sunset()` permissionless after 24 months from v2 deploy with no launch: each allocation holder claims `allocationOf × P0` USDC back pro rata; the team-funded remainder goes to ops. Makes the allocation a refundable claim, not a bare promise. |
-| G-2 | **Admin keys can redirect the reserve.** The deployer sets `sink` once; a wrong or malicious sink receives the whole reserve at `launch()`. Also unassigned: `feeAdmin`, `ops`, the `mad` setter, the team list. | Pin `sink` at FeeRouter construction to the CREATE2 address of a published Genesis bytecode (no setter). `feeAdmin` = Stephen's treasury EOA 0x4a14…5aF7. `ops` = same EOA. `mad` set-once by the deployer, only to the address Genesis deployed. Team list published with the deploy. |
-| G-3 | **MAD-bounty caps** (C10) have no values. | `MAX_REWARD_MAD = 500,000` MAD (= $1,000 at p₀); deposit 10% of reward, no floor (same rule as USDC). Token units, disclosed as such. |
+| G-1 | **Never-launch exit.** `sunset()` permissionless at `SUNSET_AT` = router deploy + 730 days if not launched. Allocation holders `claimRefund()` exactly `allocationOf × P0` USDC; the rest of the reserve (team-funded + referral-adjusted remainder) goes to ops; after sunset every fee goes to ops minus referral, and stray USDC can't inflate the refund pool. Launch and sunset are mutually exclusive. | **built** in `FeeRouter.sol`, tested (refund exact, too-early, post-sunset routing, no sunset after launch, invariant reaches both paths) |
+| G-2 | **Admin surface.** `sink` (Genesis) is a constructor argument — its CREATE2 address — with no setter. `core` set once by the deployer. `ops` = treasury EOA 0x4a14…5aF7 (immutable). `feeAdmin` on the core = same EOA, `lowerFee` only. `mad` address on the core: set once by the deployer, only to the token Genesis deployed (checked via `Genesis.token()`). Team list immutable, published with the deploy. `onFee` refuses to book USDC that did not arrive (`Unbacked`). | **built** (sink/core/ops/backing); core-side `feeAdmin`/`mad` go in the v2 core |
+| G-3 | **MAD caps.** `MAX_REWARD_MAD = 500,000e18` (= $1,000 at p₀); MAD deposit floor 10% of reward, no minimum. Token units, disclosed as such. | spec |
 
-**Spec detail to write (no decision needed)**
-- `postBatch` / `parentId`: parent is a label (no escrow), one funding pull for the batch, per-child cancel, max children per tx, one referrer per batch.
-- Funder authorisation: EIP-712 `FundPost(funder, paramsHash, nonce, deadline)` + how USDC is pulled (allowance to core, or EIP-2612/3009 permit).
-- Revisions per verifier type: poster calls `requestRevision` directly; Panel needs an m-of-n `Revise` signature type; rule checks cannot request revisions.
-- `MADReceipts` v2 fields and scorer weighting (USDC `feePaid`, `resolvedBy`, `reversed`, `asset`).
-- v2 `TERMS()` text + frozen manual + `manualHash`.
-- Genesis claim window vs the 1-month early-user vest (align: claimable with linear 30-day vest, unclaimed after 180 days burns).
-- Coexistence with v1: SDK/MCP/explorer read both cores; v1 stays live and is never migrated.
+## 12. Spec details (closes the remaining build questions)
 
-**Approvals needed before mainnet (not before build)**
-- External AI audits, ~$350–400 (Guardix + Savant + V12) on the final code.
-- Sepolia/mainnet deploy gas (cents) and Stephen's signature for the deploy.
+### 12.1 `Params` v2
+```
+verifier, claimAuthorizer, reward (uint96), deposit (uint96), workWindow, reviewWindow, openUntil,
+specHash, encKey, verifierInit,                      // as v1 (rejectMode removed: always burn)
+asset (enum USDC|MAD), funder (address, 0 = msg.sender), referrer (address, 0 = none), parentId (uint256, 0 = none)
+```
+
+### 12.2 Funder authorisation (C7)
+- `funder == 0` or `== msg.sender`: pull from `msg.sender` (allowance to core), as v1.
+- Otherwise the funder signs EIP-712 `FundPost(address poster, bytes32 paramsHash, uint256 nonce, uint256 deadline)`;
+  `paramsHash = keccak256(abi.encode(params with funder zeroed))`. Per-funder nonce, one use. Core pulls
+  `reward` from the funder via allowance (no permit dependency; USDC permit can be added in the SDK).
+- The funder owns the money: `cancel`/`refundExpired` pay the **funder**; MADReceipts poster stats and the
+  router allocation key on the **funder**; the poster (`msg.sender`) is recorded as `agent` for display.
+
+### 12.3 Batch posting (C9)
+- `postBatch(ParentSpec p, Params[] children)` → `parentId`. The parent is a label: `parents[id] = {funder,
+  specHash, count}`, no escrow, no state machine.
+- One `transferFrom` for Σ rewards, then each child gets its own vault (same as `post`). Children are ordinary
+  bounties with `parentId` set; every child settles independently.
+- Limits: ≤ 150 children per tx (gas), all children same `asset`, same `funder`, same `referrer`.
+- `cancel` works per child. No batch-level cancel (the SDK loops).
+- Gate leg C reads `parents[id].count ≥ 20` and Σ child rewards ≥ $500 from one external funder.
+
+### 12.4 Revisions (C4) by verifier type
+- Poster judges: verifier EOA calls `requestRevision(id, noteHash)` (or `requestRevisionWithSig`).
+- Panel: m-of-n signatures over `Revise(uint256 id,address worker,bytes32 evidenceHash,uint8 round,bytes32 noteHash)`
+  via the Panel adapter.
+- Rule check: no revisions (the adapter never calls it; a rule passes or the permissionless reject fires).
+- Guards: only from `Submitted`, `now ≤ deadline`, `round < 3`, `now + workWindow ≤ hardDeadline`.
+
+### 12.5 Settlement order (USDC asset)
+1. state → Paid, `resolvedBy`, `feePaid[id] = fee`.
+2. vault → worker `reward − fee + deposit`; vault → router `fee`.
+3. `try router.onFee(id, funder, fee, reward, referrer) {} catch {}` (gas cap 200k).
+MAD asset: step 2 sends `fee` to `MAD.burn` (vault burns its own balance); no router call.
+
+### 12.6 MADReceipts v2
+Per address, split by asset: posted, paid, burned, cancelled, abandoned (as worker), reversed, judged / rejected
+(as verifier), `usdcFeePaid`. Recorded from core storage (`resolvedBy`, `reversed`, `abandonedBy`, `asset`).
+The reference scorer weights history by **USDC fee paid only**; MAD-asset history is shown, never weighted.
+
+### 12.7 Genesis claims (aligns with the 1-month vest)
+`claim()` opens at genesis; each holder's allocation unlocks linearly over 30 days; anything unclaimed 180 days
+after genesis is burned (`sweep()`, permissionless). Unused allocation cap (10M − allocationTotal) burns at genesis.
+
+### 12.8 Self-description + manual
+`NAME() = "MAD Bounty"`, `VERSION() = "2.0.0"`, `TERMS()` rewritten for v2 (no REFUND, 10% deposit, revisions,
+asset, funder, referrer). Frozen `site/manual/v2.txt`, sha256 pinned as `manualHash`; v1 manual untouched.
+
+### 12.9 v1 alongside v2
+v1 core + adapters stay live forever (immutable); nothing migrates. SDK/MCP/explorer/app read both cores, show the
+core version on every bounty, and **post to v2 by default** once it is on mainnet. Docs keep v1 REFUND text only in
+a "v1 (legacy)" section.
+
+**Spec status: COMPLETE.** Remaining before mainnet (not before build): external AI audits (~$350–400) and
+Stephen's deploy signature.

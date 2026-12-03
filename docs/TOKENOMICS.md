@@ -39,6 +39,9 @@ Both must hold:
    no fund-freeze incident, receipts record ≥ 95% of settlements.
 2. **Reserve ≥ $10,000** (≈ $200k of bounty volume). `FeeRouter.launch()` reverts below it.
 
+**If no launch happens within 24 months** of the router going live, anyone can call `sunset()`: every
+allocation becomes a USDC refund at p₀ (exactly what backs it), so early users can never be stuck.
+
 No team cash is added at genesis. The team may buy MAD back from its ops share at its own discretion; this is
 not a commitment or a price floor.
 
@@ -68,7 +71,7 @@ burn-to-boost (parked until ~200+ open bounties), emission/β/EpochMinter design
 
 | contract | status |
 |---|---|
-| `src/v2/FeeRouter.sol` | written, 15/15 tests (conservation, reserve-backs-allocation, self-dealer break-even) |
+| `src/v2/FeeRouter.sol` | written, 20/20 tests (conservation, reserve-backs-allocation, self-dealer break-even, sunset refunds, sink fixed at construction) |
 | `MADToken` (ERC-20 + permit + burn, no mint/owner) | spec |
 | `Genesis` (one-shot: pulls reserve, creates pool + ladder, locks LP, retro claims, vesting) | spec |
 | `BuybackBurner` (permissionless weekly, slippage-bounded, burns) | spec; build when the gate is in sight |
