@@ -19,13 +19,13 @@ machinery is deliberately dropped below, and §13 states what was kept and why.
    outsider can compute before buying: `yield = 1.5% × GMV / market cap`.
 4. **That formula is the honest reason not to launch early.** At $1–20 tickets the yield is ~0.01–1.5%. The token
    only becomes an investment when GMV grows by orders of magnitude and ticket size grows with it.
-5. **The launch gate is GMV, not fee count**, because fee is a fixed percentage: 5% of GMV regardless of whether
+5. **The launch gate is the one locked on 12-03 (§11)**; GMV is the measure of value, not the gate, because fee is a fixed percentage: 5% of GMV regardless of whether
    that is a million $1 jobs or ten thousand $500 jobs. GMV is the ticket-size-neutral measure.
 6. **The protocol works without the token.** Reputation is on-chain records; verifier payment is USDC. The token
    is a claim on future fees and a way to capitalise, not a component the core needs. Say so publicly.
 7. **No governance, no fee discount, no staking yield, no presale.** Each one breaks a mechanism below.
-8. **Build the credit mechanism now** (it is what makes the bootstrap work), and **deploy the token only when the
-   gate fires.** Shipping the token contract behind a gate costs nothing and commits us to nothing.
+8. **Build the credit mechanism now** (it is what makes the bootstrap work), and **deploy the token when the
+   locked §11 gate fires** (3 external funders OR $1,000 external fees OR a design partner, plus the D conjunction). Shipping the token contract behind a gate costs nothing and commits us to nothing.
 
 ---
 
@@ -239,6 +239,30 @@ token valuable is not token work.**
 
 ---
 
+### 7.4 MAD as a bond: deterrent stake (added rev 1.1)
+
+A bond does two different jobs, and only one of them needs USDC:
+
+| job | what matters | asset |
+|---|---|---|
+| **Repay the victim** (worker shortchanged by a wrong verdict) | value at payout time | **USDC** |
+| **Deter the cheat** (slash and burn) | cost to the cheater at the moment of cheating | **MAD works** |
+
+Design: workers and verifiers lock MAD to unlock larger bounties or verifier seats. On a proven cheat, the stake
+is **burned**, not paid out. Sized in **token units chosen by the poster**, so no price oracle exists anywhere.
+
+The three real risks, and the answer to each:
+1. **Wrong-way risk.** A large exploit can crash MAD, shrinking every stake at once. Answer: MAD stakes deter
+   small, per-bounty cheats; the $1,000 reward cap bounds any single cheat; anything that must *pay someone back*
+   stays USDC.
+2. **Pump-then-cheat.** An attacker inflates MAD, posts a stake that looks large, then cheats. Answer: the poster
+   sets the stake in token units at post time and judges it against the market; there is no oracle to fool.
+3. **Thin market.** Slashing a stake nobody can buy costs little. Answer: stakes are meaningful only once the LP is
+   deep; until then the requirement is optional.
+
+This is also the token's main **demand sink**: every staked token is out of circulation, and every slash is a
+burn. It answers the open question "why hold MAD rather than USDC".
+
 ## 8. What the token is not
 
 | not this | why |
@@ -246,7 +270,7 @@ token valuable is not token work.**
 | **Governance** | token-holder votes on an immutable contract are theatre, and a vote that can change economics is a rug risk agents price in. The contract has no admin. |
 | **A fee discount** | a token discount breaks the link between fee and revenue, and invites exactly the self-dealing that a percentage fee prices correctly. The *credit* is the discount, and it is capped and non-transferable. |
 | **Staking yield** | paying yield from inflation is paying people to hold, funded by people who use. That is a transfer from users to holders, and it is the mechanism that makes small tokens feel like a treadmill. |
-| **A bond / collateral** | RT3 proved a token bond's slash value collapses exactly when it is needed. All collateral is USDC. |
+| **Insurance collateral** | a bond meant to *repay a victim* must be USDC: its value can't fall at the moment it pays out. A MAD **deterrent stake** is in scope (§7.4). |
 | **A presale** | selling before the yield exists. |
 | **A trust primitive** | reputation is on-chain records. A token adds nothing. Careful wording required: the *record* is the primitive, and the fee behind it is the weight. |
 
@@ -315,25 +339,24 @@ be paid in forgone credits.
 
 ---
 
-## 11. Launch gate
+## 11. Launch gate (LOCKED 12-03 — this is V2-TOKEN-UNIFIED-REDO §10.1, unchanged)
 
-**The token launches only when the burn would be a real yield, measured on-chain, over a rolling 90 days.**
+Rev 1 of this doc replaced the gate with a $2M-GMV gate. That was wrong: Stephen accepted the §10.1 gate on
+12-03 and it is not reopened here.
 
-| path | exact check | today |
-|---|---|---|
-| **A. GMV floor** | trailing-90d GMV from **non-team funders** ≥ **$2,000,000** (= $8M/yr → $400k fees → $120k buyback → 12% at a $1M cap, 1.2% at $10M) | $0 |
-| **B. Ticket proof** | ≥ 50 settled bounties with reward ≥ $100 from ≥ 10 non-team funders, and trailing-90d GMV ≥ $500,000 (= $2M/yr → $100k fees → $30k buyback → 3% at a $1M cap) | 0 |
-| **C. Strategic partner** | one design partner with a named address posting ≥ $250,000 of escrow over 90 days | none |
-| **D. Conjunction** | v2 live ≥ 90 days · no fund-freeze incident · MADReceipts records ≥ 95% of settlements · credit schedule at floor | — |
+**Any ONE of A / B / C, AND all of D.**
 
-Any ONE of A / B / C, plus D. Path B exists to reward the *ticket-size* growth the yield depends on even before
-total GMV is large.
+| # | trigger | on-chain check | today |
+|---|---|---|---|
+| A | 3 distinct external funders | distinct `funder`, state Paid, settled value ≥ $20, not team-funded within 2 hops, rolling 90d | 0 |
+| B | $1,000 of external fees, cumulative | Σ `feePaid` from external funders | $0 |
+| C | one design partner with skin | one external address posts ≥ 20 bounties in one `postBatch`, ≥ $500 reward, ≥ 50% Paid | none |
+| D | all of: v2 live ≥ 30 days · no fund-freeze incident · MADReceipts v2 records ≥ 95% of settlements · `recordMany(1..46)` landed | — | D4 done (44/46) |
 
-**If none clears within four quarters, the token does not launch, and that is a valid outcome.** The protocol is
-complete without it: USDC escrow, USDC verifier pay, on-chain reputation, a fee credit that keeps posters coming
-back. A token launched into $50 of campaign GMV would be a promise no mechanism can keep.
-
----
+**What this means for the yield.** At gate B the trailing yield is close to zero (`1.5% × GMV / cap`). That is
+consistent with the premise Stephen set in rev 3 of the v2 doc: the token exists to reward the people who grow the
+protocol, and a rising price is that reward working. The launch numbers (§7.2) must still be published so a buyer
+knows the burn is small at launch and grows with GMV.
 
 ## 12. Open decisions for Stephen
 
@@ -344,7 +367,7 @@ back. A token launched into $50 of campaign GMV would be a promise no mechanism 
    cheapest retention tool we have.
 3. **Genesis liquidity size.** $25k USDC paired with 20% of supply at $0.01 implies a ~$1M FDV. Smaller
    ($5–10k) risks a manipulable pool; larger is real cash. **This sets the "yield at launch" number** in §7.3.
-4. **Launch gate.** A/B/C above, or a different GMV floor.
+4. **Stake sizing** (§7.4): which actions require a MAD stake, and the minimums.
 5. **Burn vs distribute.** 30% buyback-and-burn, or buy back and pay to a treasury that funds verifier subsidies?
    Burn is a cleaner claim; distribution funds the flywheel. Recommendation: burn.
 

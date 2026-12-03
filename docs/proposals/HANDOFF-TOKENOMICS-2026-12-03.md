@@ -31,7 +31,7 @@ pitfalls (literal spec markers, RPC quirks, Params struct changes).
 |---|---|---|
 | 1 | REFUND mode removed in v2; every reject burns | 12-03 |
 | 2 | Fee stays 500 bps max, **admin-adjustable down only**, locked per bounty at post. No automatic schedule | 12-03 |
-| 3 | Launch gate thresholds accepted (§11 of the v3 doc) | 12-03 |
+| 3 | Launch gate LOCKED = V2-TOKEN-UNIFIED-REDO §10.1: 3 external funders OR $1,000 external fees OR design partner (≥20 posts, ≥$500, ≥50% Paid), plus D. Do not raise it | 12-03 |
 | 4 | Tokenomics v2 draft is NOT FINAL and is superseded for the token by TOKENOMICS-v3 | 12-03 |
 | 5 | No bounty for work we can do ourselves. $1 is the contract floor | 12-02 |
 | 6 | Fund a stranger's first 3 posts as a paid trial; never pay for signup | 12-02 |
@@ -52,14 +52,13 @@ partner), never on a fee count, because fee is a fixed percentage and only GMV m
 1. **Argue the design.** Red-team it yourself before extending it. The three things I would attack first:
    (a) is the credit really unprofitable at the margins — what about an address that farms credit and sells the
    *bounties* (reward to a colluding worker at a discount)? (b) does the burn survive a credit redemption surge
-   without starving the verifier subsidy? (c) does a fixed supply with no emissions leave any reason to use MAD
-   rather than USDC at all, beyond speculation?
+   without starving the verifier subsidy? (c) is the deterrent stake (§7.4) enough demand, and which actions should require it?
 2. **Resolve the five open decisions** in TOKENOMICS-v3 §12, each with a recommendation and the number behind it:
    retroactive slice size/cap, credit floor, genesis liquidity size, the gate, burn vs distribute.
 3. **Write the implementation spec** for the pieces the credit mechanism needs *now*, because it ships with v2:
    the `FeeRouter` credit ledger, the decay function, expiry/breakage accounting, and the net-fee field. This is
    contract work, so it needs Foundry tests and the invariant "contract balance == sum of obligations".
-4. **Write the token contract spec only to the level of a gate** — deployable-but-not-launched. Do not build the
+4. **Write the token contract spec to the locked gate** — deployable-but-not-launched. Do not build the
    buyback keeper until the gate is in sight.
 5. **Update `TOKENOMICS-v3-RND.md` in place** (rev 2), with a §14 that dispositions every challenge raised.
    Do not fork it into a second doc; the repo already has too many token drafts.
@@ -85,3 +84,8 @@ partner), never on a fee count, because fee is a fixed percentage and only GMV m
 The token is a financing and alignment instrument, not a mechanism that creates usage. The bootstrap that creates
 usage is a **fee credit**, and it needs no token. Build the credit, gate the token on GMV, and state the yield
 honestly even when it is small.
+
+## Premise reminder (Stephen, v2 rev 3)
+
+The token exists to reward the people who grow the protocol; a rising price is that reward working. Do not
+re-impose "launch only when the yield is real". Rev 1 of the v3 doc made that mistake and it was reverted.
