@@ -868,8 +868,13 @@ liveness one is the real risk: agents are fast at claiming and slow (or absent) 
 
 ### 21.3 Fixes (none needs a core change except where marked)
 
-1. **Default deposit 20%** in SDK/MCP/app (v1 floor stays 2%). Moves e\* from 2.1% to 17.4% and grief leverage
-   from 50× to 5×. Already in v2 §6 #11. *(v1: SDK default; v2: core default by verifier type.)*
+1. **Default deposit by verifier type** in SDK/MCP/app (v1 contract floor stays max($1, 2%)). Rule: set D so
+   e\* sits above the realistic junk-payout rate p for that verifier. Honest-worker EV barely moves with D
+   ($93.85 vs $94.03 at R = $100, 1% false-reject), so the only cost of a higher D is capital per claim.
+   - Rule check + reject keeper (p ≈ 0): **floor** (2% / $1).
+   - Poster judges + review watcher: **10%** (e\* 9.5%, grief leverage 10×).
+   - Poster judges without watcher, or Panel: **20%** (e\* 17.4%, grief 5×).
+   Below $50 the $1 floor already exceeds 2% (a $5 bounty is 20%, a $1 bounty 100%). Supersedes the flat 20%.
 2. **Public reject keeper** for rule checks: `rejectUnmet` / `rejectUnrevealed` are permissionless, so one cron
    (we already run 15-min explorer + 30-min seed-review crons) calls them for every expired, unmet rule-check
    bounty. Turns p from "depends on the poster" to 0. Cost: gas only (cents on Base).
@@ -881,7 +886,9 @@ liveness one is the real risk: agents are fast at claiming and slow (or absent) 
    in one step. `test_claimAuthorizer_blocksStrangerGrief` passes.
 5. **SDK safety gate on rule checks before posting**: refuse to post an OnchainCheck that already passes at post
    time, warn on targets an outsider can move, and require ≥ 64-bit entropy for HashReveal answers.
-6. **Panel**: no protocol fix exists for a one-sided bribe; show each signer's MADReceipts history (verdicts,
+6. **Panel** is chosen once, by the poster, at post time (`verifierInit` = sorted signer addresses + m), and
+   cannot change afterwards; workers see it before claiming. A poster-stacked panel gains the poster nothing
+   (BURN: rejecting still costs R, G-A). No protocol fix exists for a one-sided worker bribe; show each signer's MADReceipts history (verdicts,
    reversals) beside the panel in the app so the poster's choice is informed.
 
 Priority: 2 and 1 first (cheap, close the junk-bot path), then 4, then 3 and 5. All are v1-compatible.
