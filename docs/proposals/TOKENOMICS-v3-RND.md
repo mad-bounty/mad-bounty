@@ -687,8 +687,18 @@ than any token parameter.
   (only gas); and every early token is backed by real USDC at its issue price.
 - **Distribution is unchanged:** the 10% integrator share is still the long-term distribution engine (§5.5).
 
-### 18.5 Open (Stephen)
+### 18.5 Decided (Stephen 12-03)
 
-1. Early-user vesting: **6 months linear** (recommended; sim above) vs none.
-2. Whether the team tops up the pool beyond $10k at genesis (optional; it makes the pool harder for a third
-   party to move, but does not change the 53¢ result for early users).
+1. **Early-user MAD vests linearly over 1 month** (not 6). Sim, 26 weeks after launch, $10k reserve, 50% buyback:
+
+| GMV / month | everyone sells: low / week 26 | half sell: low / week 26 |
+|---|---|---|
+| $0 | 28% / 28% | 48% / 48% |
+| $20k | 31% / 61% | 52% / 90% |
+| $50k | 36% / 103% | 59% / 107% |
+| $100k | 45% / 117% | 72% / 121% |
+
+   With 1-month vesting the low point comes in month 1 and is close to an instant dump; recovery depends on
+   post-launch GMV. Accepted trade-off: early users get liquidity fast. Disclose the low-point table to buyers.
+2. **No team cash top-up at genesis** (conserve cash). The team **may** buy MAD back at its own discretion from
+   the ops share; this is not a commitment and must never be described as a price floor.
