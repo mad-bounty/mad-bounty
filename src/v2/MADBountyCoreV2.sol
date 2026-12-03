@@ -93,6 +93,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         uint256 paidReward;
         bytes32 specHash;
         address referrer;
+        uint256 firstId;           // children of one postBatch have consecutive ids firstId..firstId+count-1
     }
 
     /// @dev Packed: 9 slots.
@@ -123,6 +124,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         bytes32 evidenceHash;
         uint64 parentId;
         uint16 feeBps;             // C2: locked at post
+        bool reopenExtended;       // review-2 F2-2: the F-5 openUntil extension is granted once per bounty
     }
 
     uint256 public constant MAX_FEE_BPS = 500;
@@ -240,6 +242,12 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
 
     function getBounty(uint256 id) external view returns (Bounty memory) { return _bounties[id]; }
     function getParent(uint256 pid) external view returns (Parent memory) { return _parents[pid]; }
+    /// @notice C9 grouped view: ids of the children created by one postBatch.
+    function childrenOf(uint256 pid) external view returns (uint256[] memory ids) {
+        Parent storage par = _parents[pid];
+        ids = new uint256[](par.count);
+        for (uint256 i; i < ids.length; ++i) ids[i] = par.firstId + i;
+    }
     function abandonCount(uint256 id) external view returns (uint256) { return _abandonedBy[id].length; }
     function abandonedBy(uint256 id, uint256 i) external view returns (address) { return _abandonedBy[id][i]; }
     function stateOf(uint256 id) external view returns (State) { return _bounties[id].state; }
@@ -341,7 +349,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
             total += c.reward;
         }
         Parent storage par = _parents[pid];
-        par.funder = funder; par.asset = a; par.specHash = ps.specHash; par.referrer = ref;
+        par.funder = funder; par.asset = a; par.specHash = ps.specHash; par.referrer = ref; par.firstId = nextId;
         // one pull into the core, then fan out to vaults
         _pull(assetToken(a), funder, address(this), total);
         for (uint256 i; i < n; ++i) {
@@ -488,7 +496,8 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         b.worker = address(0); b.deadline = 0; b.hardDeadline = 0; b.state = State.Open;
         // D-1 / review-1 F-5: a bounty that already holds submitted work and reopens late stays claimable for
         // at least one more work window, so a walk-away near openUntil does not by itself force the expiry burn.
-        if (b.everSubmitted && b.openUntil < block.timestamp + b.workWindow) {
+        if (b.everSubmitted && !b.reopenExtended && b.openUntil < block.timestamp + b.workWindow) {
+            b.reopenExtended = true;
             b.openUntil = uint64(block.timestamp) + b.workWindow;
         }
         _burn(id, b, d);
