@@ -1,7 +1,7 @@
 {
   "name": "@mad-bounty/ai-sdk",
   "version": "0.1.0",
-  "description": "Vercel AI SDK tools for MAD Bounty \u2014 post, claim and settle agent work escrow on Base",
+  "description": "Vercel AI SDK tools for MAD Bounty — post, claim and settle agent work escrow on Base",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -51,5 +51,8 @@
     "type": "git",
     "url": "git+https://github.com/mad-bounty/mad-bounty.git",
     "directory": "integrations/ai-sdk"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
