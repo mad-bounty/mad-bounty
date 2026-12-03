@@ -229,7 +229,7 @@ abstract contract CoreV2Base is Test {
     }
     function _fundSig(uint256 key, address poster, bytes32 ph, uint256 dl) internal view returns (bytes memory) {
         address f = vm.addr(key);
-        return _sign(key, core.fundPostDigest(poster, ph, core.fundNonce(f), dl));
+        return _sign(key, core.fundPostDigest(f, poster, ph, core.fundNonce(f), dl));
     }
 
     // ---- USDC blacklist control (MockUSDC has no un-blacklist; slot 2 = blacklisted mapping)
@@ -864,7 +864,7 @@ contract CoreV2Test is CoreV2Base {
     /// Spec C4/C5 leave open whether a new worker after an abandoned revision gets a fresh revision budget.
     /// Pins the current behaviour (round carries over, `extended` carries over) so a change is deliberate.
     /// D-5: a reopened bounty gives the next worker the full revision and extension budget.
-    function test_D5_roundAndExtendedResetPerClaim() public {
+    function test_D5_extendedResetPerClaim_roundMonotonic() public {
         uint256 id = _post(100e6, 10e6);
         _claimSubmit(id);
         vm.prank(verifier); core.extendReview(id);
@@ -876,13 +876,14 @@ contract CoreV2Test is CoreV2Base {
         core.reclaimAbandoned(id);
         _claim(id, worker2);
         MADBountyCoreV2.Bounty memory b = _b(id);
-        assertEq(b.round, 0, "round reset");
-        assertFalse(b.extended, "extended reset");
+        assertEq(b.round, 3, "round monotonic per bounty (review-1 F-2)");
+        assertFalse(b.extended, "extension budget resets per claim");
         assertEq(b.hardDeadline, _now() + 1 days + 3 * 2 days, "hardDeadline is per claim");
         _submit(id, worker2, ev2);
+        vm.prank(verifier);
+        vm.expectRevert(MADBountyCoreV2.NotAllowed.selector);
+        core.requestRevision(id, 0);
         vm.prank(verifier); core.extendReview(id);
-        vm.prank(verifier); core.requestRevision(id, 0);
-        assertEq(_b(id).round, 1);
         _conserve();
     }
 
@@ -995,7 +996,7 @@ contract CoreV2Test is CoreV2Base {
         MADBountyCoreV2.Params memory p = _p(100e6, 10e6);
         p.funder = address(w);
         uint256 dl = _now() + 1 hours;
-        bytes memory sig = _sign(fk, core.fundPostDigest(agent, core.paramsHash(p), core.fundNonce(address(w)), dl));
+        bytes memory sig = _sign(fk, core.fundPostDigest(address(w), agent, core.paramsHash(p), core.fundNonce(address(w)), dl));
         vm.prank(agent); uint256 id = core.postFor(p, dl, sig);
         assertEq(_b(id).funder, address(w));
         assertEq(usdc.balanceOf(address(w)), 900e6);
@@ -1220,22 +1221,15 @@ contract CoreV2Test is CoreV2Base {
         _conserve();
     }
 
-    function test_C9_attachChildViaPost_sameFunderOnly() public {
+    function test_C9_attachChildViaPost_refused() public {
         vm.prank(agent);
         uint256 pid = core.postBatch(MADBountyCoreV2.ParentSpec({specHash: 0}), _children(2, 10e6));
         MADBountyCoreV2.Params memory p = _p(5e6, 1e6);
         p.parentId = pid;
-        uint256 id = _postP(p);
-        assertEq(_b(id).parentId, pid);
-        assertEq(core.getParent(pid).count, 3);
-        assertEq(core.getParent(pid).totalReward, 25e6);
-        vm.prank(stranger);
-        vm.expectRevert(MADBountyCoreV2.BadParam.selector);
-        core.post(p);
-        p.parentId = 77;                                        // nonexistent parent
         vm.prank(agent);
         vm.expectRevert(MADBountyCoreV2.BadParam.selector);
         core.post(p);
+        assertEq(core.getParent(pid).count, 2);
         _conserve();
     }
 

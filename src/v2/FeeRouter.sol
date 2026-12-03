@@ -83,6 +83,7 @@ contract FeeRouter {
     error TooEarly();
     error Closed();
     error NothingToRefund();
+    error PendingFees();
 
     modifier onlyCore() { if (msg.sender != core) revert NotCore(); _; }
 
@@ -151,6 +152,15 @@ contract FeeRouter {
         usdc.safeTransfer(msg.sender, a);
     }
 
+    /// @dev Review-1 F-6: fees the core delivered but could not book (cold hook over the 200k cap) must be booked
+    ///      via core.bookFee BEFORE the phase changes, so they earn the pre-launch allocation they were paid under.
+    function _noPendingFees() internal view {
+        if (core.code.length == 0) return;
+        try IUnbookedFees(core).unbookedFeeTotal() returns (uint256 pending) {
+            if (pending != 0) revert PendingFees();
+        } catch {}
+    }
+
     /// @notice Sweeps unbooked USDC. Fees the core delivered but whose capped onFee hook failed are excluded
     ///         (core.unbookedFeeTotal) so they stay bookable via core.bookFee and their allocation is not lost.
     function sync() external {
@@ -170,6 +180,7 @@ contract FeeRouter {
     function launch() external returns (uint256 out) {
         if (msg.sender != sink) revert NotSink();
         if (launched || sunsetted) revert Closed();
+        _noPendingFees();
         if (!reserveReady()) revert BelowTarget();
         launched = true;
         out = reserve; reserve = 0;
@@ -188,6 +199,7 @@ contract FeeRouter {
     ///         their USDC backing (allocation x P0) in `reserve` for refunds, sends the rest to ops.
     function sunset() external {
         if (launched || sunsetted) revert Closed();
+        _noPendingFees();
         if (block.timestamp < SUNSET_AT) revert TooEarly();
         sunsetted = true;
         uint256 pool = allocationTotal * P0 / 1e18;

@@ -467,7 +467,7 @@ contract PanelVerifierV2Test is PeripheryBaseV2 {
         MADBountyCoreV2.Params memory p = _params(address(pv), _panel(2));
         p.funder = funder;
         uint256 dl = block.timestamp + 1 hours;
-        bytes memory sig = _sign(fk, core.fundPostDigest(agent, core.paramsHash(p), 0, dl));
+        bytes memory sig = _sign(fk, core.fundPostDigest(funder, agent, core.paramsHash(p), 0, dl));
         vm.prank(agent);
         uint256 id = core.postFor(p, dl, sig);
         assertEq(pv.threshold(id), 2);

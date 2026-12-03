@@ -380,7 +380,7 @@ contract MADReceiptsV2Test is Test {
         MADBountyCoreV2.Params memory p = _p(U, 200e6);
         p.funder = funder;
         uint256 dl = block.timestamp + 1 hours;
-        bytes32 digest = core.fundPostDigest(poster, core.paramsHash(p), core.fundNonce(funder), dl);
+        bytes32 digest = core.fundPostDigest(funder, poster, core.paramsHash(p), core.fundNonce(funder), dl);
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(funderKey, digest);
         vm.prank(poster);
         id = core.postFor(p, dl, abi.encodePacked(r, s, v));

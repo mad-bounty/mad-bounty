@@ -87,9 +87,12 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     struct Parent {
         address funder;
         Asset asset;
-        uint32 count;
+        uint32 count;              // children created by the one postBatch (never changes)
+        uint32 paidCount;          // children that ended Paid (gate leg C reads these, review-1 F-4)
         uint256 totalReward;
+        uint256 paidReward;
         bytes32 specHash;
+        address referrer;
     }
 
     /// @dev Packed: 9 slots.
@@ -148,7 +151,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         "Revise(uint256 id,address worker,bytes32 evidenceHash,uint8 round,bytes32 noteHash)");
     bytes32 public constant CLAIM_TYPEHASH = keccak256("Claim(uint256 id,address worker,uint256 deadline)");
     bytes32 public constant FUNDPOST_TYPEHASH =
-        keccak256("FundPost(address poster,bytes32 paramsHash,uint256 nonce,uint256 deadline)");
+        keccak256("FundPost(address funder,address poster,bytes32 paramsHash,uint256 nonce,uint256 deadline)");
 
     string public constant NAME = "MAD Bounty";
     string public constant VERSION = "2.0.0";
@@ -263,8 +266,11 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         return keccak256(abi.encode(ps.specHash, hs));
     }
 
-    function fundPostDigest(address poster, bytes32 ph, uint256 nonce, uint256 deadline) public view returns (bytes32) {
-        return _hashTypedDataV4(keccak256(abi.encode(FUNDPOST_TYPEHASH, poster, ph, nonce, deadline)));
+    /// @dev Review-1 F-1: the funder address is bound, so one key's signature cannot fund from a second wallet.
+    function fundPostDigest(address funder, address poster, bytes32 ph, uint256 nonce, uint256 deadline)
+        public view returns (bytes32)
+    {
+        return _hashTypedDataV4(keccak256(abi.encode(FUNDPOST_TYPEHASH, funder, poster, ph, nonce, deadline)));
     }
 
     // ------------------------------------------------------------------ admin (one-way)
@@ -318,7 +324,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         if (funder == address(0) || funder == msg.sender) revert BadParam();
         if (block.timestamp > deadline) revert TooLate();
         uint256 n = fundNonce[funder]++;
-        if (!_validSig(funder, fundPostDigest(msg.sender, ph, n, deadline), sig)) revert BadSig();
+        if (!_validSig(funder, fundPostDigest(funder, msg.sender, ph, n, deadline), sig)) revert BadSig();
     }
 
     function _postBatch(ParentSpec calldata ps, Params[] calldata children, address funder) internal returns (uint256 pid) {
@@ -335,7 +341,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
             total += c.reward;
         }
         Parent storage par = _parents[pid];
-        par.funder = funder; par.asset = a; par.specHash = ps.specHash;
+        par.funder = funder; par.asset = a; par.specHash = ps.specHash; par.referrer = ref;
         // one pull into the core, then fan out to vaults
         _pull(assetToken(a), funder, address(this), total);
         for (uint256 i; i < n; ++i) {
@@ -352,14 +358,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         _checkParams(p);
         bool pull = batchPid == 0;
         uint256 pid = batchPid;
-        if (p.parentId != 0) {
-            if (!pull || p.parentId >= nextParentId) revert BadParam();
-            Parent storage par = _parents[p.parentId];
-            if (par.funder != funder || par.asset != p.asset) revert BadParam();
-            par.count += 1;
-            par.totalReward += p.reward;
-            pid = p.parentId;
-        }
+        if (p.parentId != 0) revert BadParam();      // D-4: parentId is assigned by postBatch only (review-1 F-3/F-4)
         _checkVerifierCore(p.verifier, p.verifierInit.length);
         id = nextId++;
         BountyVaultV2 vault = BountyVaultV2(Clones.clone(vaultImpl));
@@ -456,8 +455,8 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
             claimAuthUsed[id][msg.sender] = true;
         }
         b.worker = msg.sender;
-        b.round = 0;                 // D-5: every worker gets the full revision + extension budget
-        b.extended = false;
+        b.extended = false;          // D-5: one review extension per claim. `round` is NOT reset: it is
+                                     // per bounty and inside every verdict signature (review-1 F-2).
         b.deadline = uint64(block.timestamp) + b.workWindow;
         b.hardDeadline = uint64(block.timestamp) + b.workWindow + 3 * (uint64(b.workWindow) + b.reviewWindow);
         b.state = State.Claimed;
@@ -487,6 +486,11 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         uint256 d = b.deposit;
         _abandonedBy[id].push(w);
         b.worker = address(0); b.deadline = 0; b.hardDeadline = 0; b.state = State.Open;
+        // D-1 / review-1 F-5: a bounty that already holds submitted work and reopens late stays claimable for
+        // at least one more work window, so a walk-away near openUntil does not by itself force the expiry burn.
+        if (b.everSubmitted && b.openUntil < block.timestamp + b.workWindow) {
+            b.openUntil = uint64(block.timestamp) + b.workWindow;
+        }
         _burn(id, b, d);
         emit Abandoned(id, w, d);
     }
@@ -629,6 +633,11 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         b.state = State.Paid;
         b.resolvedBy = how;
         b.feePaid = uint96(fee);
+        if (b.parentId != 0) {
+            Parent storage par = _parents[b.parentId];
+            par.paidCount += 1;
+            par.paidReward += b.reward;
+        }
         uint256 toWorker = uint256(b.reward) - fee + b.deposit;
         _pay(id, b, b.worker, toWorker);
         if (b.asset == Asset.USDC) {
