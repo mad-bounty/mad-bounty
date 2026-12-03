@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {Test} from "forge-std/Test.sol";
+import {Test, console} from "forge-std/Test.sol";
 import {StdInvariant} from "forge-std/StdInvariant.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {MockUSDC} from "../MADBountyCore.t.sol";
 import {FeeRouter} from "../../src/v2/FeeRouter.sol";
 
-/// Stand-in for the v2 core's settlement path: escrow -> redeem -> refund credit -> net to router -> onFee.
+/// Stand-in for the v2 core settlement path (rev 3, no credit): full fee to router, then onFee.
 contract CoreStub {
     FeeRouter public r;
     MockUSDC public usdc;
@@ -16,20 +16,16 @@ contract CoreStub {
 
     constructor(FeeRouter r_, MockUSDC u) { r = r_; usdc = u; }
 
-    /// funder has already escrowed `reward` (+ fee comes out of reward, as in v1). Returns net fee.
     function settle(address funder, address worker, uint256 reward, address subPayee, address referrer)
         external
-        returns (uint256 net)
+        returns (uint256 fee)
     {
         uint256 id = ++nextId;
-        uint256 fee = reward * 500 / 10_000;
-        uint256 used = r.redeem(funder, fee);
-        net = fee - used;
+        fee = reward * 500 / 10_000;
         usdc.transfer(worker, reward - fee);
-        if (used != 0) usdc.transfer(funder, used);
-        usdc.transfer(address(r), net);
-        feePaid[id] = net;                                   // NET, never gross (TOKENOMICS-v3 §10.1)
-        r.onFee(id, funder, net, used, reward, subPayee == funder ? address(0) : subPayee, referrer);
+        usdc.transfer(address(r), fee);
+        feePaid[id] = fee;
+        r.onFee(id, funder, fee, reward, subPayee, referrer);
     }
 }
 
@@ -60,219 +56,171 @@ contract FeeRouterTest is Test {
         r.setSink(address(sink));
     }
 
-    function _fund(address who, uint256 reward) internal {
-        // model "funder escrowed reward into the core" by minting to the core and debiting the funder's books
-        usdc.mint(address(core), reward);
-        who; // funder balance only receives credit refunds in this stub
-    }
-
     function _settle(address funder, uint256 reward, address sub, address ref) internal returns (uint256) {
-        _fund(funder, reward);
+        usdc.mint(address(core), reward);
         return core.settle(funder, address(0xB0B), reward, sub, ref);
     }
 
-    function _invariant() internal view {
-        assertEq(
-            usdc.balanceOf(address(r)),
-            r.opsOwed() + r.payablesTotal() + r.reserve(),
-            "balance == obligations"
-        );
+    function _fillReserve() internal {
+        // $10k reserve = $200k of GMV at 5%, no sub/ref
+        for (uint256 i; i < 200; ++i) _settle(address(uint160(0x4000 + i)), 1_000e6, address(0), address(0));
     }
 
-    // ---------------------------------------------------------------- unit
+    function _invariant() internal view {
+        assertEq(usdc.balanceOf(address(r)), r.opsOwed() + r.payablesTotal() + r.reserve(), "balance == obligations");
+    }
+
     function test_setOnce_and_access() public {
         vm.expectRevert(FeeRouter.AlreadySet.selector);
         r.setCore(address(1));
         vm.expectRevert(FeeRouter.NotCore.selector);
-        r.redeem(alice, 1e6);
+        r.onFee(1, alice, 1, 1, address(0), address(0));
         vm.prank(alice);
         vm.expectRevert(FeeRouter.NotDeployer.selector);
         r.setSink(address(sink));
     }
 
-    function test_rateDecaysWithGmv_toPermanentFloor() public {
-        assertEq(r.creditRateBps(), 5_000);
-        // push 1.25M of GMV in $1,000 bounties
-        for (uint256 i; i < 1_250; ++i) _settle(address(uint160(0x1000 + i)), 1_000e6, address(0), address(0));
-        assertEq(r.creditRateBps(), 3_500, "halfway");
-        for (uint256 i; i < 1_300; ++i) _settle(address(uint160(0x9000 + i)), 1_000e6, address(0), address(0));
-        assertEq(r.creditRateBps(), 2_000, "floor");
+    function test_noUsdcBackToFunder_fullFeeToReserve_preLaunch() public {
+        uint256 fee = _settle(alice, 100e6, address(0), address(0));
+        assertEq(fee, 5e6);
+        assertEq(usdc.balanceOf(alice), 0, "no credit, no rebate");
+        assertEq(r.reserve(), 5e6);
+        assertEq(r.opsOwed(), 0, "no ops cut before launch");
+        assertEq(r.allocationOf(alice), 2_500e18, "$5 / $0.002 = 2,500 MAD");
         _invariant();
     }
 
-    function test_creditEarnedOnNet_redeemCapped50pct() public {
-        uint256 net1 = _settle(alice, 100e6, address(0), address(0));    // fee 5, no credit yet
-        assertEq(net1, 5e6);
-        assertEq(r.creditOf(alice), 2.5e6);                                // 50% of net
-        uint256 net2 = _settle(alice, 100e6, address(0), address(0));    // redeem min(2.5, 2.5)
-        assertEq(net2, 2.5e6);
-        assertEq(usdc.balanceOf(alice), 2.5e6, "credit refunded to funder");
-        // earned on NET 2.5 at the rate before bounty 2 (G = 100 USDC -> still ~50%)
-        assertApproxEqAbs(r.creditOf(alice), 1.25e6, 10);
-        _invariant();
-    }
-
-    function test_redeemNeverExceedsHalfTheFee() public {
-        for (uint256 i; i < 10; ++i) _settle(alice, 1_000e6, address(0), address(0));
-        uint256 balBefore = usdc.balanceOf(alice);
-        uint256 net = _settle(alice, 20e6, address(0), address(0));       // fee 1.00
-        assertEq(net, 0.5e6, "credit covers exactly half");
-        assertEq(usdc.balanceOf(alice) - balBefore, 0.5e6);
-    }
-
-    function test_expiry_breakage_and_refreshOnEarn() public {
-        // absolute timestamps: under via_ir block.timestamp is cached across vm.warp (skill pitfall)
-        uint256 t0 = 1_000_000;
-        vm.warp(t0);
-        _settle(alice, 100e6, address(0), address(0));
-        vm.warp(t0 + 364 days);
-        _settle(alice, 2e6, address(0), address(0));                       // earning refreshes lastEarned
-        vm.warp(t0 + 564 days);
-        assertGt(r.creditOf(alice), 0, "refreshed");
-        vm.warp(t0 + 764 days);
-        assertEq(r.creditOf(alice), 0, "expired");
-        uint256 out = r.creditIssued() - r.creditRedeemed();
-        r.expire(alice);
-        assertEq(r.creditExpired(), out, "breakage recognised");
-        _invariant();                                                       // credit is never backed by USDC
-    }
-
-    function test_subsidy_capped_neverToFunder_onlyWhenPassed() public {
-        _settle(alice, 1_000e6, panel, address(0));                        // net 50 -> 30% = 15 -> cap 1.50
+    function test_allocation_excludesCashPaidOut() public {
+        _settle(alice, 100e6, panel, integ);   // fee 5: sub 1.5, ref 0.5 -> 3.0 to reserve
         assertEq(r.subsidyOwed(panel), 1.5e6);
-        _settle(panel, 1_000e6, panel, address(0));                        // self-verify: stub strips it
+        assertEq(r.referralOwed(integ), 0.5e6);
+        assertEq(r.allocationOf(alice), 1_500e18, "$3 / $0.002");
+    }
+
+    function test_subsidyCapped_and_neverToFunder() public {
+        _settle(alice, 1_000e6, panel, address(0));    // 30% of 50 = 15 -> cap 1.50
         assertEq(r.subsidyOwed(panel), 1.5e6);
+        _settle(alice, 100e6, alice, address(0));
+        assertEq(r.subsidyOwed(alice), 0, "self-verify earns nothing");
         vm.prank(panel);
         r.claimSubsidy();
         assertEq(usdc.balanceOf(panel), 1.5e6);
         _invariant();
     }
 
-    function test_unusedShares_routeToReserve() public {
-        _settle(alice, 100e6, address(0), address(0));
-        // pre-launch: no ops cut, net 5 all to reserve (LP seed)
-        assertEq(r.reserve(), 5e6);
-        assertEq(r.opsOwed(), 0);
-        sink.doLaunch(r);
-        _settle(alice, 100e6, address(0), address(0));
-        // post-launch, credit 2.5 redeemed -> net 2.5: ops 30% = 0.75, no sub/ref -> buyback 70% = 1.75
-        assertEq(r.opsOwed(), 0.75e6);
-        assertEq(r.reserve(), 1.75e6);
-    }
-
-    function test_retroBasis_excludesTeam_and_isUnreturnedFee() public {
+    function test_team_noAllocation_noGate() public {
         _settle(team, 100e6, address(0), address(0));
-        assertEq(r.retroBasis(team), 0);
-        assertEq(r.externalNetFees(), 0, "team fees never count toward gate B");
-        _settle(alice, 100e6, panel, integ);   // net 5: credit 2.5, sub 1.5, ref 0.5 -> basis 0.5
-        assertEq(r.retroBasis(alice), 0.5e6);
-        assertEq(r.externalNetFees(), 5e6);
-        assertEq(r.externalFunders(), 1);
-        _settle(alice, 100e6, address(0), address(0));
-        _settle(address(0xF00), 19e6, address(0), address(0));   // under $20: not a gate-A funder
-        assertEq(r.externalFunders(), 1);
+        assertEq(r.allocationOf(team), 0);
+        assertEq(r.externalNetFees(), 0);
+        assertEq(r.reserve(), 5e6, "team fees still fund the LP");
     }
 
-    /// Two $100 bounties, no sub/ref: true unreturned = 7.5 paid - 1.25 credit still held = 6.25.
-    function test_retroBasis_noDoubleCountOfRedeemedCredit() public {
+    function test_gateCounters() public {
         _settle(alice, 100e6, address(0), address(0));
         _settle(alice, 100e6, address(0), address(0));
-        assertApproxEqAbs(r.retroBasis(alice), 6.25e6, 10);
-        assertApproxEqAbs(r.retroBasis(alice) + r.creditOf(alice), 7.5e6, 1, "basis + held credit == USDC paid");
+        _settle(address(0xF00), 19e6, address(0), address(0));
+        assertEq(r.externalFunders(), 1, "distinct, >= $20 only");
+        assertEq(r.externalNetFees(), 10.95e6);
     }
 
-    function test_retroBasis_hardCap() public {
-        for (uint256 i; i < 450; ++i) _settle(address(uint160(0x5000 + i)), 1_000e6, address(0), address(0));
-        assertEq(r.retroBasisTotal(), r.RETRO_BASIS_CAP());
-    }
-
-    function test_launch_handsReserve_freezesBasis() public {
-        _settle(alice, 100e6, address(0), address(0));
-        uint256 res = r.reserve();
+    function test_launchBlockedBelowTarget() public {
+        _settle(alice, 1_000e6, address(0), address(0));
+        assertFalse(r.reserveReady());
+        vm.expectRevert(FeeRouter.BelowTarget.selector);
+        sink.doLaunch(r);
         vm.expectRevert(FeeRouter.NotSink.selector);
         r.launch();
-        assertEq(sink.doLaunch(r), res);
-        assertEq(usdc.balanceOf(address(sink)), res);
-        uint256 b = r.retroBasis(alice);
+    }
+
+    function test_launch_atTarget_thenOpsAndBuyback() public {
+        _fillReserve();
+        assertTrue(r.reserveReady());
+        uint256 a = r.allocationTotal();
+        assertEq(a, 5_000_000e18, "$10k / $0.002 = 5M MAD");
+        assertEq(sink.doLaunch(r), 10_000e6);
         _settle(alice, 100e6, address(0), address(0));
-        assertEq(r.retroBasis(alice), b, "frozen after launch");
-        assertGt(sink.doBuyback(r), 0, "post-launch reserve is the buyback bucket");
+        assertEq(r.opsOwed(), 1.5e6, "30% ops post-launch");
+        assertEq(r.reserve(), 3.5e6, "70% buyback");
+        assertEq(r.allocationOf(alice), 0, "no allocation after launch");
+        assertEq(r.allocationTotal(), a, "frozen");
+        assertEq(sink.doBuyback(r), 3.5e6);
         _invariant();
     }
 
-    function test_sync_sweepsStrayUsdc() public {
+    function test_allocationCap() public {
+        // 10M MAD cap = $20k of basis = $400k GMV
+        for (uint256 i; i < 450; ++i) _settle(address(uint160(0x5000 + i)), 1_000e6, address(0), address(0));
+        assertEq(r.allocationTotal(), r.ALLOC_CAP());
+        assertGt(r.reserve(), 20_000e6, "fees beyond the cap still deepen the LP");
+    }
+
+    function test_sync() public {
         usdc.mint(address(r), 7e6);
         r.sync();
         assertEq(r.reserve(), 7e6);
         _invariant();
     }
 
-    // ---------------------------------------------------------------- economics (sim T1 / T5)
-    /// One contract as funder + Panel + referrer, 200 loops: cash + credit back must stay < net fee paid.
-    function test_selfDealer_loses_everyLoop() public {
+    /// Self-dealer as funder + Panel sybil + referrer: USDC back + MAD at P0 == fee paid, never more.
+    function test_selfDealer_breaksEvenAtP0_neverProfits() public {
         address me = address(0xDEA1);
-        uint256 netPaid;
-        for (uint256 i; i < 200; ++i) {
-            // stub strips subPayee == funder, so the self-dealer uses a sybil Panel address it also controls
-            netPaid += _settle(me, 20e6, address(0x51B), me);
-        }
-        uint256 back = r.creditOf(me) + usdc.balanceOf(me) /* redeemed credit */ + r.subsidyOwed(address(0x51B))
-            + r.referralOwed(me);
-        assertLt(back, netPaid, "never profitable");
-        // margin >= 10% of net (I-1)
-        assertLe(back * 10_000, netPaid * 9_000 + usdc.balanceOf(me) * 10_000 + 1e6, "I-1 margin");
+        address sybil = address(0x51B);
+        uint256 paid;
+        for (uint256 i; i < 200; ++i) paid += _settle(me, 20e6, sybil, me);
+        uint256 cashBack = r.subsidyOwed(sybil) + r.referralOwed(me);
+        uint256 madValue = r.allocationOf(me) * r.P0() / 1e18;
+        assertLe(cashBack + madValue, paid, "value at P0 <= fee paid");
+        assertApproxEqAbs(cashBack + madValue, paid, 200, "== fee (rounding only)");
     }
 
-    // ---------------------------------------------------------------- fuzz
     function testFuzz_conservation(uint96[8] memory rewards, uint8 seed) public {
         address[3] memory who = [alice, team, address(0xC0C0)];
         for (uint256 i; i < 8; ++i) {
             uint256 rw = bound(uint256(rewards[i]), 1e6, 1_000e6);
-            address f = who[(seed + i) % 3];
             address sub = (seed >> (i % 8)) & 1 == 1 ? panel : address(0);
             address ref = (seed >> ((i + 3) % 8)) & 1 == 1 ? integ : address(0);
-            uint256 fee = rw * 500 / 10_000;
-            uint256 net = _settle(f, rw, sub, ref);
-            assertGe(net * 2 + 1, fee, "credit <= 50% of fee");
+            _settle(who[(uint256(seed) + i) % 3], rw, sub, ref);
             _invariant();
-            if (i == 4) vm.warp(2_000_000 + 400 days);
+            assertGe(r.reserve() * 1e18, r.allocationTotal() * r.P0(), "reserve backs allocation at P0");
         }
     }
 }
 
-/// Handler-based invariant run: random settle/claim/expire/sync/warp, balance == obligations always.
 contract FeeRouterHandler is Test {
-    FeeRouter r; CoreStub core; MockUSDC usdc;
+    FeeRouter r; CoreStub core; MockUSDC usdc; SinkStub sink;
     address[4] actors = [address(0xA1), address(0xA2), address(0xA3), address(0xA4)];
     uint256 public calls;
+    uint256 public launches;
 
-    constructor(FeeRouter r_, CoreStub c, MockUSDC u) { r = r_; core = c; usdc = u; }
+    constructor(FeeRouter r_, CoreStub c, MockUSDC u, SinkStub s) { r = r_; core = c; usdc = u; sink = s; }
 
     function settle(uint256 a, uint256 rw, uint256 s, uint256 q) external {
-        rw = bound(rw, 1e6, 1_000e6);
         a = a % 4;
+        rw = bound(rw, 1e6, 1_000e6);
         usdc.mint(address(core), rw);
-        core.settle(actors[a % 4], address(0xB0B), rw, s % 2 == 0 ? actors[(a + 1) % 4] : address(0),
+        core.settle(actors[a], address(0xB0B), rw, s % 2 == 0 ? actors[(a + 1) % 4] : address(0),
                     q % 3 == 0 ? actors[(a + 2) % 4] : address(0));
         ++calls;
     }
     function claimSub(uint256 a) external { vm.prank(actors[a % 4]); r.claimSubsidy(); }
     function claimRef(uint256 a) external { vm.prank(actors[a % 4]); r.claimReferral(); }
     function claimOps() external { r.claimOps(); }
-    function expire(uint256 a) external { r.expire(actors[a % 4]); }
-    function stray(uint256 x) external { usdc.mint(address(r), bound(x, 0, 10e6)); r.sync(); }
-    function warp(uint256 t) external { vm.warp(block.timestamp + bound(t, 0, 200 days)); }
+    function stray(uint256 x) external { usdc.mint(address(r), bound(x, 0, 3_000e6)); r.sync(); } // makes launch reachable
+    function tryLaunch() external { if (!r.launched() && r.reserveReady()) { sink.doLaunch(r); ++launches; } }
+    function buyback() external { if (r.launched()) sink.doBuyback(r); }
 }
 
 contract FeeRouterInvariant is StdInvariant, Test {
-    FeeRouter r; CoreStub core; MockUSDC usdc; FeeRouterHandler h;
+    FeeRouter r; CoreStub core; MockUSDC usdc; FeeRouterHandler h; SinkStub sink;
 
     function setUp() public {
         usdc = new MockUSDC();
         r = new FeeRouter(IERC20(address(usdc)), address(0x0915), new address[](0));
         core = new CoreStub(r, usdc);
+        sink = new SinkStub();
         r.setCore(address(core));
-        h = new FeeRouterHandler(r, core, usdc);
+        r.setSink(address(sink));
+        h = new FeeRouterHandler(r, core, usdc, sink);
         targetContract(address(h));
     }
 
@@ -280,26 +228,18 @@ contract FeeRouterInvariant is StdInvariant, Test {
         assertEq(usdc.balanceOf(address(r)), r.opsOwed() + r.payablesTotal() + r.reserve());
     }
 
-    function invariant_creditAccounting() public view {
-        assertLe(r.creditRedeemed() + r.creditExpired(), r.creditIssued());
-        assertLe(r.retroBasisTotal(), r.RETRO_BASIS_CAP());
-        assertGe(r.creditRateBps(), r.R_FLOOR_BPS());
-    }
-
-    /// Pre-launch the LP seed reserve always covers the retro allocation at p0 (1 USDC basis = 1 USDC at p0),
-    /// so early users can always exit into the genesis pool (TOKENOMICS-v3 §14 C-5).
-    function invariant_reserveCoversRetro() public view {
-        if (!r.launched()) assertGe(r.reserve(), r.retroBasisTotal());
-    }
-
-    function invariant_I1_selfDealBound() public pure {
-        // compile-time parameters: credit + subsidy + referral <= 90% of net
-        assertLe(uint256(5_000 + 3_000 + 1_000), 9_000);
+    /// Pre-launch every allocated MAD is backed by its fee at P0 inside the reserve.
+    function invariant_reserveBacksAllocation() public view {
+        if (!r.launched()) assertGe(r.reserve() * 1e18, r.allocationTotal() * r.P0());
+        assertLe(r.allocationTotal(), r.ALLOC_CAP());
     }
 
     function invariant_campaignNotVacuous() public view {
-        // guards the vm.prank pitfall from the skill: a campaign where nothing settles proves nothing
         if (h.calls() == 0) return;
         assertGt(r.gmvPaid(), 0);
+    }
+
+    function afterInvariant() public view {
+        console.log("settles", h.calls(), "launches", h.launches());
     }
 }

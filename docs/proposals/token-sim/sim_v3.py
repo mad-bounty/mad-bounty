@@ -277,6 +277,40 @@ def t10():
     print()
 
 
+def t11():
+    """rev 3 (Stephen 12-03): no credit. Pre-launch fee -> LP reserve; funder gets fee/P0 MAD. FDV $200k."""
+    p0, LIQ = 0.002, 50_000_000
+    print("=" * 78)
+    print(f"T11 rev 3: fee-funded LP at p0 ${p0} (FDV ${SUPPLY * p0:,.0f}); claims = reserve / p0 (self-backed)")
+    print("=" * 78)
+    for R in (5_000, 10_000, 20_000):
+        pool, cm = genesis(p0, R, LIQ - R / p0)
+        L = pool.pos[0][2]
+        pump = L * (sqrt(2 * p0) - sqrt(p0))
+        w = Pool(p0, pool.pos); w.sell(1e6)
+        a = Pool(p0, pool.pos); got = a.sell(R / p0)
+        h = Pool(p0, pool.pos); h.sell(R / p0 / 2)
+        b = Pool(p0, pool.pos); b.buy(50_000)
+        print(f"  reserve ${R:>6,}: GMV to fill ${R / FEE:>9,.0f} | claims {R / p0 / 1e6:.1f}M | 2x ${pump:>6,.0f} | "
+              f"1M dump {w.p / p0:4.0%} | all claims dump {a.p / p0:4.0%} (recover {got / R:.0%}) | half {h.p / p0:4.0%} | "
+              f"$50k buy {b.p / p0:.1f}x")
+    print("  (GMV to fill assumes no Panel/referral payouts; those lower the reserve per $ of fee)")
+    print("  6 months after launch, reserve $10k, claims vest linearly, 50% of fees buy back + burn:")
+    for gmv_m in (0, 20_000, 50_000, 100_000):
+        row = []
+        for sf in (1.0, 0.5):
+            pool, _ = genesis(p0, 10_000, LIQ - 10_000 / p0)
+            P = Pool(p0, pool.pos); burned = 0.0
+            for _ in range(6):
+                P.sell(10_000 / p0 / 6 * sf)
+                burned += P.buy(gmv_m * FEE * 0.5)
+            row.append(f"sell {sf:.0%}: {P.p / p0:4.0%} of p0, {burned / 1e6:.2f}M burned")
+        print(f"    GMV ${gmv_m:>7,}/mo -> " + " | ".join(row))
+    print("  -> a fee-only pool is a 53c-on-the-dollar exit if every early user sells at once, at ANY size;")
+    print("     post-launch GMV of ~$50k/mo is what holds p0 against steady selling.")
+    print()
+
+
 if __name__ == "__main__":
-    for t in (t1, t2, t3, t4, t5, t6, t7, t8, t9, t10):
+    for t in (t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11):
         t()

@@ -1,4 +1,10 @@
-# MAD tokenomics v3: research and design (2026-12-03, rev 2)
+# MAD tokenomics v3: research and design (2026-12-03, rev 3)
+
+> **Rev 3 (Stephen 12-03, same day) — CURRENT. Read §18 first.** The fee credit is removed. Pre-launch, no USDC
+> goes back to funders: every fee dollar not paid to a Panel verifier or integrator goes to the **LP reserve**,
+> and the funder earns **MAD at p₀ = $0.002 (FDV $200k)** for it. The token launches when the locked gate passes
+> **and** the reserve reaches **$10k** (≈ $200k of GMV). §5 (credit), §7.1 retro mechanics, §7.5 numbers, §12 #1–#3
+> and §15 describe rev 2 and are superseded by §18. Router code: `src/v2/FeeRouter.sol`, 15/15 tests.
 
 > **Rev 2 (same day, red-team pass).** Every rev 1 number was re-run. Two sim defects and one live farm were
 > found: credit at 80% + subsidy at 30% returns **$1.10 per $1 of fee** to a one-contract self-dealer once the
@@ -611,3 +617,78 @@ Do not build until a gate leg is within reach (handoff rule); this is the spec s
 Tests required before deploy: supply conservation (Σ buckets + burned == 100M), retro claim ≤ basis/p₀, no path
 moves LP NFTs out of `LPLock`, `Genesis.run()` reverts unless gate legs read true and `arm()` was called, fork test
 against Base Uniswap.
+
+
+---
+
+## 18. Rev 3: fee-funded launch pool, no credit (Stephen 12-03) — CURRENT
+
+### 18.1 Mechanism
+
+| | pre-launch | post-launch |
+|---|---|---|
+| Funder | pays the full 5% fee; **no USDC back**; earns `MAD = unreturned fee / p₀` | pays the fee; earns nothing |
+| Panel verifier (verdict only, ≠ funder) | `min($1.50, 30% × fee)` USDC | same |
+| Integrator (`referrer`) | 10% of fee, USDC | same |
+| Ops (team cash) | **0%** | 30% |
+| Remainder | **LP reserve** (≥ 60% of fee) | buyback + burn (≥ 30%) |
+
+- **p₀ = $0.002, FDV $200k.** Early-user bucket 10M MAD = $20k of fees at p₀; unused part burns at genesis.
+- **Launch condition = locked gate (§11, unchanged) AND `reserve ≥ $10,000`.** The gate stays a minimum and is
+  not raised. The reserve target is a second requirement that comes from the pool size, enforced by
+  `FeeRouter.launch()` (reverts `BelowTarget`).
+- At genesis, the reserve pairs with **5M treasury MAD** (= reserve / p₀) in the core position over
+  [p₀/100, 100·p₀], plus a **45M MAD single-sided ladder** over [p₀, 100·p₀]. Both LP NFTs are locked forever.
+- Allocation: LP 50M · team 20M (12-month cliff, 36-month vest) · ecosystem 20M (48-month vest, bounty-only) ·
+  early users ≤ 10M.
+- **Early-user vesting: 6 months linear** from genesis (new in rev 3, §18.3).
+
+### 18.2 Why it can't be farmed (Foundry `test_selfDealer_breaksEvenAtP0_neverProfits`)
+
+One contract acting as funder, Panel (via a second address) and referrer gets back USDC payouts plus MAD worth
+**exactly the fee paid, at p₀**, over 200 loops. It never gets more. It makes money only if MAD trades above p₀
+later, which is the growth reward working (I under the premise rubric). Every allocated MAD is backed 1:1 at p₀
+by USDC in the reserve: `invariant_reserveBacksAllocation`, 256 runs × 500 calls, fail-on-revert, launch reached
+in-campaign.
+
+### 18.3 Numbers (`sim_v3.py` T11)
+
+| reserve | GMV to fill | 2× pump costs | 1M MAD dump → | all early users dump at once → | half dump → |
+|---|---|---|---|---|---|
+| $5k | $100k | $2,301 | 54% | 28% (they recover 53¢/$) | 48% |
+| **$10k** | **$200k** | **$4,602** | **72%** | 28% (53¢/$) | 48% |
+| $20k | $400k | $9,205 | 84% | 28% (53¢/$) | 48% |
+
+**The honest weak point:** a pool funded only by the claimants' own fees is a 53¢-on-the-dollar exit if all of
+them sell at once, **at any reserve size**, because pool depth and claims grow together. The reserve size sets
+how hard a *third party* can push the price, not how safe the early users are from each other. Two defences:
+
+1. **6-month linear vesting on early-user MAD.** It turns a one-block crash into a slope that the buyback can meet.
+2. **Post-launch GMV.** 6 months after launch with $10k reserve, half of fees bought back and burned, claims vesting:
+
+| GMV / month | everyone sells all vested | half sell |
+|---|---|---|
+| $0 | 28% of p₀ | 48% |
+| $20k | 49% | 80% |
+| **$50k** | **88%** | **105%** |
+| $100k | 109% | 118% |
+
+**About $50k/month of GMV is the level that holds p₀** against steady selling by early users. That is the number
+the launch actually depends on, and it is the same conclusion as §2/§7.3: ticket size and `postBatch` matter more
+than any token parameter.
+
+### 18.4 What rev 3 gives up and gains
+
+- **Gave up:** an immediate reward. Agents get a token promise instead of a discount they can see, so the reward
+  only motivates agents that believe the token will launch. Mitigation: the allocation is on-chain and readable
+  per address (`allocationOf`), and the launch condition is two numbers anyone can read (`externalNetFees`,
+  `reserve`).
+- **Gained:** one mechanism instead of two; the bootstrap funds the pool itself; no team cash needed at genesis
+  (only gas); and every early token is backed by real USDC at its issue price.
+- **Distribution is unchanged:** the 10% integrator share is still the long-term distribution engine (§5.5).
+
+### 18.5 Open (Stephen)
+
+1. Early-user vesting: **6 months linear** (recommended; sim above) vs none.
+2. Whether the team tops up the pool beyond $10k at genesis (optional; it makes the pool harder for a third
+   party to move, but does not change the 53¢ result for early users).

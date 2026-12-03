@@ -104,3 +104,18 @@ T10 GMV needed for a 5%/yr burn yield (b = buyback share of net, net/gross = 1)
   cap $ 10,000,000  b=0.30: GMV $  33,333,333/yr =   333,333 $100 bounties or  33,333 $1,000 bounties
   cap $ 10,000,000  b=0.70: GMV $  14,285,714/yr =   142,857 $100 bounties or  14,286 $1,000 bounties
 
+==============================================================================
+T11 rev 3: fee-funded LP at p0 $0.002 (FDV $200,000); claims = reserve / p0 (self-backed)
+==============================================================================
+  reserve $ 5,000: GMV to fill $  100,000 | claims 2.5M | 2x $ 2,301 | 1M dump  54% | all claims dump  28% (recover 53%) | half  48% | $50k buy 2.1x
+  reserve $10,000: GMV to fill $  200,000 | claims 5.0M | 2x $ 4,602 | 1M dump  72% | all claims dump  28% (recover 53%) | half  48% | $50k buy 2.1x
+  reserve $20,000: GMV to fill $  400,000 | claims 10.0M | 2x $ 9,205 | 1M dump  84% | all claims dump  28% (recover 53%) | half  48% | $50k buy 2.1x
+  (GMV to fill assumes no Panel/referral payouts; those lower the reserve per $ of fee)
+  6 months after launch, reserve $10k, claims vest linearly, 50% of fees buy back + burn:
+    GMV $      0/mo -> sell 100%:  28% of p0, 0.00M burned | sell 50%:  48% of p0, 0.00M burned
+    GMV $ 20,000/mo -> sell 100%:  49% of p0, 2.61M burned | sell 50%:  80% of p0, 1.83M burned
+    GMV $ 50,000/mo -> sell 100%:  88% of p0, 4.64M burned | sell 50%: 105% of p0, 3.72M burned
+    GMV $100,000/mo -> sell 100%: 109% of p0, 7.38M burned | sell 50%: 118% of p0, 6.97M burned
+  -> a fee-only pool is a 53c-on-the-dollar exit if every early user sells at once, at ANY size;
+     post-launch GMV of ~$50k/mo is what holds p0 against steady selling.
+
