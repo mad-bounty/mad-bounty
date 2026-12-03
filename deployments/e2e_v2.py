@@ -214,7 +214,7 @@ def later_add(st, due_in, action, **kw):
 def save(st): json.dump(st, open(STATE, "w"), indent=1)
 
 # ------------------------------------------------------------------------------------------- funding
-NEED = {"agent_usdc": 20 * ONE, "worker_usdc": 2 * ONE, "eth": 0.002}
+NEED = {"agent_usdc": 20 * ONE, "worker_usdc": 2 * ONE, "eth": 0.0005}
 def preflight(quiet=False):
     init_ctx()
     ok = True

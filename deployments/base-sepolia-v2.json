@@ -1,0 +1,39 @@
+{
+  "network": "base-sepolia",
+  "chainId": 84532,
+  "version": "2.0.0",
+  "commit": "eb2c66b67a15dae7d377785ae6a59b351ebd4c7e",
+  "deployedAt": "2026-12-03",
+  "deployBlock": 67092555,
+  "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+  "feeAdmin": "0x4a1447FC0466cECFCa2966E1116204E7906B5aF7",
+  "ops": "0x4a1447FC0466cECFCa2966E1116204E7906B5aF7",
+  "deployer": "0xdb04aa53590e1D93A9Dd747552f7f51aa8f4d720",
+  "manualURI": "https://github.com/mad-bounty/mad-bounty/blob/43bd730fad8bc1c58abc1dfafdc0f70229d68c43/docs/V2-SPEC.md",
+  "manualHash": "0x66fe71c2f70b3241ad612367550749f5b29615f669b75f686fcfd8b9c9976bba",
+  "manualHashFn": "sha256",
+  "contracts": {
+    "MADTestToken": "0xa0ebA62fD14F575682254Fa76DbB281F00eb8bB3",
+    "GenesisSink": "0xBB38763839F1aA6C18255E0d09e623cFDef4f0EC",
+    "FeeRouter": "0x2D74034Dd4A9e657C88bFB3258C82824044522F6",
+    "MADBountyCoreV2": "0xaC380f82D8adB26271C50E37e5271da4602eE099",
+    "PanelVerifierV2": "0x59735A29f951fDedeBc388593D0215200A8418a2",
+    "OnchainCheckVerifierV2": "0x023D59a1324Ed6c63007f5443149Dc91D92fec60",
+    "HashRevealVerifierV2": "0x4b33Bc468E330C67FcC1Ea1324BC58e8a2216e3d",
+    "MADReceiptsV2": "0x06F81F63f2E04287A64432C2Ca10A509D5f010E3",
+    "BountyVaultV2Impl": "0xdF7504f60F534c349D90698c286265853ebB8e59"
+  },
+  "deployTxs": [
+    "0x3e73f80566847d207902792ba9c6e0a9a3280192c15d9ebda8dd77dc1aa0aaed",
+    "0x427956900bbba21c34383d88f7790e106548365997aee2561aa718c123e26e1a",
+    "0xb0395b040521f0ba47d225b5d719edc4fa051c9e1d735c002566f29912fab75c",
+    "0xb20d00fd4e722c48f21ec4a8e6ef676c166c5be1ba98de7b689edd570a20f65d",
+    "0xe576e4b2eae0dd8a8b91e2b30d1b056a777a0edad904d6e57ad295d96b689408",
+    "0x5afff6ae7b93247be8f095d7a27c110aa62a83a3b69f8c1f166cff0098c139cf",
+    "0x4fe22c18dc3dcc27ddc6f967543a6fcf491e9e1f30f42c4dd1c209c90442fc81",
+    "0xfe596c67e8fda2907b1d94cd6446759c1974ba90131fd976146068aa845b53ff",
+    "0x243a3b7dc4fbded611645607af48133c3c40186fba1ee66142bc5fae77d615b5",
+    "0x0927dd7bb9cf43999b85a5dcfd5694e7db51997e3017f26455e27abb251ef7dd"
+  ],
+  "notes": "tMAD (MADTestToken) and GenesisSink are TESTNET stand-ins; the sink is CREATE2-predicted and passed to FeeRouter as its immutable sink. No real token exists."
+}
