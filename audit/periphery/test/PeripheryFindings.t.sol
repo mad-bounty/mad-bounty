@@ -21,7 +21,7 @@ contract Flag {
 }
 
 abstract contract FindingsBase is PeripheryBase {
-    uint256 constant WORKER_PAID = 100_000e6 - 10e6 + 99e6 + 10e6; // P - 1% + D returned
+    uint256 constant WORKER_PAID = 100_000e6 - 10e6 + 95e6 + 10e6; // P - 5% fee + D returned (fee raised 1% -> 5% in fad72b0)
     uint256 constant AGENT_AFTER_LOSS = 100_000e6 - 100e6;
 
     function _zeroWorkTimeout(uint256 id) internal {
