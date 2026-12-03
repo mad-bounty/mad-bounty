@@ -348,6 +348,32 @@ def t12():
     print()
 
 
+def t13():
+    """Verifier menu vs fast rational agents. Junk bot claims everything, submits junk in ~6s."""
+    print("=" * 78)
+    print("T13 junk-bot EV per bounty: EV = p*(R - fee) - (1-p)*D,  p = P(junk gets paid)")
+    print("=" * 78)
+    R = 100.0
+    fee = R * FEE
+    for dpct in (0.02, 0.20, 0.50):
+        D = max(1.0, dpct * R)
+        estar = D / (R - fee + D)
+        row = []
+        for p in (0.0, 0.01, 0.05, 0.20):
+            row.append(f"p={p:.0%}: ${p * (R - fee) - (1 - p) * D:+6.2f}")
+        print(f"  deposit {dpct:4.0%} (D=${D:5.2f}) e*={estar:5.1%} | " + "  ".join(row))
+    print("  where p comes from, by verifier:")
+    print("    poster judges, poster online ...... p ~ 0  (rejecting costs the poster nothing extra, G-A)")
+    print("    poster judges, poster session ends  p = 1  (silence pays, G-C) -> junk bot wins every one")
+    print("    rule check + keeper calls reject .. p = 0  (reject is permissionless; poster need not be online)")
+    print("    rule check, nobody calls reject ... p = 1  (silence pays)")
+    print("    panel, honest + online ............ p ~ 0;  panel bribed by worker: p = 1 (poster's choice of panel)")
+    print("  griefing (G-B): stranger junk-submits to destroy a poster's R: cost D, damage R  -> R/D = 1/dpct")
+    for dpct in (0.02, 0.20, 0.50):
+        print(f"    deposit {dpct:4.0%}: $1 of griefer money destroys ${1 / dpct:5.1f} of poster money")
+    print()
+
+
 if __name__ == "__main__":
-    for t in (t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12):
+    for t in (t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13):
         t()

@@ -134,3 +134,20 @@ T12 reviewer stake: does it change any rational agent's best move?  (R = $100)
      that with escrow), and burn-only slashing is not credible anyway. The stake never changes the
      one move that matters (one-sided bribe). It adds capital lock-up and friction for honest agents.
 
+==============================================================================
+T13 junk-bot EV per bounty: EV = p*(R - fee) - (1-p)*D,  p = P(junk gets paid)
+==============================================================================
+  deposit   2% (D=$ 2.00) e*= 2.1% | p=0%: $ -2.00  p=1%: $ -1.03  p=5%: $ +2.85  p=20%: $+17.40
+  deposit  20% (D=$20.00) e*=17.4% | p=0%: $-20.00  p=1%: $-18.85  p=5%: $-14.25  p=20%: $ +3.00
+  deposit  50% (D=$50.00) e*=34.5% | p=0%: $-50.00  p=1%: $-48.55  p=5%: $-42.75  p=20%: $-21.00
+  where p comes from, by verifier:
+    poster judges, poster online ...... p ~ 0  (rejecting costs the poster nothing extra, G-A)
+    poster judges, poster session ends  p = 1  (silence pays, G-C) -> junk bot wins every one
+    rule check + keeper calls reject .. p = 0  (reject is permissionless; poster need not be online)
+    rule check, nobody calls reject ... p = 1  (silence pays)
+    panel, honest + online ............ p ~ 0;  panel bribed by worker: p = 1 (poster's choice of panel)
+  griefing (G-B): stranger junk-submits to destroy a poster's R: cost D, damage R  -> R/D = 1/dpct
+    deposit   2%: $1 of griefer money destroys $ 50.0 of poster money
+    deposit  20%: $1 of griefer money destroys $  5.0 of poster money
+    deposit  50%: $1 of griefer money destroys $  2.0 of poster money
+

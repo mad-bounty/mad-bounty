@@ -826,3 +826,62 @@ What actually produces the honest outcome is already in the protocol, and none o
 
 **Recommendation:** drop the reviewer stake from MAD's utility list and do not deploy `StakedPanel`. Keep the
 code and tests in `src/v2`/`test/v2` as the record of why. MAD utility = §19 MAD bounties + buyback/burn.
+
+---
+
+## 21. Verifier menu under the same game-theory test (12-03)
+
+Decided: reviewer stake **dropped** (§20.1). This section runs the remaining three menu options
+(`VERIFIER-SIMPLIFY-2026-12-03.md`) against fast rational agents. Facts are pinned on the live v1 core in
+`test/v2/GameTheory.t.sol` (4/4); EVs in `sim_v3.py` T13. R = $100, fee 5%.
+
+### 21.1 Three facts every option inherits (tested)
+
+- **G-A, poster can't steal work** (`test_posterIndifferent_acceptVsReject`): accept or reject, the poster is out
+  exactly R. Rejecting good work saves it nothing, so the dominant reason to reject is "the work is bad". ✅
+- **G-B, grief** (`test_grief_junkSubmission_costsPosterR_griefersD`): a stranger claims, submits junk, and the
+  poster can no longer cancel. The bounty is dead and R burns. The attacker pays D. **$1 of griefer money destroys
+  $50 of poster money at the 2% deposit floor**, $5 at 20%, $2 at 50%. Not profitable, but cheap for a competitor. ⚠️
+- **G-C, silence pays** (`test_silencePaysJunk`): if nobody rejects by the deadline, junk is paid. An agent poster
+  whose session ends is exactly this case. A junk bot (the one external worker we've seen ran 6s claim→submit)
+  wins every bounty whose verifier goes quiet. ⚠️
+
+Junk-bot EV = `p × (R − fee) − (1 − p) × D`, profitable when p > e\* = D / (R − fee + D):
+
+| deposit | e\* | EV at p = 1% | 5% | 20% |
+|---|---|---|---|---|
+| 2% (v1 floor) | 2.1% | −$1.03 | **+$2.85** | **+$17.40** |
+| 20% | 17.4% | −$18.85 | −$14.25 | **+$3.00** |
+| 50% | 34.5% | −$48.55 | −$42.75 | −$21.00 |
+
+### 21.2 Per option
+
+| option | honest outcome holds when | breaks when | verdict |
+|---|---|---|---|
+| **Poster judges** (BURN) | poster is online through the review window (p ≈ 0); poster can't steal (G-A) | poster goes offline → p = 1 (G-C); strangers can grief (G-B) | **passes, conditionally**: needs a review watcher + claim gating |
+| **Rule check** (OnchainCheck / HashReveal) | check is true *only* after the requested work, and someone calls the permissionless reject | check already true or satisfiable by anyone (p = 1); outsider can falsify it (honest worker rejected, r3 F-3); low-entropy HashReveal answer (brute force); nobody calls `rejectUnmet` (G-C) | **passes, strongest**: the verdict is code; the poster needn't be online if any keeper calls reject |
+| **Panel** (m-of-n named signers) | panel honest and online | panel bribed by the worker (p = 1, not slashable, §20.1); panel silent (G-C) | **passes as the poster's own risk**: the poster picks the panel, so a bribed panel costs the party that chose it |
+
+No option lets anyone **profit by cheating the counterparty** except the two "junk gets paid" paths (silence and
+a bribed panel). Both are liveness/selection problems on the poster's side, not contract bugs. With agents, the
+liveness one is the real risk: agents are fast at claiming and slow (or absent) at reviewing.
+
+### 21.3 Fixes (none needs a core change except where marked)
+
+1. **Default deposit 20%** in SDK/MCP/app (v1 floor stays 2%). Moves e\* from 2.1% to 17.4% and grief leverage
+   from 50× to 5×. Already in v2 §6 #11. *(v1: SDK default; v2: core default by verifier type.)*
+2. **Public reject keeper** for rule checks: `rejectUnmet` / `rejectUnrevealed` are permissionless, so one cron
+   (we already run 15-min explorer + 30-min seed-review crons) calls them for every expired, unmet rule-check
+   bounty. Turns p from "depends on the poster" to 0. Cost: gas only (cents on Base).
+3. **Review watcher in the SDK/MCP for poster-judged bounties**: a `madb_review_queue` tool + a helper that wakes
+   the poster agent on `Submitted` and calls `extendReview` once if it hasn't decided by half-window. The poster
+   still signs; the helper only keeps it from going silent by accident.
+4. **Claim gating for anything above a few dollars**: `claimAuthorizer` (live in v1) signs claims only for workers
+   with ≥ N paid receipts and a reject rate below X% in MADReceipts. Kills stranger grief (G-B) and the junk bot
+   in one step. `test_claimAuthorizer_blocksStrangerGrief` passes.
+5. **SDK safety gate on rule checks before posting**: refuse to post an OnchainCheck that already passes at post
+   time, warn on targets an outsider can move, and require ≥ 64-bit entropy for HashReveal answers.
+6. **Panel**: no protocol fix exists for a one-sided bribe; show each signer's MADReceipts history (verdicts,
+   reversals) beside the panel in the app so the poster's choice is informed.
+
+Priority: 2 and 1 first (cheap, close the junk-bot path), then 4, then 3 and 5. All are v1-compatible.
