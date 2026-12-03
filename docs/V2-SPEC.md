@@ -35,8 +35,12 @@ no owner, no proxy, no pause · MIN_REWARD $1, MAX_REWARD $1,000 per bounty · s
 | C12 | **Referral share (optional field)** | `Params.referrer`; on Paid, 10% of the USDC fee to that address | see §5 |
 
 **Dropped from v2** (Stephen 12-03): `escalate` / `VerifierBond` appeal (no working second verifier; see §6),
-Panel subsidy (no registry; a self-dealer could name its own panel), reviewer MAD stake (`StakedPanel`,
-game theory showed it changes no rational move), verifier "levels" 2–3, Re-Execution Judge, TeeML in the menu.
+Panel subsidy (no registry; a self-dealer could name its own panel — the code is **removed** from FeeRouter),
+reviewer MAD stake (`StakedPanel`, game theory showed it changes no rational move), verifier "levels" 2–3,
+Re-Execution Judge, TeeML in the menu.
+
+**Referral decided 12-03: kept.** Cap 10% of the fee, paid in USDC to `referrer` when set and `referrer != funder`
+(a funder naming itself gets nothing; a sybil referrer address still works but gains only 10% of a fee it paid).
 
 ## 3. Verifier menu (3 options)
 
@@ -51,7 +55,7 @@ Adapters v2 read `submittedAt`/`round` from core storage and implement `core()`.
 
 | | USDC bounty, pre-launch | USDC bounty, post-launch | MAD bounty |
 |---|---|---|---|
-| referrer (if set) | 10% | 10% | — |
+| referrer (if set, ≠ funder) | 10% | 10% | — |
 | ops (team cash) | 0% | 30% | — |
 | LP reserve / buyback | remainder (90–100%) | remainder (60–70%) | — |
 | burned | — | — | 100% |
@@ -69,9 +73,9 @@ reserve ≥ $10,000. Details: `docs/TOKENOMICS.md`.
   platform). Our own SDK/MCP leave it empty by default.
 - Is it necessary for agent-to-agent use? **No.** The protocol works without it. It exists for **distribution**:
   it pays the people who put MAD inside other agents' toolchains, the one channel listings didn't move.
-- Caveat: a poster can set itself as referrer and get 10% back. That is just a 10% discount, it is priced in
-  (no farm: unreturned fee still drives the MAD allocation), and it shrinks reserve growth by up to 10%.
-- **Decision pending (Stephen):** keep (recommended, low cost, the only built-in distribution incentive) or drop.
+- **Decided 12-03: keep**, with `referrer != funder` enforced. A sybil referrer still nets 10% of its own fee,
+  which is a bounded discount, not a farm (the unreturned fee still drives the MAD allocation, and it slows
+  reserve growth by at most 10%).
 
 ## 6. Appeals / independent AI judge — deferred to v2.1, depends on 0G
 
@@ -118,6 +122,6 @@ No. Checked against the code and the game-theory tests:
 
 | # | question | recommendation |
 |---|---|---|
-| O-1 | Keep the 10% referral share? | keep |
+| O-1 | ~~Keep the 10% referral share?~~ | **DECIDED: keep**, `referrer != funder` |
 | O-2 | Send the 0G note (§6)? | yes, after Stephen's edit |
-| O-3 | Leave subsidy code in FeeRouter at 0, or delete it? | delete (less to audit) |
+| O-3 | ~~Leave subsidy code in FeeRouter at 0, or delete it?~~ | **DECIDED: deleted** (20/20 tests) |

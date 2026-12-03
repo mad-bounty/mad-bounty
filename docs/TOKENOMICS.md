@@ -25,8 +25,8 @@ p₀ = **$0.002** (FDV $200k).
 ## 3. Before launch (bootstrap)
 
 - USDC bounties pay the 5% fee as usual. **No USDC goes back to the poster** (there is no credit).
-- From the fee: 10% to the referrer if one is set (`docs/V2-SPEC.md` §5); ops takes 0%; **the rest goes to the
-  LP reserve** in the FeeRouter.
+- From the fee: 10% to the referrer if one is set and isn't the funder (`docs/V2-SPEC.md` §5); ops takes 0%; **the
+  rest goes to the LP reserve** in the FeeRouter.
 - The funder earns `MAD = (fee not paid out to anyone) ÷ $0.002`, readable on-chain (`allocationOf`).
   Every allocated MAD is backed 1:1 by USDC in the reserve at p₀ (Foundry invariant).
 - Team-funded bounties fund the reserve but earn no MAD and never count toward the launch gate.

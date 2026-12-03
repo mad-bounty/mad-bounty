@@ -13,22 +13,22 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 ///
 /// Settlement (v2 core `_accept`, Paid by verdict/timeout/reverse):
 ///   vault -> router : fee ;  feePaid[id] = fee
-///   try router.onFee(id, funder, fee, reward, subPayee, referrer) {} catch {}   // sync() sweeps if it fails
-/// Invariant (tested): usdc.balanceOf(this) == opsOwed + Σ subsidyOwed + Σ referralOwed + reserve
+///   try router.onFee(id, funder, fee, reward, referrer) {} catch {}   // sync() sweeps if it fails
+/// Invariant (tested): usdc.balanceOf(this) == opsOwed + Σ referralOwed + reserve
 contract FeeRouter {
     using SafeERC20 for IERC20;
 
     // ------------------------------------------------------------------ parameters (immutable by design)
     uint256 public constant BPS = 10_000;
-    uint256 public constant SUB_BPS = 3_000;            // Panel-verdict subsidy share of fee (third party, never funder)
-    uint256 public constant SUB_CAP = 1_500_000;        // $1.50 cap per verdict
     uint256 public constant REF_BPS = 1_000;            // integrator (referrer) share of fee
     uint256 public constant OPS_BPS = 3_000;            // team cash line, POST-launch only
     uint256 public constant P0 = 2_000;                 // genesis price: 0.002 USDC (6dp) per MAD -> FDV $200k
     uint256 public constant ALLOC_CAP = 10_000_000e18;  // early-user bucket: 10M MAD (= $20k of basis at P0)
     uint256 public constant LP_TARGET = 10_000e6;       // reserve needed before Genesis may run
-    // A self-dealer playing funder + Panel + referrer gets back sub + ref in USDC + basis/P0 MAD == exactly the fee
-    // at P0 (sim T5). Profit only if the market trades above P0 later: the growth reward, not a discount.
+    // A self-dealer playing funder + referrer gets back ref in USDC + basis/P0 MAD == the fee at P0, never more
+    // (test_selfDealer_breaksEvenAtP0_neverProfits) -- and ref is capped at 10%. Profit only if MAD later trades
+    // above P0: the growth reward, not a discount. No verifier subsidy: v2 Panel verifiers are unpaid by the
+    // protocol (no reviewer registry exists; a subsidy invites a self-dealer to name its own panel).
 
     IERC20 public immutable usdc;
     address public immutable deployer;
@@ -42,7 +42,6 @@ contract FeeRouter {
     uint256 public gmvPaid;
     uint256 public opsOwed;
     uint256 public reserve;                            // pre-launch: LP seed; post-launch: buyback bucket
-    mapping(address => uint256) public subsidyOwed;
     mapping(address => uint256) public referralOwed;
     uint256 public payablesTotal;
 
@@ -54,7 +53,7 @@ contract FeeRouter {
 
     event CoreSet(address core);
     event SinkSet(address sink);
-    event FeeBooked(uint256 indexed id, address indexed funder, uint256 fee, uint256 sub, uint256 ref,
+    event FeeBooked(uint256 indexed id, address indexed funder, uint256 fee, uint256 ref,
                     uint256 opsCut, uint256 toReserve, uint256 madAllocated);
     event Synced(uint256 amount);
     event Launched(uint256 reserveOut, uint256 allocationTotal);
@@ -95,28 +94,21 @@ contract FeeRouter {
 
     // ------------------------------------------------------------------ core hook
     /// @param fee       USDC the core just transferred here (== feePaid[id])
-    /// @param subPayee  Panel verifier, non-zero only if resolvedBy == verdict, registered Panel, != funder
     /// @param referrer  integrator from Params, or address(0)
-    function onFee(uint256 id, address funder, uint256 fee, uint256 reward, address subPayee, address referrer)
+    function onFee(uint256 id, address funder, uint256 fee, uint256 reward, address referrer)
         external
         onlyCore
     {
         gmvPaid += reward;
-        uint256 sub;
-        if (subPayee != address(0) && subPayee != funder) {
-            sub = fee * SUB_BPS / BPS;
-            if (sub > SUB_CAP) sub = SUB_CAP;
-            subsidyOwed[subPayee] += sub;
-        }
         uint256 ref;
-        if (referrer != address(0)) {
+        if (referrer != address(0) && referrer != funder) {
             ref = fee * REF_BPS / BPS;
             referralOwed[referrer] += ref;
         }
-        payablesTotal += sub + ref;
+        payablesTotal += ref;
         uint256 opsCut = launched ? fee * OPS_BPS / BPS : 0;
         opsOwed += opsCut;
-        uint256 toReserve = fee - sub - ref - opsCut;
+        uint256 toReserve = fee - ref - opsCut;
         reserve += toReserve;
 
         uint256 mad;
@@ -132,16 +124,11 @@ contract FeeRouter {
                 allocationTotal += mad;
             }
         }
-        emit FeeBooked(id, funder, fee, sub, ref, opsCut, toReserve, mad);
+        emit FeeBooked(id, funder, fee, ref, opsCut, toReserve, mad);
     }
 
     // ------------------------------------------------------------------ USDC out (pull)
     function claimOps() external { uint256 a = opsOwed; opsOwed = 0; usdc.safeTransfer(ops, a); }
-
-    function claimSubsidy() external {
-        uint256 a = subsidyOwed[msg.sender]; subsidyOwed[msg.sender] = 0; payablesTotal -= a;
-        usdc.safeTransfer(msg.sender, a);
-    }
 
     function claimReferral() external {
         uint256 a = referralOwed[msg.sender]; referralOwed[msg.sender] = 0; payablesTotal -= a;
