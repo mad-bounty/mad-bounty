@@ -6,6 +6,10 @@ protocol, and a rising price is the reward working. RT4 re-graded every RT1 find
 `research/RT-PREMISE-BRIEF.md`: **13 of 16 are T (transfer) or I (intended)**, and only two things stay H
 (both one-line fixes, both in §4.4/§5). §12 keeps the full disposition.
 
+> **TOKENOMICS NOT FINAL (Stephen 12-03).** Sections 4, 4A, 5 (router split), 9 (token rows) and 10.2 are a
+> working draft that still needs to get better. Do not quote token numbers externally, do not build `EpochMinter`.
+> The v2 **core** decisions in §6 and §11 (REFUND removed, fee 500 max admin-down-only, launch gate) are settled.
+
 Status: **proposal, nothing deployed.** Written 2026-12-02 as an independent redo. The earlier drafts in
 `archive-2026-12-02/` were not opened until this document was final (§13 compares them afterwards).
 Draft 1 of this redo was broken by three red teams. It is kept as `V2-TOKEN-UNIFIED-REDO.draft1.md`, and
@@ -395,7 +399,7 @@ overflow going to the depth target.
   wrong. It is capped at the USDC actually slashed plus the pool balance and never pays out in MAD (RT1 #7).
 - **Ops 10% (steady only):** the team's cash line. It is 0 during bootstrap, which is what makes the bootstrap
   farm ledger closed (§4.5).
-- **Fee ratchet:** the router can't call `lowerFee`, so v2 replaces it with a **keyless schedule**:
+- **Fee (decided 12-03):** 500 bps max, admin `lowerFee` strictly down; the router never holds the fee-admin role. The text below about a keyless schedule is SUPERSEDED:
   `500 → 350 at $100k → 200 at $1M` cumulative fees. It only goes down and has no admin (RT2 L-7, RT3 #4).
   **Do not go below 350 bps until bonded verifiers multi-home** — until level-2 verifiers are willing to judge
   canonical bounties at the 350 bps subsidy level.
@@ -417,7 +421,7 @@ Changes:
 | 5 | **REFUND mode removed.** Every reject burns. The poster gets R back only by `cancel` before any submission | RT2 H-5, v2 doc invariant 2 |
 | 6 | `feePaid[id]`, `reversed`, `abandonedBy`, **`resolvedBy`** (verdict/timeout/reverse) in storage | RT2 H-4, L-3; R2 abandonment gap; **S-2** |
 | 7 | `funder` in `Params` (EIP-712-authorised if ≠ sender) | RT1 #9 |
-| 8 | treasury = FeeRouter; keyless fee schedule replaces `lowerFee` | RT2 L-7, RT3 #4 |
+| 8 | treasury = FeeRouter. **Fee: 500 bps maximum, admin-adjustable DOWN only** (keep v1's `lowerFee` semantics, callable by a fee-admin address that the FeeRouter cannot be; strictly-down, per-bounty fee locked at post). No automatic schedule (Stephen 12-03) | RT2 L-7, RT3 #4 |
 | 9 | `post` rejects a verifier whose `core()` (if it has one) ≠ `address(this)` | RT2 L-5 |
 | 10 | `MADBNOTE1` calldata notes stay for EOA actions; signed `noteHash` for sig/adapters | v2 doc §7 |
 | 11 | **Deposit default by verifier level**: 2% at level 0–1, **20% at level 2**, **50% at level 3**; `e* = D/(R−fee+D)` printed in docs/app (2.06% / 17.4% / 34.5%) | **S-4** |
@@ -537,7 +541,7 @@ state and the FeeRouter.
 | pinned rule (all phases) | **lp_share ≥ β × 0.80** |
 | LP spend | single-sided market buy, overflow burns |
 | vsub size | min($1.50, 0.30 · feePaid[id]), verifier ≠ funder, `resolvedBy == verdict` |
-| fee schedule | 500 → 350 at $100k → 200 at $1M; no 2% until verifiers multi-home |
+| fee | **500 bps max, admin `lowerFee` strictly down, locked per bounty at post** (Stephen 12-03; the automatic 500→350→200 schedule is dropped) |
 | revisions | 3, sub-state of Claimed, hardDeadline from claim |
 | REFUND | removed |
 | MAX_REWARD | $1,000 |
@@ -621,9 +625,11 @@ prevent. These go in the docs, the app and the MCP tool description on day one o
 | E | **80 / 20 permanent.** Never changes. No pre-gate 100/0. No referral bonus (sim Table I: any bonus > 6.4% of a first fee is farmable; a bonus below that is pointless) | **DECIDED** |
 
 **Still open (do not block on these):**
-1. Keyless fee schedule breakpoints (500 → 350 → 200), and whether 200 bps is held until verifiers multi-home.
-2. REFUND mode removal in v2 (every reject burns) — recommended, awaiting your yes.
-3. Launch-gate threshold: my proposal is **3 external posters OR $1,000 external fees OR one design partner in writing** (rev 4 §10); confirm or adjust the number.
+**Decided 12-03 (Stephen):**
+1. **REFUND removed** in v2. Every reject burns.
+2. **Fee stays 500 bps max, admin-adjustable down only.** The automatic breakpoint schedule is dropped.
+3. **Launch-gate thresholds accepted** as written in §10.1.
+4. **Tokenomics marked NOT FINAL** — needs another design pass before any token work.
 
 **No-decision actions already approved in principle and being executed:**
 - Backfill `recordMany(1..46)` on the live MADReceipts contract — measured at **4,113,384 gas ≈ $0.058**, and the

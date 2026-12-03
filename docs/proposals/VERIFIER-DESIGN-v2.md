@@ -302,6 +302,19 @@ The judge **cannot block** `payOnTimeout`: it only calls `core.settle`, which re
 
 ### 5.3 Unresolved
 
+- **BLOCKER before deploy: panel capture (found 12-03).** `seatCommit` is first-come-first-served for any
+  address with `staked >= MIN_STAKE` ($5). The only exclusions are the poster, worker, proposer and challenger
+  addresses. A liar with four wallets can propose, then take all 3 seats for $15 of stake, and win 3-0 against
+  an honest challenger, who loses a 25% bond. The §1.6 security statement ("one honest recomputer is enough")
+  is therefore false whenever a challenge happens. Fix candidates: (a) seats drawn at random from the staker
+  pool after `challenge`, using `prevrandao` of a block fixed in the future at challenge time and weighted by
+  stake; (b) seat stake scaled to exposure (≥ R per seat), so capturing 2 seats costs ≥ 2R; (c) appeal to
+  a larger panel. Needs (a)+(b) at minimum.
+- Doc/code mismatch: §1.5 says minority seats are slashed only when the challenger wins. The code slashes the
+  minority on both outcomes. Pick one and make the table match.
+- The proposer can be any address, including the worker. That is safe only if challenges are reliable, so it
+  depends on the panel-capture fix above.
+
 - Verdikta judge-only mode: **unprobed**. The integration could be as simple as an adapter that accepts their signed verdict, or it could require a prepay escrow that changes the economic model.
 - Venice direct endpoint (bypassing the proxy): **unprobed**. If it signs verbatim bytes, it is a free TEE fix.
 - 0G Direct mode with pre-normalized request: **unprobed**. A $0.10 test.
