@@ -35,5 +35,19 @@
     "0x243a3b7dc4fbded611645607af48133c3c40186fba1ee66142bc5fae77d615b5",
     "0x0927dd7bb9cf43999b85a5dcfd5694e7db51997e3017f26455e27abb251ef7dd"
   ],
-  "notes": "tMAD (MADTestToken) and GenesisSink are TESTNET stand-ins; the sink is CREATE2-predicted and passed to FeeRouter as its immutable sink. No real token exists."
+  "notes": "tMAD (MADTestToken) and GenesisSink are TESTNET stand-ins; the sink is CREATE2-predicted and passed to FeeRouter as its immutable sink. No real token exists.",
+  "deployTxByContract": {
+    "FeeRouter": "0xb20d00fd4e722c48f21ec4a8e6ef676c166c5be1ba98de7b689edd570a20f65d",
+    "HashRevealVerifierV2": "0xe576e4b2eae0dd8a8b91e2b30d1b056a777a0edad904d6e57ad295d96b689408",
+    "OnchainCheckVerifierV2": "0x5afff6ae7b93247be8f095d7a27c110aa62a83a3b69f8c1f166cff0098c139cf",
+    "PanelVerifierV2": "0x4fe22c18dc3dcc27ddc6f967543a6fcf491e9e1f30f42c4dd1c209c90442fc81",
+    "MADReceiptsV2": "0xfe596c67e8fda2907b1d94cd6446759c1974ba90131fd976146068aa845b53ff",
+    "MADBountyCoreV2": "0x0927dd7bb9cf43999b85a5dcfd5694e7db51997e3017f26455e27abb251ef7dd",
+    "BountyVaultV2Impl": "0x0927dd7bb9cf43999b85a5dcfd5694e7db51997e3017f26455e27abb251ef7dd"
+  },
+  "deployTxByContractNote": "Derived from on-chain receipts (contractAddress). GenesisSink and MADTestToken were created via the CREATE2 factory 0x4e59b448\u2026956C (no direct creation tx); BountyVaultV2Impl is created inside the core constructor. Foundry broadcast run-latest.json mislabels tx hashes; do not use it for tx->contract mapping.",
+  "verification": {
+    "sourcify": "9/9 exact_match (runtime); creation exact_match for all except the 2 CREATE2-factory deploys",
+    "etherscan": "not verified (Sourcify forward hit Etherscan daily submission limit)"
+  }
 }
