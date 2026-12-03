@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { getAddress, isAddress, type Address, type Hex } from 'viem';
 import {
   EIP712_TYPES, encryptForAgent, hashEvidence, formatUsdc, hashSpec, hashSpecExact,
-  minDepositFor, parseUsdc, specTextOf, type UnsignedTx,
+  minDepositFor, defaultDepositFor, parseUsdc, specTextOf, type UnsignedTx,
   createReputation, MADRECEIPTS_ABI,
 } from '@mad-bounty/sdk';
 import { encodeFunctionData } from 'viem';
@@ -285,7 +285,7 @@ export function createServer(cfg: ServerConfig) {
     inputSchema: {
       verifier: addr.describe('Address that will accept/reject (EOA, ERC-1271 wallet, or adapter contract).'),
       reward: usdcAmount,
-      deposit: usdcAmount.optional().describe('Worker deposit in USDC decimal; default max(1, 2% of reward).'),
+      deposit: usdcAmount.optional().describe('Worker deposit in USDC decimal; default 10% of reward (v1 core floor max(1, 2%) applies below a $10 reward). Allowed up to 100% of reward. Higher = fewer low-effort claims.'),
       workWindowSeconds: z.number().int().describe('Time the worker has after claiming to submit (3600..2592000).'),
       reviewWindowSeconds: z.number().int().describe('Time the verifier has after submit; silence pays the worker (43200..2592000).'),
       openUntilDays: z.number().positive().max(180).describe('Days the bounty stays claimable.'),
@@ -316,7 +316,7 @@ export function createServer(cfg: ServerConfig) {
     }
     const p = {
       verifier: getAddress(a.verifier), reward,
-      deposit: a.deposit !== undefined ? parseUsdc(a.deposit) : minDepositFor(reward),
+      deposit: a.deposit !== undefined ? parseUsdc(a.deposit) : defaultDepositFor(reward),
       workWindow: a.workWindowSeconds, reviewWindow: a.reviewWindowSeconds,
       openUntil: now + BigInt(Math.floor(a.openUntilDays * 86400)),
       rejectMode: a.rejectMode ?? 'Burn', specHash: specHash!,

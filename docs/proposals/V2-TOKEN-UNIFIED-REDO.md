@@ -424,7 +424,7 @@ Changes:
 | 8 | treasury = FeeRouter. **Fee: 500 bps maximum, admin-adjustable DOWN only** (keep v1's `lowerFee` semantics, callable by a fee-admin address that the FeeRouter cannot be; strictly-down, per-bounty fee locked at post). No automatic schedule (Stephen 12-03) | RT2 L-7, RT3 #4 |
 | 9 | `post` rejects a verifier whose `core()` (if it has one) ≠ `address(this)` | RT2 L-5 |
 | 10 | `MADBNOTE1` calldata notes stay for EOA actions; signed `noteHash` for sig/adapters | v2 doc §7 |
-| 11 | **Deposit default by verifier level**: 2% at level 0–1, **20% at level 2**, **50% at level 3**; `e* = D/(R−fee+D)` printed in docs/app (2.06% / 17.4% / 34.5%) | **S-4** |
+| 11 | **Deposit floor = 10% of reward, no $1 floor (Stephen 12-03, decided)**; poster may set up to 100%. Supersedes the 2/20/50 by-level table. `e*` = 9.5% at the floor, printed in docs/app | **S-4** |
 | 12 | **`parentId` in Params + `postBatch`** (~150 children/tx) + grouped view: the only route above $1,000 without raising the cap | **S-5**, RT2 M-4 |
 | 13 | **Verifier liability inside the 24h cooling window**: `escalate(id)`, a second core-chosen verifier, `VerifierBond` slashed up to R. Works because a `Rejected` bounty is not yet settled, so invariant 8 (finality) is untouched | **S-3**, RT2 H-5 |
 

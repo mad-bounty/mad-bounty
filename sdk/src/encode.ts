@@ -1,7 +1,7 @@
 import { encodeFunctionData, stringToBytes, type Address, type Hex } from 'viem';
 import { erc20Abi, madBountyCoreAbi } from './abi.js';
 import { RejectMode, ZERO_ADDRESS, type PostParams, type UnsignedTx } from './types.js';
-import { minDepositFor } from './math.js';
+import { defaultDepositFor } from './math.js';
 import { appendEvidence, appendSpec } from './specCalldata.js';
 
 /** Normalise SDK PostParams into the struct the contract expects. */
@@ -12,7 +12,7 @@ export function toContractParams(p: PostParams) {
     verifier: p.verifier,
     claimAuthorizer: p.claimAuthorizer ?? ZERO_ADDRESS,
     reward: p.reward,
-    deposit: p.deposit ?? minDepositFor(p.reward),
+    deposit: p.deposit ?? defaultDepositFor(p.reward),
     workWindow: p.workWindow,
     reviewWindow: p.reviewWindow,
     openUntil: BigInt(p.openUntil),

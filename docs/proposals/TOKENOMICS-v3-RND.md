@@ -868,13 +868,14 @@ liveness one is the real risk: agents are fast at claiming and slow (or absent) 
 
 ### 21.3 Fixes (none needs a core change except where marked)
 
-1. **Default deposit by verifier type** in SDK/MCP/app (v1 contract floor stays max($1, 2%)). Rule: set D so
-   e\* sits above the realistic junk-payout rate p for that verifier. Honest-worker EV barely moves with D
-   ($93.85 vs $94.03 at R = $100, 1% false-reject), so the only cost of a higher D is capital per claim.
-   - Rule check + reject keeper (p ≈ 0): **floor** (2% / $1).
-   - Poster judges + review watcher: **10%** (e\* 9.5%, grief leverage 10×).
-   - Poster judges without watcher, or Panel: **20%** (e\* 17.4%, grief 5×).
-   Below $50 the $1 floor already exceeds 2% (a $5 bounty is 20%, a $1 bounty 100%). Supersedes the flat 20%.
+1. **Deposit (Stephen 12-03, DECIDED): 10% of the reward, no $1 floor, poster may raise it up to 100%.**
+   Same for every verifier type. Rationale: a worker with 10% at stake is more careful; honest EV barely moves
+   with D ($93.95 at 10% vs $94.03 at 2%, R = $100, 1% false-reject); e\* = 9.5%, grief leverage 10×.
+   - **v2 core:** `MIN_DEPOSIT_BPS = 1000`, `MIN_DEPOSIT` constant removed; `deposit ≤ reward` unchanged. With no
+     floor, a $1 bounty needs a $0.10 deposit (6dp USDC rounds; a reward below 10 base units would allow 0 —
+     the $1 MIN_REWARD makes that unreachable).
+   - **v1 (live, immutable):** contract floor stays max($1, 2%). SDK/MCP/ai-sdk default is now
+     `defaultDepositFor(reward)` = 10%, which equals the v1 floor below a $10 reward.
 2. **Public reject keeper** for rule checks: `rejectUnmet` / `rejectUnrevealed` are permissionless, so one cron
    (we already run 15-min explorer + 30-min seed-review crons) calls them for every expired, unmet rule-check
    bounty. Turns p from "depends on the poster" to 0. Cost: gas only (cents on Base).

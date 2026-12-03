@@ -71,7 +71,7 @@ export interface PostParams {
   /** 0x0 (default) = anyone may claim; otherwise this address must sign each Claim. */
   claimAuthorizer?: Address;
   reward: bigint;
-  /** Defaults to minDeposit(reward). */
+  /** Defaults to defaultDepositFor(reward) = 10% (v1 floor max(1 USDC, 2%) below $10). */
   deposit?: bigint;
   /** seconds, 1h..30d */
   workWindow: number;
