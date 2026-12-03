@@ -158,14 +158,12 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     string public constant NAME = "MAD Bounty";
     string public constant VERSION = "2.0.0";
     string public constant TERMS =
-        "Funder escrows reward R (USDC or MAD, one asset per bounty); worker escrows deposit D (>=10% of R) on claim. "
-        "Named verifier decides. Accept: worker gets R-fee+D; fee = feeBps locked at post (max 5%, feeAdmin may only lower it). "
-        "USDC fee goes to the FeeRouter (10% to referrer if set and not the funder); MAD fee is burned. "
-        "Verifier may request up to 3 revisions before the review deadline; each gives a fresh work window, capped by "
-        "hardDeadline = claim + work + 3*(work+review). Reject: 24h cooling (verifier may Reverse), then R+D burn. "
-        "Verifier silence pays the worker. A missed work window burns D and reopens the bounty. "
-        "Funder or poster may cancel while Open and never submitted; unclaimed past openUntil returns R to the funder, "
-        "or burns R if work was ever submitted. No admin over funds, no upgrades, no appeals.";
+        "Funder escrows reward R (USDC or MAD); worker escrows deposit D >= 10% of R on claim. Named verifier decides. "
+        "Accept: worker gets R-fee+D; fee locked at post, max 5%, feeAdmin may only lower it. USDC fee to FeeRouter "
+        "(10% to referrer if not the funder); MAD fee burns. Up to 3 revisions, capped by hardDeadline. Reject: 24h "
+        "cooling (verifier may reverse), then R+D burn. Verifier silence pays the worker. Missed work window burns D, "
+        "bounty reopens. Cancel only while Open and never submitted; expiry returns R to funder, or burns R if work "
+        "was submitted. No admin over funds, no upgrades, no appeals.";
 
     IERC20V2 public immutable usdc;
     IFeeRouterV2 public immutable router;
@@ -332,7 +330,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         if (funder == address(0) || funder == msg.sender) revert BadParam();
         if (block.timestamp > deadline) revert TooLate();
         uint256 n = fundNonce[funder]++;
-        if (!_validSig(funder, fundPostDigest(funder, msg.sender, ph, n, deadline), sig)) revert BadSig();
+        _requireSig(funder, fundPostDigest(funder, msg.sender, ph, n, deadline), sig);
     }
 
     function _postBatch(ParentSpec calldata ps, Params[] calldata children, address funder) internal returns (uint256 pid) {
@@ -411,8 +409,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     // ------------------------------------------------------------------ funder / poster
 
     function cancel(uint256 id) external nonReentrant {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Open) revert BadState();
+        Bounty storage b = _inState(id, State.Open);
         if (msg.sender != b.agent && msg.sender != b.funder) revert NotAllowed();
         if (b.everSubmitted) revert BadState();                      // C5
         b.state = State.Cancelled;
@@ -423,8 +420,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     /// @notice Anyone: unclaimed past openUntil. Never submitted → R to the funder. Ever submitted → R burns
     ///         (decision D-1: keeps an exit without giving the poster free partial work, RT2 H-1).
     function refundExpired(uint256 id) external nonReentrant {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Open) revert BadState();
+        Bounty storage b = _inState(id, State.Open);
         if (block.timestamp <= b.openUntil) revert TooEarly();
         if (b.everSubmitted) {
             b.state = State.Burned;
@@ -440,8 +436,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
 
     /// @notice One-time review extension. Poster or verifier.
     function extendReview(uint256 id) external {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Submitted) revert BadState();
+        Bounty storage b = _inState(id, State.Submitted);
         if (msg.sender != b.agent && msg.sender != b.verifier) revert NotAllowed();
         if (b.extended || block.timestamp > b.deadline) revert NotAllowed();
         b.extended = true;
@@ -452,13 +447,12 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     // ------------------------------------------------------------------ worker
 
     function claim(uint256 id, uint256 authDeadline, bytes calldata authSig) external nonReentrant {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Open) revert BadState();
+        Bounty storage b = _inState(id, State.Open);
         if (block.timestamp > b.openUntil) revert TooLate();
         if (b.claimAuthorizer != address(0)) {
             if (block.timestamp > authDeadline) revert TooLate();
-            bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(CLAIM_TYPEHASH, id, msg.sender, authDeadline)));
-            if (!_validSig(b.claimAuthorizer, digest, authSig)) revert BadSig();
+            _requireSig(b.claimAuthorizer,
+                _hashTypedDataV4(keccak256(abi.encode(CLAIM_TYPEHASH, id, msg.sender, authDeadline))), authSig);
             if (claimAuthUsed[id][msg.sender]) revert BadSig();
             claimAuthUsed[id][msg.sender] = true;
         }
@@ -473,8 +467,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     }
 
     function submit(uint256 id, bytes32 evidenceHash) external {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Claimed) revert BadState();
+        Bounty storage b = _inState(id, State.Claimed);
         if (msg.sender != b.worker) revert NotAllowed();
         if (block.timestamp > b.deadline) revert TooLate();
         b.evidenceHash = evidenceHash;
@@ -487,8 +480,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
 
     /// @notice Anyone: worker missed the work window (first round or a revision). D burns, bounty reopens (C5).
     function reclaimAbandoned(uint256 id) external nonReentrant {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Claimed) revert BadState();
+        Bounty storage b = _inState(id, State.Claimed);
         if (block.timestamp <= b.deadline) revert TooEarly();
         address w = b.worker;
         uint256 d = b.deposit;
@@ -513,9 +505,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
 
     function settleWithSig(uint256 id, bool accept, bytes32 noteHash, bytes calldata sig) external nonReentrant {
         Bounty storage b = _bounties[id];
-        bytes32 digest = _hashTypedDataV4(
-            keccak256(abi.encode(VERDICT_TYPEHASH, id, b.worker, b.evidenceHash, b.round, accept, noteHash)));
-        if (!_validSig(b.verifier, digest, sig)) revert BadSig();
+        _verifierSig(b, keccak256(abi.encode(VERDICT_TYPEHASH, id, b.worker, b.evidenceHash, b.round, accept, noteHash)), sig);
         _settle(id, accept, noteHash);
     }
 
@@ -526,9 +516,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
 
     function requestRevisionWithSig(uint256 id, bytes32 noteHash, bytes calldata sig) external nonReentrant {
         Bounty storage b = _bounties[id];
-        bytes32 digest =
-            _hashTypedDataV4(keccak256(abi.encode(REVISE_TYPEHASH, id, b.worker, b.evidenceHash, b.round, noteHash)));
-        if (!_validSig(b.verifier, digest, sig)) revert BadSig();
+        _verifierSig(b, keccak256(abi.encode(REVISE_TYPEHASH, id, b.worker, b.evidenceHash, b.round, noteHash)), sig);
         _revise(id, noteHash);
     }
 
@@ -539,24 +527,20 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
 
     function reverseWithSig(uint256 id, bytes32 noteHash, bytes calldata sig) external nonReentrant {
         Bounty storage b = _bounties[id];
-        bytes32 digest =
-            _hashTypedDataV4(keccak256(abi.encode(REVERSE_TYPEHASH, id, b.worker, b.evidenceHash, b.round, noteHash)));
-        if (!_validSig(b.verifier, digest, sig)) revert BadSig();
+        _verifierSig(b, keccak256(abi.encode(REVERSE_TYPEHASH, id, b.worker, b.evidenceHash, b.round, noteHash)), sig);
         _reverse(id, noteHash);
     }
 
     /// @notice Anyone: verifier silent past review → worker is paid.
     function payOnTimeout(uint256 id) external nonReentrant {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Submitted) revert BadState();
+        Bounty storage b = _inState(id, State.Submitted);
         if (block.timestamp <= b.deadline) revert TooEarly();
         _accept(id, b, ResolvedBy.Timeout);
     }
 
     /// @notice Anyone: cooling over → R + D burn (C1: no REFUND mode).
     function finalizeReject(uint256 id) external nonReentrant {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Rejected) revert BadState();
+        Bounty storage b = _inState(id, State.Rejected);
         if (block.timestamp <= b.deadline) revert TooEarly();
         b.state = State.Burned;
         uint256 amt = uint256(b.reward) + b.deposit;
@@ -565,26 +549,26 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     }
 
     function withdraw(uint256 id) external nonReentrant {
-        uint256 amt = owed[id][msg.sender];
-        if (amt == 0 || msg.sender == BURN) revert BadParam();
-        owed[id][msg.sender] = 0;
-        owedTotal[id] -= amt;
-        Bounty storage b = _bounties[id];
-        if (!b.vault.send(IERC20V2(assetToken(b.asset)), msg.sender, amt)) revert TransferFailed();
-        emit Withdrawn(id, msg.sender, amt);
-        if (msg.sender == address(router) && b.asset == Asset.USDC) _routeFee(id, b, amt);
+        if (msg.sender == BURN) revert BadParam();
+        _withdraw(id, msg.sender);
     }
 
     /// @notice Anyone: deliver a fee whose push to the router failed earlier, then book it.
+    ///         Router is only ever owed USDC (a MAD fee burns), so this is withdraw() on the router's behalf.
     function retryFee(uint256 id) external nonReentrant {
-        Bounty storage b = _bounties[id];
-        uint256 amt = owed[id][address(router)];
-        if (amt == 0 || b.asset != Asset.USDC) revert BadParam();
-        owed[id][address(router)] = 0;
+        if (_bounties[id].asset != Asset.USDC) revert BadParam();
+        _withdraw(id, address(router));
+    }
+
+    function _withdraw(uint256 id, address to) internal {
+        uint256 amt = owed[id][to];
+        if (amt == 0) revert BadParam();
+        owed[id][to] = 0;
         owedTotal[id] -= amt;
-        if (!b.vault.send(usdc, address(router), amt)) revert TransferFailed();
-        emit Withdrawn(id, address(router), amt);
-        _routeFee(id, b, amt);
+        Bounty storage b = _bounties[id];
+        if (!b.vault.send(IERC20V2(assetToken(b.asset)), to, amt)) revert TransferFailed();
+        emit Withdrawn(id, to, amt);
+        if (to == address(router) && b.asset == Asset.USDC) _routeFee(id, b, amt);
     }
 
     /// @notice Anyone: retry a burn that failed earlier.
@@ -601,8 +585,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     // ------------------------------------------------------------------ internal
 
     function _settle(uint256 id, bool accept, bytes32 noteHash) internal {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Submitted) revert BadState();
+        Bounty storage b = _inState(id, State.Submitted);
         if (block.timestamp > b.deadline) revert TooLate();
         if (accept) {
             _accept(id, b, ResolvedBy.Verdict);
@@ -616,8 +599,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
 
     /// @dev C4 / §12.4 guards: Submitted, now <= deadline, round < 3, now + work <= hardDeadline.
     function _revise(uint256 id, bytes32 noteHash) internal {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Submitted) revert BadState();
+        Bounty storage b = _inState(id, State.Submitted);
         if (block.timestamp > b.deadline) revert TooLate();
         if (b.round >= MAX_REVISIONS) revert NotAllowed();
         if (block.timestamp + b.workWindow > b.hardDeadline) revert TooLate();
@@ -628,8 +610,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     }
 
     function _reverse(uint256 id, bytes32 noteHash) internal {
-        Bounty storage b = _bounties[id];
-        if (b.state != State.Rejected) revert BadState();
+        Bounty storage b = _inState(id, State.Rejected);
         if (block.timestamp > b.deadline) revert TooLate();
         b.reversed = true;
         emit Reversed(id, noteHash);
@@ -654,9 +635,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
                 if (b.vault.send(usdc, address(router), fee)) {
                     _routeFee(id, b, fee);
                 } else {
-                    owed[id][address(router)] += fee;
-                    owedTotal[id] += fee;
-                    emit Owed(id, address(router), fee);
+                    _owe(id, address(router), fee);
                 }
             }
         } else {
@@ -691,20 +670,18 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
 
     function _pay(uint256 id, Bounty storage b, address to, uint256 amt) internal {
         if (amt == 0) return;
-        if (!b.vault.send(IERC20V2(assetToken(b.asset)), to, amt)) {
-            owed[id][to] += amt;
-            owedTotal[id] += amt;
-            emit Owed(id, to, amt);
-        }
+        if (!b.vault.send(IERC20V2(assetToken(b.asset)), to, amt)) _owe(id, to, amt);
+    }
+
+    function _owe(uint256 id, address to, uint256 amt) internal {
+        owed[id][to] += amt;
+        owedTotal[id] += amt;
+        emit Owed(id, to, amt);
     }
 
     function _burn(uint256 id, Bounty storage b, uint256 amt) internal {
         if (amt == 0) return;
-        if (!_burnRaw(b, amt)) {
-            owed[id][BURN] += amt;
-            owedTotal[id] += amt;
-            emit Owed(id, BURN, amt);
-        }
+        if (!_burnRaw(b, amt)) _owe(id, BURN, amt);
     }
 
     function _burnRaw(Bounty storage b, uint256 amt) internal returns (bool) {
@@ -717,6 +694,19 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         uint256 before = IERC20V2(token).balanceOf(to);
         if (!IERC20V2(token).transferFrom(from, to, amt)) revert TransferFailed();
         if (IERC20V2(token).balanceOf(to) - before != amt) revert TransferFailed();
+    }
+
+    function _inState(uint256 id, State st) internal view returns (Bounty storage b) {
+        b = _bounties[id];
+        if (b.state != st) revert BadState();
+    }
+
+    function _verifierSig(Bounty storage b, bytes32 structHash, bytes calldata sig) internal view {
+        _requireSig(b.verifier, _hashTypedDataV4(structHash), sig);
+    }
+
+    function _requireSig(address signer, bytes32 digest, bytes calldata sig) internal view {
+        if (!_validSig(signer, digest, sig)) revert BadSig();
     }
 
     function _validSig(address signer, bytes32 digest, bytes calldata sig) internal view returns (bool) {
