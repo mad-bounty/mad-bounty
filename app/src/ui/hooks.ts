@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { createStore, refreshStore, useStore } from './store';
+import { parseHashRoute } from '../model/version';
+import type { CoreVersion } from '../types';
 
 // ---------- shared clock: one interval for every countdown (30s)
 const nowStore = createStore(Math.floor(Date.now() / 1000));
@@ -12,18 +14,11 @@ export function useNow(): number {
 }
 
 // ---------- hash router
-export interface Route { name: 'browse' | 'bounty' | 'post' | 'me' | 'help' | 'notfound'; id?: bigint; query: URLSearchParams }
+export interface Route { name: 'browse' | 'bounty' | 'post' | 'me' | 'help' | 'notfound'; id?: bigint; version?: CoreVersion; query: URLSearchParams }
+/** `#/bounty/12` = v1 (unchanged links); `#/v2/bounty/12` = v2 core (ids restart per core). */
 export function parseHash(h: string): Route {
-  const raw = h.replace(/^#/, '') || '/';
-  const [path, qs = ''] = raw.split('?');
-  const query = new URLSearchParams(qs);
-  const parts = path.split('/').filter(Boolean);
-  if (parts.length === 0) return { name: 'browse', query };
-  if (parts[0] === 'bounty' && parts[1] && /^\d+$/.test(parts[1])) return { name: 'bounty', id: BigInt(parts[1]), query };
-  if (parts[0] === 'post') return { name: 'post', query };
-  if (parts[0] === 'me') return { name: 'me', query };
-  if (parts[0] === 'help') return { name: 'help', query };
-  return { name: 'notfound', query };
+  const qs = (h.replace(/^#/, '').split('?')[1]) ?? '';
+  return { ...parseHashRoute(h), query: new URLSearchParams(qs) };
 }
 export function useRoute(): Route {
   const [r, setR] = useState(() => parseHash(location.hash));

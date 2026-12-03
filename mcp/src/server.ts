@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { getAddress, isAddress, type Address, type Hex } from 'viem';
+import { registerV2Tools } from './v2Tools.js';
 import {
   EIP712_TYPES, encryptForAgent, hashEvidence, formatUsdc, hashSpec, hashSpecExact,
   minDepositFor, defaultDepositFor, parseUsdc, specTextOf, type UnsignedTx,
@@ -489,6 +490,8 @@ export function createServer(cfg: ServerConfig) {
     const r = await c.withdraw(bid(id));
     return { mode: 'sent', txHash: r.hash, amountUsdc: formatUsdc(owed) };
   }));
+
+  registerV2Tools(server, cfg);
 
   return { server, runtime: rt };
 }

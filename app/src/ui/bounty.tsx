@@ -2,9 +2,10 @@
 import { useState } from 'preact/hooks';
 import type { Address } from 'viem';
 import type { BountySummary, BountyView, SpecStatus, TimelineEvent, TimelineKind } from '../types';
-import { duration, eventDetail, feeLabel, gapLabel, moneyRows, moneyView, outcomeOf, specHashOf, usdc, utc, verifierKindLabel, type MoneyRow, type Path, type RowAmount } from './deps';
-import { Addr, CopyBtn, Countdown, KindChip, Money, Notice, Skeleton, StatePill, TxLink, When } from './components';
+import { assetAmount, bountyHref, duration, eventDetail, feeLabel, gapLabel, moneyRows, moneyView, outcomeOf, specHashOf, usdc, utc, verifierKindLabel, type MoneyRow, type Path, type RowAmount } from './deps';
+import { Addr, CopyBtn, Countdown, KindChip, VersionBadge, Money, Notice, Skeleton, StatePill, TxLink, When } from './components';
 import * as Icon from './icons';
+import { paidByTimeout } from '../model/outcome';
 
 const ZERO = '0x0000000000000000000000000000000000000000';
 export const eqAddr = (a?: string, b?: string) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
@@ -26,16 +27,17 @@ export function BountyCard({ b, me }: { b: BountySummary; me?: Address }) {
   const generic = b.title.trim() === `Bounty #${b.id}`;
   const role = eqAddr(me, b.agent) ? 'You posted' : eqAddr(me, b.worker) ? (done ? 'You worked on it' : 'You\'re working') : eqAddr(me, b.verifier) ? (done ? 'You reviewed' : 'You review') : undefined;
   return (
-    <a class={`bcard${done ? ' is-done' : ''}`} href={`#/bounty/${b.id}`} aria-label={`${b.title}, reward ${usdc(b.reward)} USDC, ${b.state}`}>
+    <a class={`bcard${done ? ' is-done' : ''}`} href={bountyHref(b.id, b.coreVersion)} aria-label={`${b.title}, reward ${b.asset === 'MAD' ? assetAmount(b.reward, 'MAD') : `${usdc(b.reward)} USDC`}, ${b.state}${b.coreVersion === 2 ? ', core v2' : ''}`}>
       <div class="bc-top">
         <StatePill state={b.state} />
+        {b.coreVersion === 2 && <VersionBadge v={2} />}
         {!generic && <span class="bc-id mono">#{b.id.toString()}</span>}
       </div>
       <h3 class="bc-title">{b.title}</h3>
-      <div class="bc-reward"><Money v={b.reward} size="lg" /></div>
+      <div class="bc-reward">{b.asset === 'MAD' ? <span class="money money-lg">{assetAmount(b.reward, 'MAD')}</span> : <Money v={b.reward} size="lg" />}</div>
       <div class="bc-meta">
         <KindChip kind={b.verifierKind} />
-        {b.state === 'Open' && <span class="chip chip-plain">Deposit {usdc(b.deposit)} USDC</span>}
+        {b.state === 'Open' && <span class="chip chip-plain">Deposit {b.asset === 'MAD' ? assetAmount(b.deposit, 'MAD') : `${usdc(b.deposit)} USDC`}</span>}
         {b.rejectMode === 'Refund' && <span class="chip chip-warn" title="On reject the reward returns to the poster">Refund on reject</span>}
         {role && <span class="chip chip-you">{role}</span>}
       </div>
@@ -123,7 +125,9 @@ export function Parties({ v, me }: { v: BountyView; me?: Address }) {
   return (
     <section class="panel" aria-labelledby="pt-h">
       <h2 class="panel-h" id="pt-h"><Icon.User size={18} />People &amp; rules</h2>
+      <div class="party"><span class="k">Core</span><span class="v"><VersionBadge v={v.coreVersion ?? 1} /></span></div>
       {row('Poster', b.agent)}
+      {v.v2 && !eqAddr(v.v2.funder, b.agent) && row('Funder', v.v2.funder)}
       {row('Worker', b.worker, 'Not claimed yet')}
       <div class="party">
         <span class="k">Verifier</span>
@@ -134,7 +138,11 @@ export function Parties({ v, me }: { v: BountyView; me?: Address }) {
       <div class="party"><span class="k">Cooling-off</span><span class="v">24h after a reject, before it is final</span></div>
       <div class="party"><span class="k">Windows</span><span class="v">{duration(b.workWindow)} to work · {duration(b.reviewWindow)} to review</span></div>
       {!isZero(b.claimAuthorizer) && row('Claim approver', b.claimAuthorizer)}
-      <div class="party"><span class="k">Vault</span><span class="v"><Addr a={b.vault} label="vault" /> <span class="muted small">holds {usdc(v.vaultBalance)} USDC</span></span></div>
+      {v.v2 && <div class="party"><span class="k">Asset</span><span class="v">{v.v2.asset}{v.v2.asset === 'MAD' ? <span class="muted small"> · fee is burned</span> : null}</span></div>}
+      {v.v2 && !isZero(v.v2.referrer) && row('Referrer', v.v2.referrer)}
+      {v.v2 && <div class="party"><span class="k">Revisions</span><span class="v">{v.v2.round} of 3 used</span></div>}
+      {v.v2 && v.v2.parentId > 0n && <div class="party"><span class="k">Batch</span><span class="v">part of group #{v.v2.parentId.toString()}</span></div>}
+      <div class="party"><span class="k">Vault</span><span class="v"><Addr a={b.vault} label="vault" /> <span class="muted small">holds {v.v2?.asset === 'MAD' ? assetAmount(v.vaultBalance, 'MAD') : `${usdc(v.vaultBalance)} USDC`}</span></span></div>
     </section>
   );
 }
@@ -145,14 +153,16 @@ const TL: Record<TimelineKind, string> = {
   Claimed: 'Claimed', Submitted: 'Work submitted', ReviewExtended: 'Review extended',
   Rejected: 'Rejected', Reversed: 'Rejection reversed', Paid: 'Worker paid',
   Burned: 'Funds burned', Refunded: 'Refunded to poster', Abandoned: 'Abandoned · reopened',
-  Owed: 'Payment queued', Withdrawn: 'Withdrawn',
+  Owed: 'Payment queued', Withdrawn: 'Withdrawn', RevisionRequested: 'Revision requested',
 };
 /** Outcome-coloured events; everything else that already happened shares one 'done' style. */
 const TL_TONE: Partial<Record<TimelineKind, string>> = {
   Paid: 'green', Withdrawn: 'green', Reversed: 'green', Burned: 'danger', Rejected: 'danger', Abandoned: 'danger', Cancelled: 'muted', Expired: 'muted', Refunded: 'muted',
 };
 function tlLabel(e: TimelineEvent): string {
-  if (e.kind === 'Paid') return e.args.byTimeout === true ? 'Paid on timeout' : 'Accepted · worker paid';
+  if (e.kind === 'Paid') return paidByTimeout(e.args) ? 'Paid on timeout' : e.args.resolvedBy === 3 ? 'Reject reversed · worker paid' : 'Accepted · worker paid';
+  if (e.kind === 'Expired' && e.args.burned === true) return 'Expired — reward burned (work was submitted earlier)';
+  if (e.kind === 'RevisionRequested') return `Revision ${String(e.args.round ?? '')} requested`;
   return TL[e.kind];
 }
 /** '2026-11-27 08:55:12 UTC' — seconds matter when two steps land in the same minute. */
@@ -287,7 +297,7 @@ export function BountyHeader({ v }: { v: BountyView }) {
       <div class="bhead-top">
         <a class="back" href="#/"><Icon.Back size={16} />All bounties</a>
       </div>
-      <div class="bhead-pills"><StatePill state={b.state} /><KindChip kind={v.verifierKind} />{!genericTitle && <span class="bc-id mono">#{b.id.toString()}</span>}</div>
+      <div class="bhead-pills"><StatePill state={b.state} /><VersionBadge v={v.coreVersion ?? 1} /><KindChip kind={v.verifierKind} />{!genericTitle && <span class="bc-id mono">#{b.id.toString()}</span>}</div>
       <h1 class="bhead-t">{v.title}</h1>
       {out && out.path !== 'none' ? (
         <div class={`bhead-out out-${out.path}`}>

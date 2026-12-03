@@ -1,6 +1,10 @@
 // Shared contract between layers (chain / domain / ui). Owned by the integrator; change only via the integrator.
 import type { Address, Hex } from 'viem';
 import type { Bounty, StateName, RejectModeName } from '@mad-bounty/sdk';
+import type { BountyV2Extra } from './chain/abiV2';
+
+/** Which immutable core a bounty lives on. v1 stays live forever; v2 is docs/V2-SPEC.md. */
+export type CoreVersion = 1 | 2;
 
 export type ChainId = 8453 | 84532;
 
@@ -29,7 +33,7 @@ export type SpecStatus =
 
 export type TimelineKind =
   | 'Posted' | 'Cancelled' | 'Expired' | 'Claimed' | 'Submitted' | 'ReviewExtended' | 'Rejected' | 'Reversed'
-  | 'Paid' | 'Burned' | 'Refunded' | 'Abandoned' | 'Owed' | 'Withdrawn';
+  | 'Paid' | 'Burned' | 'Refunded' | 'Abandoned' | 'Owed' | 'Withdrawn' | 'RevisionRequested';
 
 export interface TimelineEvent {
   kind: TimelineKind;
@@ -43,6 +47,10 @@ export interface TimelineEvent {
 /** Everything the UI needs for one bounty. Built by chain/reads.ts. */
 export interface BountyView {
   chainId: ChainId;
+  /** Core the bounty lives on; absent = 1 (v1 views built before v2 existed). */
+  coreVersion?: CoreVersion;
+  /** v2-only facts (asset, funder, referrer, revision round…); undefined on v1. */
+  v2?: BountyV2Extra;
   bounty: Bounty;               // live on-chain struct (sdk decodeBounty), includes feeBps, deadline, state
   specHash: Hex;
   postedTx: Hex;
@@ -57,6 +65,9 @@ export interface BountyView {
 
 export interface BountySummary {
   id: bigint;
+  coreVersion?: CoreVersion;
+  /** v2 only; v1 is always USDC */
+  asset?: 'USDC' | 'MAD';
   title: string;
   state: StateName;
   reward: bigint;
@@ -117,6 +128,14 @@ export interface PostFormState {
   verifier: VerifierChoice;
   rejectMode: 'Burn' | 'Refund';
   claimAuthorizer: string;   // '' = anyone may claim
+  /** Core to post to. 1 = live v1 (default until a v2 deployment exists for the chain). */
+  coreVersion: CoreVersion;
+  /** v2 only (C10): reward/deposit/fee token. `rewardUsdc`/`depositUsdc` then hold amounts in this asset. */
+  asset: 'USDC' | 'MAD';
+  /** v2 only (C7): '' = the connected wallet pays; another address must sign FundPost. */
+  funder: string;
+  /** v2 only (C12): '' = none; gets 10% of the USDC fee on Paid if it is not the funder. */
+  referrer: string;
 }
 
 export interface PostDerived {

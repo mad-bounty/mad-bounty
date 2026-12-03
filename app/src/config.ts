@@ -54,6 +54,23 @@ export const CHAINS: Record<ChainId, ChainConfig> = {
     undefined, 'https://sepolia.basescan.org', baseSepolia, true),
 };
 
+/** A MADBountyCoreV2 deployment (docs/V2-SPEC.md). Adapters are the v2 periphery (Panel/OnchainCheck/HashReveal). */
+export interface V2Deployment {
+  core: Address;
+  deployBlock: bigint;
+  usdc: Address;
+  adapters: { panel: Address; onchainCheck: Address; hashReveal: Address };
+}
+
+/**
+ * v2 cores per chain. EMPTY until Phase 6 deploys to Base Sepolia (deployments/base-sepolia-v2.json): never put a
+ * guessed address here. While a chain has no entry the app posts to v1 only and hides every v2 control.
+ */
+export const V2_DEPLOYMENTS: Partial<Record<ChainId, V2Deployment>> = {};
+export function v2Of(id: ChainId): V2Deployment | undefined {
+  return V2_DEPLOYMENTS[id];
+}
+
 export const DEFAULT_CHAIN: ChainId = 8453;
 export const SUPPORTED_CHAIN_IDS: ChainId[] = [8453, 84532];
 export function isSupportedChain(id: number | undefined | null): id is ChainId {

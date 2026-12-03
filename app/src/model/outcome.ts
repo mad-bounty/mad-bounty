@@ -24,6 +24,13 @@ const same = (a?: string, b?: string) => !!a && !!b && a.toLowerCase() === b.toL
 const amt = (a: Record<string, unknown>, k: string): bigint | undefined =>
   typeof a[k] === 'bigint' ? (a[k] as bigint) : undefined;
 
+/** Paid by verifier silence? v1 emits `byTimeout: bool`; v2 emits `resolvedBy` (1 verdict, 2 timeout, 3 reverse). */
+export function paidByTimeout(a: Record<string, unknown>): boolean {
+  if (a.byTimeout === true) return true;
+  const r = a.resolvedBy;
+  return r === 2 || r === 2n;
+}
+
 /** The event that decided the bounty, if any. */
 export function terminalEvent(events: TimelineEvent[]): TimelineEvent | undefined {
   for (let i = events.length - 1; i >= 0; i--) {
@@ -43,7 +50,7 @@ export function outcomeOf(events: TimelineEvent[], id?: bigint): Outcome {
   const a = ev.args;
   switch (ev.kind) {
     case 'Paid': {
-      const byTimeout = a.byTimeout === true;
+      const byTimeout = paidByTimeout(a);
       const paid = amt(a, 'toWorker');
       const fee = amt(a, 'fee');
       const worker = typeof a.worker === 'string' ? a.worker : undefined;
@@ -84,6 +91,16 @@ export function outcomeOf(events: TimelineEvent[], id?: bigint): Outcome {
         detail: `The poster cancelled${id !== undefined ? ` bounty #${id}` : ''} before anyone claimed it. Nothing was lost.`,
       };
     default:
+      if (a.burned === true) {
+        // v2 refundExpired after work was ever submitted: the reward burns (decision D-1)
+        const burnt = amt(events.find((e) => e.kind === 'Burned')?.args ?? {}, 'amount');
+        return {
+          path: 'burn', amount: burnt, to: 'burned (0x…dEaD)',
+          word: 'Expired & burned',
+          headline: burnt !== undefined ? `Expired · ${usdc(burnt)} burned` : 'Expired · reward burned',
+          detail: 'Work had been submitted earlier, so when the claim window ran out the reward burned instead of returning to the funder.',
+        };
+      }
       return {
         path: 'cancelled', to: 'back to the poster',
         word: 'Expired',
@@ -150,7 +167,7 @@ export function eventDetail(e: TimelineEvent, ctx: { reward: bigint; deposit: bi
     }
     case 'Paid': {
       const paid = amt(a, 'toWorker'); const fee = amt(a, 'fee');
-      const by = a.byTimeout === true ? 'paid on timeout — verifier silent' : `accepted by ${ctx.verifier ? short(ctx.verifier) : 'the verifier'}`;
+      const by = paidByTimeout(a) ? 'paid on timeout — verifier silent' : `accepted by ${ctx.verifier ? short(ctx.verifier) : 'the verifier'}`;
       return [
         by,
         paid !== undefined ? `${usdc(paid)} to ${typeof a.worker === 'string' ? short(a.worker) : 'worker'}` : '',

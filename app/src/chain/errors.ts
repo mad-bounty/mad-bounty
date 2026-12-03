@@ -23,6 +23,7 @@ const tokenErrorsAbi = parseAbi([
 /** Every custom error any app call can hit, for viem decoding. */
 export const allErrorsAbi = [
   ...(madBountyCoreAbi as Abi).filter((x) => x.type === 'error'),
+  ...parseAbi(['error WrongCore()']),
   ...adapterErrorsAbi,
   ...tokenErrorsAbi,
 ] as Abi;
@@ -35,6 +36,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   TooEarly: 'Too early: this becomes available later.',
   TooLate: 'Too late: the window for this action has passed.',
   BadSig: 'The signature is not valid for this action.',
+  WrongCore: 'That verifier contract belongs to a different MAD Bounty core (v1 adapters cannot judge v2 bounties).',
   TransferFailed: 'The USDC transfer failed. Check your USDC balance and approval.',
   ReentrancyGuardReentrantCall: 'The contract refused a nested call.',
   InsufficientBalance: 'Not enough ETH for this operation.',

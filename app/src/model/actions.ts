@@ -55,10 +55,18 @@ function openActions(c: Ctx): ActionOption[] {
   const out: ActionOption[] = [];
   const expired = now > c.openUntil;
 
+  // v2 (C5/C7): the funder may cancel too, and nobody may once work has ever been submitted.
+  const x = c.v.v2;
+  const isFunder = !!x && same(me, x.funder);
+  const canCancelRole = c.isAgent || isFunder;
+  const workExists = !!x?.everSubmitted;
+  const canCancel = canCancelRole && !workExists;
+  const backTo = x && !same(x.funder, b.agent) ? 'funder' : 'poster';
   out.push(act({
-    id: 'cancel', label: 'Cancel & get reward back', role: 'agent', enabled: c.isAgent, danger: 'caution', primary: c.isAgent,
-    why: c.isAgent ? 'You can cancel any time while nobody has claimed it.' : 'Only the poster can cancel.',
-    money: [{ label: 'Reward returned to the poster', amount: b.reward, to: 'agent' }],
+    id: 'cancel', label: 'Cancel & get reward back', role: 'agent', enabled: canCancel, danger: 'caution', primary: canCancel,
+    why: workExists ? 'Work was submitted on this bounty earlier, so it can no longer be cancelled (v2 rule).'
+      : canCancelRole ? 'You can cancel any time while nobody has claimed it.' : `Only the poster${x ? ' or the funder' : ''} can cancel.`,
+    money: [{ label: `Reward returned to the ${backTo}`, amount: b.reward, to: 'agent' }],
   }));
 
   let canClaim = false;
@@ -79,8 +87,10 @@ function openActions(c: Ctx): ActionOption[] {
   out.push(act({
     id: 'refundExpired', label: 'Return reward to the poster', role: 'anyone', enabled: expired, availableAt: c.openUntil + 1,
     primary: expired && !!me && !c.isAgent,
-    why: expired ? 'Nobody claimed it in time, so anyone may return the reward to the poster.' : `Available ${relTime(c.openUntil + 1, now)}, once the open window ends.`,
-    money: [{ label: 'Reward returned to the poster', amount: b.reward, to: 'agent' }],
+    why: !expired ? `Available ${relTime(c.openUntil + 1, now)}, once the open window ends.`
+      : workExists ? 'Nobody claimed it in time. Work was submitted earlier, so the reward burns instead of going back (v2 rule).'
+        : `Nobody claimed it in time, so anyone may return the reward to the ${backTo}.`,
+    money: workExists ? [{ label: 'Reward burned', amount: b.reward, to: 'burn' }] : [{ label: `Reward returned to the ${backTo}`, amount: b.reward, to: 'agent' }],
   }));
   return out;
 }

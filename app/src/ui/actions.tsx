@@ -3,8 +3,8 @@ import { useMemo, useState } from 'preact/hooks';
 import { assessBounty, type SafetyWarning } from '@mad-bounty/sdk';
 import type { Address, Hex } from 'viem';
 import type { ActionId, ActionOption, BountyView, NextStep } from '../types';
-import { CHAINS, availableActions, outcomeForViewer, outcomeOf, prefillFromSpec, relTime, usdc, utc } from './deps';
-import { getWriter, openWalletPicker, runTx, useChain, useWallet } from './store';
+import { CHAINS, v2Of, availableActions, outcomeForViewer, outcomeOf, prefillFromSpec, relTime, usdc, utc } from './deps';
+import { getWriter, getWriterV2, openWalletPicker, runTx, useChain, useWallet } from './store';
 import { useNow } from './hooks';
 import { Btn, Modal, Notice } from './components';
 import { startSimilar } from './pages/Post';
@@ -37,7 +37,7 @@ const CONFIRM: Partial<Record<ActionId, string>> = {
 };
 
 export function safetyFor(v: BountyView, me: Address | undefined, now: number): SafetyWarning[] {
-  const a = CHAINS[v.chainId].adapters;
+  const a = v.coreVersion === 2 ? (v2Of(v.chainId)?.adapters ?? {}) : CHAINS[v.chainId].adapters;
   try {
     const r = assessBounty(v.bounty, {
       now: BigInt(now), worker: me, verifierIsContract: !['self', 'eoa'].includes(v.verifierKind),
@@ -127,7 +127,7 @@ export function ActionPanel({ v, next }: { v: BountyView; next: NextStep }) {
           onConfirm={async (extra) => {
             const a = open; setOpen(undefined); setBusy(a.id);
             await runTx(chain, a.label, async (onP) => {
-              const wr = await getWriter(v.chainId);
+              const wr = v.coreVersion === 2 ? await getWriterV2(v.chainId) : await getWriter(v.chainId);
               const id = v.bounty.id;
               switch (a.id) {
                 case 'claim': return wr.claim(id, onP);

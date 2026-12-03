@@ -43,7 +43,7 @@ export interface PostCtx {
   feeBps: bigint;
   now: number;
   /** Adapter addresses for the chain (DEPLOYMENTS[chainId].verifiers); required for adapter verifiers. */
-  adapters?: Partial<Record<'fallback' | 'onchainCheck' | 'hashReveal' | 'teeML' | 'multi', Address>>;
+  adapters?: Partial<Record<'fallback' | 'onchainCheck' | 'hashReveal' | 'teeML' | 'multi' | 'panel', Address>>;
 }
 
 /** Defaults for a fresh form. 24h work, 24h review (>= 12h), 7 days to claim, min deposit. */
@@ -62,6 +62,10 @@ export function defaultForm(): PostFormState {
     verifier: { kind: 'self' },
     rejectMode: 'Burn',
     claimAuthorizer: '',
+    coreVersion: 1,
+    asset: 'USDC',
+    funder: '',
+    referrer: '',
   };
 }
 
@@ -129,6 +133,46 @@ export function verifierAddressFor(choice: VerifierChoice, ctx: PostCtx): Addres
   if (choice.kind === 'address') return addrOf(choice.address.trim());
   const key = ADAPTER_KEY[choice.kind];
   return key ? ctx.adapters?.[key] : undefined;
+}
+
+/**
+ * v2 menu (docs/V2-SPEC.md §3): poster / another address / Panel (m-of-n, optional backup ladder — v1 Multi and
+ * Fallback merged into PanelVerifierV2) / rule check (OnchainCheck, HashReveal). TeeML is not offered on v2.
+ */
+export function verifierAddressForV2(choice: VerifierChoice, ctx: PostCtx): Address | undefined {
+  if (choice.kind === 'self') return ctx.me;
+  if (choice.kind === 'address') return addrOf(choice.address.trim());
+  if (choice.kind === 'multi' || choice.kind === 'fallback') return ctx.adapters?.panel;
+  if (choice.kind === 'hashReveal') return ctx.adapters?.hashReveal;
+  if (choice.kind === 'onchainCheck') return ctx.adapters?.onchainCheck;
+  return undefined;
+}
+
+/** v2 Panel split of a v1-style choice: multi = panel only; fallback = first signer decides, the rest are backups. */
+export function panelConfigV2(choice: VerifierChoice): { signers: Address[]; m: number; backups: Address[]; step: number } | undefined {
+  if (choice.kind === 'multi') return { signers: sortedAddrs(choice.signers), m: intOrZero(choice.threshold), backups: [], step: 0 };
+  if (choice.kind === 'fallback') {
+    const all = choice.signers.map((s) => addrOrZero(s));
+    const backups = all.slice(1);
+    return { signers: all.slice(0, 1), m: 1, backups, step: backups.length ? intOrZero(choice.stepSeconds) : 0 };
+  }
+  return undefined;
+}
+
+function chooseVerifierSpecV2(choice: VerifierChoice, verifier: Address | undefined) {
+  const address = verifier ?? ZERO_ADDRESS;
+  const panel = panelConfigV2(choice);
+  if (panel) {
+    return {
+      type: 'other', address, independentOfAgent: true,
+      config: { adapter: 'PanelVerifierV2', signers: panel.signers, threshold: panel.m, backups: panel.backups, stepTimeoutSec: panel.step },
+    };
+  }
+  const v1 = chooseVerifierSpec(choice, verifier) as Record<string, unknown>;
+  if (choice.kind === 'hashReveal' || choice.kind === 'onchainCheck') {
+    return { ...v1, config: { ...(v1.config as object), adapter: choice.kind === 'hashReveal' ? 'HashRevealVerifierV2' : 'OnchainCheckVerifierV2' } };
+  }
+  return v1;
 }
 
 /** True when the verifier is an independent periphery adapter (not the agent, not a single EOA). */
@@ -206,7 +250,8 @@ export function buildSpecJson(form: PostFormState, ctx?: Partial<PostCtx>): stri
   const reward = safeUsdc(form.rewardUsdc);
   const minD = reward === undefined ? CONSTANTS.MIN_DEPOSIT : minDepositFor(reward);
   const deposit = form.depositUsdc.trim() === '' ? minD : (safeUsdc(form.depositUsdc) ?? minD);
-  const verifier = ctx ? verifierAddressFor(form.verifier, ctx as PostCtx) : undefined;
+  const v2 = form.coreVersion === 2;
+  const verifier = ctx ? (v2 ? verifierAddressForV2 : verifierAddressFor)(form.verifier, ctx as PostCtx) : undefined;
 
   const criteria = form.criteria.map((c) => c.trim()).filter((c) => c.length > 0);
   const ids = criterionIds(criteria.length);
@@ -223,7 +268,7 @@ export function buildSpecJson(form: PostFormState, ctx?: Partial<PostCtx>): stri
       items: evidenceItems,
       storage: ['ipfs', '0g-storage', 'https', 'arweave'],
     },
-    verifier: chooseVerifierSpec(form.verifier, verifier),
+    verifier: v2 ? chooseVerifierSpecV2(form.verifier, verifier) : chooseVerifierSpec(form.verifier, verifier),
     deadlines: {
       workWindowSec: wholeSec(form.workWindowHours, 3600),
       reviewWindowSec: wholeSec(form.reviewWindowHours, 3600),

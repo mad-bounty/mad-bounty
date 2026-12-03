@@ -2,8 +2,8 @@ import { Component, type ComponentChildren } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { StateName } from '@mad-bounty/sdk';
-import type { VerifierKind } from '../types';
-import { CHAINS, relTime, shortAddr, stateLabel, usdc, utc, verifierKindLabel } from './deps';
+import type { CoreVersion, VerifierKind } from '../types';
+import { CHAINS, coreVersionLabel, relTime, shortAddr, stateLabel, usdc, utc, verifierKindLabel } from './deps';
 import { useChain } from './store';
 import { useNow } from './hooks';
 import * as Icon from './icons';
@@ -28,6 +28,12 @@ export function Money({ v, size = 'md', unit = true, sign }: { v: bigint; size?:
 const TONE: Record<string, string> = { Open: 'accent', Claimed: 'gold', Submitted: 'gold', Rejected: 'danger', Paid: 'green', Burned: 'danger', Refunded: 'muted', Cancelled: 'muted', None: 'muted' };
 export function StatePill({ state }: { state: StateName }) {
   return <span class={`spill tone-${TONE[state] ?? 'muted'}`}><span class="spill-dot" aria-hidden="true" />{stateLabel(state)}</span>;
+}
+
+/** Which immutable core the bounty lives on. v1 stays live forever next to v2. */
+export function VersionBadge({ v }: { v?: CoreVersion }) {
+  const label = coreVersionLabel(v);
+  return <span class={`chip chip-ver chip-v${v ?? 1}`} title={v === 2 ? 'Posted on the v2 core: 10% deposit, rejects always burn, up to 3 revisions' : 'Posted on the original v1 core (still live, immutable)'} data-core-version={v ?? 1}>{label}</span>;
 }
 
 export function KindChip({ kind }: { kind: VerifierKind }) {

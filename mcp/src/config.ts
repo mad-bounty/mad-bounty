@@ -7,6 +7,9 @@ export interface ServerConfig {
   rpcUrl: string;
   chainId: number;
   core?: Address;
+  /** v2 core/router: set only via env until a v2 mainnet deployment exists (v1 stays default). */
+  v2Core?: Address;
+  v2Router?: Address;
   usdc: Address;
   privateKey?: Hex;
   knownVerifiers: Address[];
@@ -27,6 +30,8 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfi
     rpcUrl: env.MADB_RPC_URL ?? (chainId === 84532 ? 'https://sepolia.base.org' : 'https://base-rpc.publicnode.com'),
     chainId,
     core,
+    v2Core: env.MADB_CORE_V2 && isAddress(env.MADB_CORE_V2) ? getAddress(env.MADB_CORE_V2) : undefined,
+    v2Router: env.MADB_ROUTER_V2 && isAddress(env.MADB_ROUTER_V2) ? getAddress(env.MADB_ROUTER_V2) : undefined,
     usdc: env.MADB_USDC && isAddress(env.MADB_USDC) ? getAddress(env.MADB_USDC) : (dep?.usdc ?? BASE_MAINNET_USDC),
     privateKey: pk as Hex | undefined,
     knownVerifiers: [...new Set([...(env.MADB_KNOWN_VERIFIERS ?? '').split(',').map((s) => s.trim()).filter((s): s is Address => isAddress(s)).map((a) => getAddress(a)), ...Object.values(dep?.verifiers ?? {})])],

@@ -47,6 +47,29 @@ Write (return unsigned transactions; the caller signs and sends):
 
 - `postBounty`, `claimBounty`, `submitWork`, `acceptWork`, `rejectWork`, `exitBounty`
 
+## MAD Bounty v2 (opt-in)
+
+The v2 core (`MADBountyCoreV2`) adds the asset choice (USDC or MAD), a separate funder, a referrer, batch posting and up to 3 revision rounds. v2 tools load **only** when you name a v2 core. This package ships no v2 address until v2 is deployed on mainnet. The v1 tools above stay as they are.
+
+```ts
+const tools = madBountyTools({
+  v2: { core: '0x…MADBountyCoreV2', rpcUrl: 'https://…', chainId: 84532 },
+});
+```
+
+Read: `getBountyV2` (state, asset, funder, referrer, round/revisions left, resolvedBy, feePaid, unbookedFee), `getParentV2` (batch label + child ids), `getSpecV2` (spec read by post tx hash).
+
+Write (unsigned calldata, `needsApproval: true`):
+
+- `preparePostBountyV2`: `asset` USDC|MAD, `referrer` (USDC only; earns 10% of the fee, nothing if it equals the funder), deposit defaults to 10% of reward (the minimum). With `funder` ≠ `poster` it first returns EIP-712 `FundPost` typed data. The funder signs it in its own wallet, then you call again with `funderSignature` to get a `postFor` tx.
+- `preparePostBatchV2`: `postBatch` / `postBatchFor`, 1..150 children sharing asset, funder, referrer and the parent spec. It warns above 60 children (per-tx gas cap).
+- `prepareApproveV2`, `prepareClaimV2`, `prepareSubmitV2`
+- `prepareRequestRevisionV2`: verifier sends work back (max 3 rounds). The note is hashed on-chain and published in calldata (`MADBNOTE1`).
+- `prepareSettleV2` (a reject burns reward + deposit after 24h; v2 has no refund mode), `prepareReverseV2`
+- `prepareBookFeeV2`: anyone can book a fee whose gas-capped router hook failed at payout.
+
+`src/v2/abi.ts` is generated from the forge artifact (`npm run gen:abi:v2` after `forge build`) until `@mad-bounty/sdk` 2.x exports the v2 ABI.
+
 ## Options
 
 | Option | Default | Purpose |

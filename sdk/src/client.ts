@@ -131,7 +131,7 @@ export function createClient(cfg: MADBountyClientConfig) {
   }
 
   async function getPostedLogs(opts: { fromBlock?: bigint; toBlock?: bigint; blockChunk?: bigint } = {}): Promise<PostedInfo[]> {
-    const toBlock = opts.toBlock ?? (await publicClient.getBlockNumber());
+    const toBlock = opts.toBlock ?? (await publicClient.getBlockNumber({ cacheTime: 0 }));
     const fromBlock = opts.fromBlock ?? 0n;
     // Public RPCs cap eth_getLogs ranges (Base Sepolia public RPC: 200 blocks, others 1k-10k). Start with the
     // requested chunk (or the whole range) and halve on a range-limit error, so any provider works unconfigured.
@@ -270,7 +270,7 @@ export function createClient(cfg: MADBountyClientConfig) {
    * eth_getLogs ranges and reject an open-ended query (no toBlock) outright.
    */
   async function getSubmittedTxs(id: bigint, opts: { fromBlock?: bigint; toBlock?: bigint } = {}): Promise<Hex[]> {
-    const toBlock = opts.toBlock ?? (await publicClient.getBlockNumber());
+    const toBlock = opts.toBlock ?? (await publicClient.getBlockNumber({ cacheTime: 0 }));
     const fromBlock = opts.fromBlock ?? 0n;
     let chunk = toBlock - fromBlock + 1n;
     const out: Hex[] = [];

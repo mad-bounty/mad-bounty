@@ -1,6 +1,6 @@
 // Test harness: start anvil on a random port, deploy MockUSDC + MADBountyCore from forge artifacts.
 import { spawn, type ChildProcess } from 'node:child_process';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, openSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,20 +64,74 @@ export interface Chain {
   stop: () => Promise<void>;
 }
 
-export async function startChain(): Promise<Chain> {
+export interface StartOptions {
+  /** Test seam: pick the port for each launch attempt (default: OS-assigned free port). */
+  selectPort?: () => Promise<number>;
+  /** Max launch attempts before giving up (default 6). */
+  attempts?: number;
+}
+
+export interface Launched {
+  port: number;
+  proc: ChildProcess;
+  rpcUrl: string;
+  transport: ReturnType<typeof http>;
+  publicClient: ReturnType<typeof createPublicClient>;
+  testClient: ReturnType<typeof createTestClient>;
+}
+
+/**
+ * Spawn anvil on a fresh port and return only once it is provably OUR fresh chain.
+ * freePort() releases the port before anvil binds it, so two parallel harnesses can pick the same one:
+ * the loser's anvil exits (EADDRINUSE) while its RPC polls reach the winner. Such an attempt (process exited,
+ * or the chain answering is not at block 0) is killed and retried on a new port; a chain is never shared.
+ */
+export async function launchFreshAnvil(o: StartOptions & {
+  extraArgs?: string[]; logName: (port: number) => string;
+}): Promise<Launched> {
   const anvilBin = process.env.ANVIL_BIN ?? join(homedir(), '.foundry', 'bin', 'anvil');
-  const port = await freePort();
-  const proc = spawn(anvilBin, ['--port', String(port), '--chain-id', '31337', '--silent'], { stdio: 'ignore' });
-  const rpcUrl = `http://127.0.0.1:${port}`;
-  const transport = http(rpcUrl);
-  const publicClient = createPublicClient({ chain: foundry, transport, pollingInterval: 50 });
-  const testClient = createTestClient({ chain: foundry, mode: 'anvil', transport });
-  for (let i = 0; ; i++) {
-    try { await publicClient.getChainId(); break; } catch (e) {
-      if (i > 100) { proc.kill(); throw new Error(`anvil did not start: ${(e as Error).message}`); }
-      await new Promise((r) => setTimeout(r, 100));
+  const logDir = process.env.MADB_ANVIL_LOG_DIR; // debug: keep anvil's own tx/revert log per chain
+  const attempts = o.attempts ?? 6;
+  const pick = o.selectPort ?? freePort;
+  let last = 'no attempt';
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const port = await pick();
+    const proc = spawn(anvilBin,
+      ['--port', String(port), '--chain-id', '31337', ...(o.extraArgs ?? []), ...(logDir ? [] : ['--silent'])],
+      { stdio: logDir ? ['ignore', openSync(join(logDir, o.logName(port)), 'w'), 'inherit'] : 'ignore' });
+    let exited = false;
+    proc.once('exit', () => { exited = true; });
+    const rpcUrl = `http://127.0.0.1:${port}`;
+    const transport = http(rpcUrl);
+    const publicClient = createPublicClient({ chain: foundry, transport, pollingInterval: 50 });
+    const testClient = createTestClient({ chain: foundry, mode: 'anvil', transport });
+    let ready = false;
+    for (let i = 0; i <= 100 && !exited; i++) {
+      try { await publicClient.getChainId(); ready = true; break; } catch (e) {
+        last = `anvil did not start: ${(e as Error).message}`;
+        await new Promise((r) => setTimeout(r, 100));
+      }
     }
+    // A loser of the bind race exits almost immediately; give that exit a moment to land before judging.
+    if (ready) await new Promise((r) => setTimeout(r, 150));
+    const fresh = ready && !exited && proc.exitCode === null
+      && (await publicClient.getBlockNumber({ cacheTime: 0 }).catch(() => -1n)) === 0n;
+    if (fresh) return { port, proc, rpcUrl, transport, publicClient, testClient };
+    last = `anvil port collision on ${port}: chain is not fresh (exitCode=${proc.exitCode}, ready=${ready})`;
+    proc.kill();
+    await new Promise((r) => setTimeout(r, 50));
   }
+  throw new Error(`${last} (gave up after ${attempts} attempts)`);
+}
+
+export async function startChain(opts: StartOptions = {}): Promise<Chain> {
+  const { port: _port, proc, rpcUrl, transport, publicClient, testClient } =
+    await launchFreshAnvil({ ...opts, logName: (p) => `anvil-v1-${p}.log` });
+  // Determinism: decouple the chain clock from the wall clock. Without this anvil stamps each block with
+  // max(parent+1, now), while eth_estimateGas runs on a pending block stamped "now"; a wall-clock second
+  // ticking between estimate and mining changes block.timestamp-dependent SSTORE costs and the tx runs out
+  // of the exact estimated gas (observed: v2 submit -> ReentrancySentryOOG). Every block is now parent+1s.
+  await testClient.setBlockTimestampInterval({ interval: 1 });
   const wallet = (key: Hex) => createWalletClient({ chain: foundry, transport, account: privateKeyToAccount(key) });
   const deployer = wallet(KEYS.deployer);
   const treasury = privateKeyToAccount(KEYS.treasury).address;
@@ -97,7 +151,9 @@ export async function startChain(): Promise<Chain> {
   return {
     rpcUrl, chainId: 31337, core, usdc, treasury, proc, publicClient, testClient, wallet,
     async increaseTime(seconds: number) {
-      await testClient.increaseTime({ seconds });
+      // Mine one block exactly `seconds` after the latest one (no wall-clock component).
+      const { timestamp } = await publicClient.getBlock({ blockTag: 'latest' });
+      await testClient.setNextBlockTimestamp({ timestamp: timestamp + BigInt(seconds) });
       await testClient.mine({ blocks: 1 });
     },
     async mint(to: Address, amount: bigint) {

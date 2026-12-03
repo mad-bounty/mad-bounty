@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { BountySummary } from '../../types';
 import { CHAINS, usdc } from '../deps';
-import { getReader, setChain, useChain, useWallet } from '../store';
+import { listAllBounties, getReader, setChain, useChain, useWallet } from '../store';
 import { useAsync, useKeyed, useNow } from '../hooks';
 import { BountyCard, eqAddr } from '../bounty';
 import { Btn, CardSkeleton, EmptyState, Notice } from '../components';
@@ -11,11 +11,14 @@ type Filter = 'open' | 'mine' | 'all';
 type Sort = 'reward' | 'newest';
 const RANK: Record<string, number> = { Open: 0, Claimed: 1, Submitted: 1, Rejected: 1, Paid: 2, Burned: 2, Refunded: 2, Cancelled: 2, None: 3 };
 
+/** Sort key: MAD (18 decimals) scaled to 6 so token counts compare; no price conversion. */
+const rewardKey = (b: BountySummary) => (b.asset === 'MAD' ? b.reward / 1_000_000_000_000n : b.reward);
+
 export function Browse() {
   const chain = useChain();
   const w = useWallet();
   const now = useNow();
-  const list = useKeyed(String(chain), useAsync(() => getReader(chain).listBounties(), [chain]));
+  const list = useKeyed(String(chain), useAsync(() => listAllBounties(chain), [chain]));
   // `picked` is the user's explicit choice; until they click, the default follows the data:
   // with nothing open but some bounties listed, open on All instead of an empty Open view.
   const [picked, setFilter] = useState<Filter>();
@@ -32,7 +35,8 @@ export function Browse() {
     return [...f].sort((a, b) => {
       const r = RANK[a.state] - RANK[b.state];
       if (r) return r;
-      return sort === 'reward' ? (b.reward > a.reward ? 1 : b.reward < a.reward ? -1 : 0) : b.postedAt - a.postedAt;
+      const ra = rewardKey(a), rb = rewardKey(b);
+      return sort === 'reward' ? (rb > ra ? 1 : rb < ra ? -1 : 0) : b.postedAt - a.postedAt;
     });
   }, [list.data, filter, sort, w.address, now]);
 

@@ -14,15 +14,15 @@ const TITLES: Record<string, string> = { browse: 'Bounties', post: 'Post a bount
 
 function App() {
   const route = useRoute();
-  const key = route.name === 'bounty' ? `b${route.id}` : route.name;
+  const key = route.name === 'bounty' ? `b${route.version ?? 1}:${route.id}` : route.name;
   useEffect(() => {
-    document.title = `${route.name === 'bounty' ? `Bounty #${route.id}` : TITLES[route.name]} — MAD Bounty`;
+    document.title = `${route.name === 'bounty' ? `Bounty #${route.id}${route.version === 2 ? ' (v2)' : ''}` : TITLES[route.name]} — MAD Bounty`;
     if (route.name !== 'post') scrollTo(0, 0);
   }, [key]);
   let page;
   switch (route.name) {
     case 'browse': page = <Browse />; break;
-    case 'bounty': page = <BountyPage id={route.id!} />; break;
+    case 'bounty': page = <BountyPage id={route.id!} version={route.version ?? 1} />; break;
     case 'post': page = <PostPage />; break;
     case 'me': page = <MePage />; break;
     case 'help': page = <HelpPage />; break;

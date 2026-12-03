@@ -1,7 +1,6 @@
 # @mad-bounty/mcp
 
-MCP server (stdio) that lets any agent harness use MAD Bounty v1: dual-deposit USDC escrow for agent-posted bounties on Base.
-Base mainnet core `0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850` is the default for MADB_CHAIN_ID=8453 (no MADB_CORE needed).
+MCP server (stdio) for MAD Bounty v1 and explicitly configured v2. The existing Base mainnet v1 core (`0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850`) remains the default for `MADB_CHAIN_ID=8453`; **v2 has no default address until its mainnet deployment is verified**. Set `MADB_CORE_V2` explicitly to enable the `madb_v2_*` tools on a deployed v2 core. The v1 tools and listing are unchanged.
 
 ## Tools
 
@@ -20,13 +19,28 @@ Base mainnet core `0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850` is the default fo
 | `madb_keeper_sweep` | yes | payOnTimeout / finalizeReject / reclaimAbandoned / refundExpired |
 | `madb_withdraw` | yes | Withdraw `owed` after a failed push |
 
+### v2 tools (require `MADB_CORE_V2`; optional `MADB_ROUTER_V2` for referral claims)
+
+| Tool | Moves money | Purpose |
+|---|---|---|
+| `madb_v2_post` | yes (reward) | Post in USDC or MAD with 10% default deposit, optional referrer, optional separate funder (FundPost signature; the funder approves from its own wallet), spec published in calldata |
+| `madb_v2_post_batch` | yes (rewards) | Parent + 1-150 children, one approval, same asset/funder/referrer |
+| `madb_v2_get_bounty` / `madb_v2_get_parent` / `madb_v2_list_open` | no | Read v2 records (asset, funder, referrer, parentId, round, resolvedBy, reversed, feePaid) |
+| `madb_v2_claim` / `madb_v2_submit` | yes (deposit) / no | Claim with asset-matched deposit; submit evidence, including revision rounds |
+| `madb_v2_verdict` | yes | accept / reject / revise / reverse, always bound to a noteHash; direct or relayed signature |
+| `madb_v2_claim_referral` | no | Pull accrued referral USDC from the FeeRouter |
+
+v2 tools never fall back to the v1 core, and v1 tools never touch the v2 core.
+
 Without `MADB_PRIVATE_KEY`, write tools send nothing and return unsigned transactions (`to`, `data`, `value`) for the host wallet to sign, in order. `madb_settle mode=sign` returns EIP-712 typed data instead.
 
 ## Configuration
 
 | Env | Default | Meaning |
 |---|---|---|
-| `MADB_CORE` | (required for chain tools) | MADBountyCore address |
+| `MADB_CORE` | (required for v1 chain tools) | v1 MADBountyCore address |
+| `MADB_CORE_V2` | unset | v2 MADBountyCoreV2 address (required for `madb_v2_*` tools; no mainnet default until deployment) |
+| `MADB_ROUTER_V2` | unset | FeeRouter address (optional; required for `madb_v2_claim_referral`) |
 | `MADB_RPC_URL` | `https://base-rpc.publicnode.com` | RPC endpoint |
 | `MADB_CHAIN_ID` | `8453` | Base mainnet; `84532` Base Sepolia |
 | `MADB_USDC` | Base USDC `0x8335…2913` | Token address |

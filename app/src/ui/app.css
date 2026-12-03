@@ -150,6 +150,11 @@ footer { margin-top: 24px; }
 .chip svg { color: var(--ink-3); }
 .chip-plain { color: var(--ink-2); }
 .chip-warn { color: var(--gold); border-color: var(--gold-line); background: var(--gold-soft); }
+/* core version badge: v1 neutral (the default), v2 accent-outlined so new-core bounties are easy to spot */
+.chip-ver { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.chip-v1 { color: var(--ink-2); }
+.chip-v2 { color: var(--accent); border-color: var(--accent); }
+.vopt-off { opacity: .6; }
 .chip-you { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
 .you { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; }
 

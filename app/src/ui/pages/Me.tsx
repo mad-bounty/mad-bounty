@@ -1,7 +1,7 @@
 import type { Address } from 'viem';
 import type { ActionOption, BountySummary, BountyView } from '../../types';
-import { CHAINS, availableActions } from '../deps';
-import { getReader, openWalletPicker, useChain, useWallet } from '../store';
+import { CHAINS, availableActions, bountyHref } from '../deps';
+import { getBountyViewAny, listAllBounties, openWalletPicker, useChain, useWallet } from '../store';
 import { useAsync, useKeyed, useNow } from '../hooks';
 import { BountyCard, eqAddr } from '../bounty';
 import { Btn, CardSkeleton, EmptyState, Notice, StatePill, Money } from '../components';
@@ -25,12 +25,11 @@ export function MePage() {
   const me = w.address;
   const list = useKeyed(`${chain}:${me}`, useAsync(async () => {
     if (!me) return undefined;
-    const r = getReader(chain);
-    const all = await r.listBounties();
+    const all = await listAllBounties(chain);
     const mine = all.filter((b) => eqAddr(me, b.agent) || eqAddr(me, b.worker) || eqAddr(me, b.verifier));
     // Load full views only for live bounties to compute what needs this user's action.
     const live = mine.filter((b) => !TERMINAL.includes(b.state));
-    const views = await Promise.all(live.map((b) => r.getBountyView(b.id).catch(() => undefined)));
+    const views = await Promise.all(live.map((b) => getBountyViewAny(chain, b.id, b.coreVersion ?? 1).catch(() => undefined)));
     return { mine, views: views.filter(Boolean) as BountyView[] };
   }, [chain, me]));
 
@@ -71,7 +70,7 @@ export function MePage() {
               <ul class="todo-l">
                 {todo.map(({ v, a }) => (
                   <li>
-                    <a class="todo-i" href={`#/bounty/${v.bounty.id}`}>
+                    <a class="todo-i" href={bountyHref(v.bounty.id, v.coreVersion)}>
                       <StatePill state={v.bounty.state} />
                       <span class="todo-t"><strong>{v.title}</strong><span class="muted small">{a.why}</span></span>
                       <span class="todo-r"><Money v={v.bounty.reward} size="sm" /><span class="todo-cta">{a.label}<Icon.Arrow size={14} /></span></span>

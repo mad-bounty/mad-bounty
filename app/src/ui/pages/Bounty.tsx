@@ -1,17 +1,17 @@
-import type { BountyView } from '../../types';
+import type { BountyView, CoreVersion } from '../../types';
 import { nextStep } from '../deps';
-import { getReader, useChain, useWallet } from '../store';
+import { getBountyViewAny, useChain, useWallet } from '../store';
 import { useAsync, useKeyed, useNow } from '../hooks';
 import { BountyHeader, MoneyBox, Parties, SpecView, Timeline } from '../bounty';
 import { ActionPanel } from '../actions';
 import { Btn, EmptyState, Skeleton } from '../components';
 import * as Icon from '../icons';
 
-export function BountyPage({ id }: { id: bigint }) {
+export function BountyPage({ id, version = 1 }: { id: bigint; version?: CoreVersion }) {
   const chain = useChain();
   const w = useWallet();
   const now = useNow();
-  const q = useKeyed(`${chain}:${id}`, useAsync<BountyView>(() => getReader(chain).getBountyView(id), [chain, id.toString()]));
+  const q = useKeyed(`${chain}:${version}:${id}`, useAsync<BountyView>(() => getBountyViewAny(chain, id, version), [chain, version, id.toString()]));
 
   if (q.error && !q.data) {
     return (
