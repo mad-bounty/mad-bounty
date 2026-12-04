@@ -82,6 +82,7 @@ contract Genesis is ReentrancyGuardTransient {
     event Swept(uint256 burned);
     event TeamClaimed(uint256 amount);
     event EcosystemBountyPosted(uint256 indexed id, uint256 reward);
+    event EcosystemBountyCancelled(uint256 indexed id);
     event FeesCollected(uint256 indexed tokenId, uint256 amount0, uint256 amount1);
     event BuybackForwarded(uint256 pulled, uint256 forwarded);
 
@@ -340,6 +341,15 @@ contract Genesis is ReentrancyGuardTransient {
         teamClaimed += amount;
         IERC20(address(_mad)).safeTransfer(treasury, amount);
         emit TeamClaimed(amount);
+    }
+
+    /// @notice Treasury only: cancel an open ecosystem bounty (before any work is submitted). The refund
+    ///         (reward + deposit) returns to Genesis automatically via the core's cancel path (funder = 0
+    ///         means refunds go to the poster, which is Genesis). The eco budget headroom is restored
+    ///         implicitly because ecoAvailable() reads the balance, which rises on the refund.
+    function cancelEcosystemBounty(uint256 id) external nonReentrant onlyTreasury afterRun {
+        ICoreToken(router.core()).cancel(id);
+        emit EcosystemBountyCancelled(id);
     }
 
     // ------------------------------------------------------------------ ecosystem

@@ -36,6 +36,7 @@ interface ICoreToken {
         uint256 parentId;
     }
     function post(Params calldata p) external returns (uint256 id);
+    function cancel(uint256 id) external;
 }
 
 interface IUniswapV3Factory {

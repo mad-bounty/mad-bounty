@@ -59,9 +59,13 @@ contract BuybackBurner {
 
     function buyback() external {
         require(block.timestamp >= lastBuyback + COOLDOWN, "Cooldown");
-
         uint256 usdcAmt = IGenesisBurner(genesis).forwardBuyback();
         if (usdcAmt == 0) return;
+
+        // Consume the cooldown only when actually buying, and lock it before the swap
+        // (the unguarded external call). forwardBuyback cannot reenter: Genesis holds a
+        // transient reentrancy lock across it, so an empty pull costs no cooldown slot.
+        lastBuyback = block.timestamp;
 
         IUniswapV3Pool pool_ = IUniswapV3Pool(IGenesisBurner(genesis).pool());
 
@@ -90,7 +94,6 @@ contract BuybackBurner {
         uint256 totalBurn = mad.balanceOf(address(this));
         mad.burn(totalBurn);
 
-        lastBuyback = block.timestamp;
         emit Buyback(usdcAmt, totalBurn);
     }
 
