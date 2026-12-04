@@ -1,7 +1,7 @@
 # External AI audit — MAD Bounty v2 scope
 
 Repository: https://github.com/mad-bounty/mad-bounty
-Pinned commit: **TBD** — set after the AUD-2 fix is redeployed to Base Sepolia and the full e2e run passes.
+**Pinned commit: `7d43eae6c018e93d395fd1c3a5fe4213c1823231`** (AUD-2 fail-closed fix + gas clarification)
 Audit that commit only. A different commit means a different contract.
 
 ## In scope (7 files, ~1,730 lines)
@@ -79,7 +79,13 @@ verifier silence pays the worker; reject burns R and D (no REFUND mode); 10% dep
 - Slither: `audit/v2-internal/slither-v2.json` (core+router, 44 results) and `slither-periphery.json`
   (adapters, 57), all dispositioned in REPORT.md §3. A root `slither .` skips `periphery/src/v2`.
 - Mutation: 5/5 killed (REPORT.md §4).
-- Live testnet: 9 contracts on Base Sepolia, Sourcify exact match; e2e log `deployments/e2e-v2.log`.
+- Live testnet (deployed from the pinned commit, block 67327572): core `0xd3A95F016C1f29574CE66ea5fB772E834bBeA1eD`,
+  all 9 contracts Sourcify exact match (runtime + creation), `deployments/base-sepolia-v2-sourcify.json`.
+  e2e `deployments/e2e-v2.log`: 176 pass, 0 fail on the immediate paths; 5 timed paths (expiry, abandon,
+  walk-away, 24h timeout, 24h reject-burn) finish on chain time. Full local run with time warp: 225/225.
+  OnchainCheck was skipped on the live run (fixture not redeployed); it ran live against the previous core
+  and is covered by the periphery suite. The previous core `0xaC38…E099` (pre-fix) is kept for reference in
+  `deployments/base-sepolia-v2-r1-pre-aud2.json`.
 
 ## Reproduce
 

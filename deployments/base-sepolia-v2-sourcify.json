@@ -1,0 +1,56 @@
+{
+  "MADTestToken": {
+    "address": "0x497e2056C21e95f76f215438f4cdC06911b6cac7",
+    "match": "exact_match",
+    "verifiedAt": "2026-12-04T13:08:56Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0x497e2056C21e95f76f215438f4cdC06911b6cac7"
+  },
+  "GenesisSink": {
+    "address": "0xF1D0b8C50404e5d03665B2A4eaF1564ea74011d9",
+    "match": "exact_match",
+    "verifiedAt": "2026-12-04T13:08:57Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0xF1D0b8C50404e5d03665B2A4eaF1564ea74011d9"
+  },
+  "FeeRouter": {
+    "address": "0x404c090727FB4A8Fa8F1D326BE1Bf148ca2c3877",
+    "match": "exact_match",
+    "verifiedAt": "2026-12-04T13:17:54Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0x404c090727FB4A8Fa8F1D326BE1Bf148ca2c3877"
+  },
+  "MADBountyCoreV2": {
+    "address": "0xd3A95F016C1f29574CE66ea5fB772E834bBeA1eD",
+    "match": "exact_match",
+    "verifiedAt": "2026-12-04T13:09:05Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0xd3A95F016C1f29574CE66ea5fB772E834bBeA1eD"
+  },
+  "PanelVerifierV2": {
+    "address": "0x45eb2b87F115B2A88B5Cc9822a394bF5D5296DA3",
+    "match": "exact_match",
+    "verifiedAt": "2026-12-04T13:09:07Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0x45eb2b87F115B2A88B5Cc9822a394bF5D5296DA3"
+  },
+  "OnchainCheckVerifierV2": {
+    "address": "0x6209Cc22A2748BC0BD0bB9Cd27131B67c980294B",
+    "match": "exact_match",
+    "verifiedAt": "2026-12-04T13:09:03Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0x6209Cc22A2748BC0BD0bB9Cd27131B67c980294B"
+  },
+  "HashRevealVerifierV2": {
+    "address": "0xb709e1Dc8EC4A8FF9B690E2bcC1025356C68fCFf",
+    "match": "exact_match",
+    "verifiedAt": "2026-12-04T13:09:03Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0xb709e1Dc8EC4A8FF9B690E2bcC1025356C68fCFf"
+  },
+  "MADReceiptsV2": {
+    "address": "0x07f34C14a6612e4FE22c7EFdF28ACb255c40B8d2",
+    "match": "exact_match",
+    "verifiedAt": "2026-12-04T13:09:04Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0x07f34C14a6612e4FE22c7EFdF28ACb255c40B8d2"
+  },
+  "BountyVaultV2Impl": {
+    "address": "0x0DCbC7a9f555e766439cd9F9Bc4a87f8B72be050",
+    "match": "exact_match",
+    "verifiedAt": "2026-12-04T13:09:04Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0x0DCbC7a9f555e766439cd9F9Bc4a87f8B72be050"
+  }
+}

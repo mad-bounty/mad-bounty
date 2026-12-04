@@ -235,14 +235,15 @@ def preflight(quiet=False):
         if float(out("balance", a, "--ether", "--rpc-url", R)) < NEED["eth"]: print(f"{nm} needs >= {NEED['eth']} ETH"); ok = False
     return ok
 
-def fund():
+def fund(mid_run=False):
     if LOCAL:
         for a in (A, W, V): tx(f"mint 50 USDC (MockUSDC) -> {a[:8]}", AG, USDC, "mint(address,uint256)", a, str(50 * ONE))
         return
-    if bal(A) < NEED["agent_usdc"] and bal(W) > NEED["agent_usdc"] - bal(A) + NEED["worker_usdc"]:
-        tx("worker -> agent USDC top-up", WK, USDC, "transfer(address,uint256)", A, str(NEED["agent_usdc"] - bal(A)))
-    if bal(A) < NEED["agent_usdc"] and bal(V) > 3 * ONE:
-        tx("verifier -> agent USDC top-up", VK, USDC, "transfer(address,uint256)", A, str(min(bal(V) - 2 * ONE, NEED["agent_usdc"] - bal(A))))
+    need_a = NEED["agent_usdc"] if not mid_run else max(10 * ONE, NEED["agent_usdc"] - bal(A))
+    if bal(A) < need_a and bal(W) > need_a - bal(A) + NEED["worker_usdc"]:
+        tx("worker -> agent USDC top-up (mid-run)", WK, USDC, "transfer(address,uint256)", A, str(need_a - bal(A)))
+    if bal(A) < need_a and bal(V) > 3 * ONE:
+        tx("verifier -> agent USDC top-up (mid-run)", VK, USDC, "transfer(address,uint256)", A, str(min(bal(V) - 2 * ONE, need_a - bal(A))))
 
 # ------------------------------------------------------------------------------------------- now
 def now_phase():
@@ -410,6 +411,7 @@ def now_phase():
     check(f"#{i} funder refunded", bal(F) - f0 == ONE)
 
     # ---- 13 postBatch: 3 children, one transferFrom
+    if bal(A) < 10 * ONE: fund(mid_run=True)  # refill if depleted (needs ~20 USDC for the full run)
     pid = u(CORE, "nextParentId()(uint256)"); first_id = u(CORE, "nextId()(uint256)"); a0 = bal(A)
     kids = "[" + ",".join(params(V, spec="0x" + f"{0xb0 + n:02x}" * 32) for n in range(3)) + "]"
     reverts("postBatch child with parentId set", A, CORE, f"postBatch((bytes32),{PT}[])",
