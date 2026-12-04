@@ -72,10 +72,14 @@ burn-to-boost (parked until ~200+ open bounties), emission/β/EpochMinter design
 - **Launch trigger.** The team (treasury) calls `Genesis.arm()` once, attesting the off-chain gate legs (v2 live ≥ 30
   days, no fund-freeze incident, receipts ≥ 95%). After that, anyone may call `Genesis.run()`, which checks the
   on-chain gate (A: `externalFunders ≥ 3` OR B: `externalNetFees ≥ $1,000`; leg C checked off-chain at `arm`) and
-  calls `FeeRouter.launch()` (which itself enforces reserve ≥ $10,000). Never automatic.
+  calls `FeeRouter.launch()` (which itself enforces reserve ≥ $10,000). Never automatic. Before `run()`, anyone
+  calls `Genesis.preStage()` until `preStageDone` (5 transactions): Base caps every transaction at 2^24 gas and
+  growing the oracle to 1,000 observations in one go does not fit.
 - **Pool.** MAD/USDC Uniswap v3, 0.3% fee tier, initialised at p₀. Core position: `reserve / p₀` MAD (5M at a $10k
   reserve) + the whole reserve over [p₀/100, 100·p₀]. Ladder: the rest of the 50M liquidity bucket, single-sided
-  MAD over [p₀, 100·p₀]. Genesis raises the pool's observation cardinality so the buyback TWAP works.
+  MAD over [p₀, 100·p₀], never less than 5M (so above a $90k reserve the core is capped and the extra USDC goes to the
+  buyback). If someone initialises the 0.3% pool at a wrong price before launch, `run()` moves it back to p₀ by
+  selling LP-bucket MAD into it; no other fee tier is ever used.
 - **LP lock.** Genesis holds both LP NFTs forever with no path to remove liquidity; its only LP action is a
   permissionless `collectFees()` that sends trading fees to the **treasury**.
 - **Early users.** `claim()` pays `allocationOf × elapsed / 30 days` (cap 100%); unused cap (`10M − allocationTotal`)

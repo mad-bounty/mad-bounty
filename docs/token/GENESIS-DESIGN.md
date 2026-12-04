@@ -99,3 +99,17 @@ exactInputSingle through SwapRouter02 on `genesis.pool()`'s tier, `mad.burn(mad.
 ## Interfaces (frozen in src/v2/token/interfaces/)
 
 See `src/v2/token/interfaces/`. Lanes import from there only; changing an interface requires orchestrator sign-off.
+
+## As built after review (12-05) — supersedes the tier-scan and position notes above
+
+- **Pool (C-1, M-1):** only the 0.3% tier is used. If it is initialised off p0, `run()` realigns it: Genesis swaps
+  its own LP-bucket MAD with `sqrtPriceLimitX96 = sqrtP0` (`zeroForOne = tick > t0` for both orders). Pre-launch only
+  Genesis holds MAD, so any liquidity in the way is USDC-only and the attacker sells USDC at prices >= p0.
+  The swap callback pays only the pool being realigned, only during that swap. MAD sold is `realignMadSpent`, taken
+  out of the LP bucket. No fallback tiers.
+- **Gas (B3-P1):** `preStage()` (anyone, after arm) creates/initialises the pool and grows cardinality by 200 per
+  call; 5 calls reach 1000. `run()` then costs ~1.2M. Base caps every tx at 2^24 gas.
+- **Positions (H-2):** core MAD capped so the ladder always gets >= MIN_LADDER = 5M; USDC above what the core can
+  pair goes to the burner.
+- **Buyback (C-2, H-1, L-1):** SwapRouter02 7-field ABI; execution bounded by `sqrtPriceLimitX96` at the 30-min TWAP
+  price ±2% (price terms), partial fills allowed, whole USDC balance spent, remainder kept for the next round.
