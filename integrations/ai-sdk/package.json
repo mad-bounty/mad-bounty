@@ -19,7 +19,9 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "vitest run",
+    "build:sdk": "npm --prefix ../../sdk run build",
+    "link:sdk": "node scripts/link-sdk.mjs",
+    "test": "npm run build:sdk && npm run link:sdk && vitest run",
     "typecheck": "tsc --noEmit",
     "gen:abi:v2": "node scripts/gen-v2-abi.mjs",
     "test:live": "npm run build && node --test test/live/live-read.test.mjs"

@@ -1,0 +1,12 @@
+a2bfce6fb8689396dd5f11cfc20f175bf950b8511725d472c43c9b610367db2c  src/v2/FeeRouter.sol
+6e84214471ec2c8ed0db240eb5fcd95458c27be2c394c334103a94acc1e2460a  src/v2/MADBountyCoreV2.sol
+47a993b029f67ce2057268e651bc11cbd933051c52b175045954dfa18e1c3c7b  periphery/src/v2/AdapterBaseV2.sol
+0e92311818899cf4f0e16d54f4fd46dc8b5aba032b5bc7cee49bd9719792395b  periphery/src/v2/HashRevealVerifierV2.sol
+637534db66358ea273a3624ef07faedf95a2f132a88bd5059b59109520e874f2  periphery/src/v2/MADReceiptsV2.sol
+1f690a832e0b2e4133fe23709a17c42d4f83eb86d44fb04f807bc3d2a8c25e94  periphery/src/v2/OnchainCheckVerifierV2.sol
+854c206ff0406fd1a8629677ec9acfaeb090e9074c1322ffeb711fda281ddcc2  periphery/src/v2/PanelVerifierV2.sol
+964e98dd132a9befb39de396261266716cc1bc2a
+# Phase 8 audit — frozen scope digests (authoritative). Line counts: 225+717+80+78+263+102+235 = 1700.
+# src/ and periphery/src/ are byte-identical in 54cc14a..964e98d (git diff --stat = empty).
+# HEAD at audit start: 54cc14a26f5f0820d496f53d4e1d8feb81f4f12a
+# HEAD when the report was written: 964e98ddd... (site-only commit, unrelated workstream)

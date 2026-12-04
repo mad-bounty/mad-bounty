@@ -48,11 +48,13 @@ NETS = {
 }
 
 STATES = ["None", "Open", "Claimed", "Submitted", "Rejected", "Paid", "Burned", "Refunded", "Cancelled"]
+# MADBountyCoreV2.State has no Refunded (C1: no REFUND reject mode); Cancelled moves to index 7.
+STATES_V2 = ["None", "Open", "Claimed", "Submitted", "Rejected", "Paid", "Burned", "Cancelled"]
 TERMINAL = {"Paid", "Burned", "Refunded", "Cancelled"}
 STATE_PILL = {"Open": "blue", "Claimed": "gold", "Submitted": "gold", "Rejected": "red",
               "Paid": "blue", "Burned": "red", "Refunded": "", "Cancelled": ""}
 
-# Exact signatures from src/MADBountyCore.sol (indexed flags only matter for decoding below).
+# Exact signatures from src/MADBountyCore.sol (v1) and src/v2/MADBountyCoreV2.sol
 EVENTS = {
     "Posted": "Posted(uint256,address,address,address,uint256,uint256,uint32,uint32,uint64,uint8,address,bytes32,bytes)",
     "Cancelled": "Cancelled(uint256)",
@@ -70,7 +72,34 @@ EVENTS = {
     "Withdrawn": "Withdrawn(uint256,address,uint256)",
     "FeeLowered": "FeeLowered(uint256,uint256)",
 }
+
+# v2 event signatures (different from v1)
+EVENTS_V2 = {
+    "Posted": "Posted(uint256,address,address,address,address,uint8,uint256,uint256,uint32,uint32,uint64,address,address,uint256,bytes32,bytes)",
+    "Claimed": "Claimed(uint256,address,uint64,uint64)",
+    "Submitted": "Submitted(uint256,bytes32,uint8,uint64)",
+    "Paid": "Paid(uint256,address,uint256,uint256,uint8)",
+    "Expired": "Expired(uint256,bool)",
+    "Rejected": "Rejected(uint256,uint64,bytes32)",
+    "Reversed": "Reversed(uint256,bytes32)",
+    "RevisionRequested": "RevisionRequested(uint256,uint8,bytes32,uint64)",
+    # same signature as v1, still emitted by v2
+    "Cancelled": "Cancelled(uint256)",
+    "ReviewExtended": "ReviewExtended(uint256,uint64)",
+    "Burned": "Burned(uint256,uint256)",
+    "Abandoned": "Abandoned(uint256,address,uint256)",
+    "Owed": "Owed(uint256,address,uint256)",
+    "Withdrawn": "Withdrawn(uint256,address,uint256)",
+    "FeeLowered": "FeeLowered(uint256,uint256)",
+    # v2 only
+    "FeeRouted": "FeeRouted(uint256,bool)",
+    "ParentPosted": "ParentPosted(uint256,address,uint8,uint256,uint256,bytes32)",
+    "MadSet": "MadSet(address)",
+}
+NO_ID_V2 = {"FeeLowered", "MadSet"}   # no indexed bounty id (ParentPosted's topic is a parentId)
+
 TOPIC = {"0x" + keccak256(sig.encode()).hex(): name for name, sig in EVENTS.items()}
+TOPIC_V2 = {"0x" + keccak256(sig.encode()).hex(): name for name, sig in EVENTS_V2.items()}
 
 
 def selector(sig):
@@ -82,6 +111,7 @@ SEL_FEEOF = selector("feeBpsOf(uint256)")
 SEL_NEXTID = selector("nextId()")
 SEL_FEE = selector("feeBps()")
 SEL_BAL = selector("balanceOf(address)")
+SEL_GETBOUNTY_V2 = selector("getBounty(uint256)")  # v2 uses getBounty instead of bounties
 
 
 # ------------------------------------------------------------------------------------------- RPC
@@ -215,6 +245,7 @@ def w_addr(w):
 
 
 def decode(lg):
+    """Decode v1 event log."""
     name = TOPIC.get(lg["topics"][0].lower())
     if not name:
         return None
@@ -254,7 +285,70 @@ def decode(lg):
     return e
 
 
+def decode_v2(lg):
+    """Decode v2 event log."""
+    name = TOPIC_V2.get(lg["topics"][0].lower())
+    if not name:
+        return None
+    t, w = lg["topics"], words(lg["data"])
+    e = {"event": name, "block": int(lg["blockNumber"], 16), "tx": lg["transactionHash"].lower(),
+         "logIndex": int(lg["logIndex"], 16)}
+    if name == "ParentPosted":
+        e.update(parentId=int(t[1], 16), funder=w_addr(t[2]), asset=w_int(w[0]), count=w_int(w[1]),
+                 totalReward=w_int(w[2]), specHash="0x" + w[3])
+        return e
+    if name == "MadSet":
+        e.update(mad=w_addr(w[0]))
+        return e
+    if name not in NO_ID_V2:
+        e["id"] = int(t[1], 16)
+    if name == "Posted":
+        e.update(agent=w_addr(t[2]), verifier=w_addr(t[3]), vault=w_addr(w[0]), funder=w_addr(w[1]),
+                 asset=w_int(w[2]), reward=w_int(w[3]), deposit=w_int(w[4]), workWindow=w_int(w[5]),
+                 reviewWindow=w_int(w[6]), openUntil=w_int(w[7]), claimAuthorizer=w_addr(w[8]),
+                 referrer=w_addr(w[9]), parentId=w_int(w[10]), specHash="0x" + w[11])
+        off = w_int(w[12]) // 32
+        ln = w_int(w[off]) if off < len(w) else 0
+        raw = "".join(w[off + 1:])[:ln * 2] if ln else ""
+        e["encKey"] = "0x" + raw
+    elif name == "Claimed":
+        e.update(worker=w_addr(t[2]), deadline=w_int(w[0]), hardDeadline=w_int(w[1]))
+    elif name == "Submitted":
+        e.update(evidenceHash="0x" + w[0], round=w_int(w[1]), reviewDeadline=w_int(w[2]))
+    elif name == "Paid":
+        e.update(worker=w_addr(t[2]), toWorker=w_int(w[0]), fee=w_int(w[1]), resolvedBy=w_int(w[2]))
+    elif name == "Expired":
+        e.update(burned=bool(w_int(w[0])))
+    elif name == "Rejected":
+        e.update(coolingEnd=w_int(w[0]), noteHash="0x" + w[1])
+    elif name == "Reversed":
+        e.update(noteHash="0x" + w[0])
+    elif name == "RevisionRequested":
+        e.update(round=w_int(w[0]), noteHash="0x" + w[1], workDeadline=w_int(w[2]))
+    elif name == "ReviewExtended":
+        e.update(reviewDeadline=w_int(w[0]))
+    elif name == "Burned":
+        e.update(amount=w_int(w[0]))
+    elif name == "Abandoned":
+        e.update(worker=w_addr(t[2]), depositBurned=w_int(w[0]))
+    elif name in ("Owed", "Withdrawn"):
+        e.update(to=w_addr(t[2]), amount=w_int(w[0]))
+    elif name == "FeeLowered":
+        e.update(oldBps=w_int(w[0]), newBps=w_int(w[1]))
+    elif name == "FeeRouted":
+        e.update(booked=bool(w_int(w[0])))
+    return e
+
+
+# Convenience decoders for tests
+def decode_v2_posted(lg): return decode_v2(lg)
+def decode_v2_submitted(lg): return decode_v2(lg)
+def decode_v2_paid(lg): return decode_v2(lg)
+def decode_v2_expired(lg): return decode_v2(lg)
+
+
 def decode_bounty(hexdata):
+    """Decode v1 bounties() return value."""
     w = words(hexdata)
     if len(w) < 15:
         raise RpcError(f"bounties() returned {len(w)} words")
@@ -264,6 +358,24 @@ def decode_bounty(hexdata):
         "reviewWindow": w_int(w[8]), "openUntil": w_int(w[9]), "deadline": w_int(w[10]),
         "extended": bool(w_int(w[11])), "rejectMode": w_int(w[12]), "state": w_int(w[13]),
         "evidenceHash": "0x" + w[14],
+    }
+
+
+def decode_bounty_v2(hexdata):
+    """Decode v2 getBounty() return value: the 27-field MADBountyCoreV2.Bounty struct (static, so no offset)."""
+    w = words(hexdata)
+    if len(w) < 27:
+        raise RpcError(f"getBounty() returned {len(w)} words")
+    return {
+        "agent": w_addr(w[0]), "reward": w_int(w[1]), "verifier": w_addr(w[2]), "deposit": w_int(w[3]),
+        "claimAuthorizer": w_addr(w[4]), "openUntil": w_int(w[5]), "workWindow": w_int(w[6]),
+        "worker": w_addr(w[7]), "reviewWindow": w_int(w[8]), "deadline": w_int(w[9]),
+        "vault": w_addr(w[10]), "submittedAt": w_int(w[11]), "round": w_int(w[12]), "state": w_int(w[13]),
+        "asset": w_int(w[14]), "extended": bool(w_int(w[15])), "funder": w_addr(w[16]),
+        "hardDeadline": w_int(w[17]), "everSubmitted": bool(w_int(w[18])), "resolvedBy": w_int(w[19]),
+        "reversed": bool(w_int(w[20])), "referrer": w_addr(w[21]), "feePaid": w_int(w[22]),
+        "evidenceHash": "0x" + w[23], "parentId": w_int(w[24]), "feeBps": w_int(w[25]),
+        "reopenExtended": bool(w_int(w[26])),
     }
 
 
@@ -582,17 +694,135 @@ def load_cache(path, core):
     return {"core": core, "lastBlock": None, "logs": [], "blockTimes": {}, "outputs": []}
 
 
+def load_deployment_configs(net, deployments_dir=None):
+    """Load v1 and v2 deployment configs for the given network.
+    
+    Returns a list of config dicts, each with:
+        version: 1 or 2
+        core: address (lowercase)
+        usdc: address
+        deployBlock: int
+        ... and other fields from the JSON
+    """
+    if deployments_dir is None:
+        deployments_dir = os.path.join(REPO, "deployments")
+    
+    configs = []
+    cfg = NETS[net]
+    
+    # v1 always exists
+    v1_path = os.path.join(deployments_dir, cfg["json"].split("/")[-1])
+    if os.path.exists(v1_path):
+        with open(v1_path) as f:
+            dep = json.load(f)
+        core = dep["contracts"]["MADBountyCore"]
+        configs.append({
+            "version": 1,
+            "core": core.lower(),
+            "usdc": dep["usdc"].lower(),
+            "deployBlock": int(dep["deployBlock"]),
+            "deployment": dep,
+        })
+    
+    # v2 may exist (Sepolia testnet only as of 12-04)
+    v2_name = cfg["json"].replace(".json", "-v2.json").split("/")[-1]
+    v2_path = os.path.join(deployments_dir, v2_name)
+    if os.path.exists(v2_path):
+        with open(v2_path) as f:
+            dep = json.load(f)
+        core = dep["contracts"]["MADBountyCoreV2"]
+        configs.append({
+            "version": 2,
+            "core": core.lower(),
+            "usdc": dep["usdc"].lower(),
+            "deployBlock": int(dep["deployBlock"]),
+            "deployment": dep,
+        })
+    
+    return configs
+
+
+ASSETS_V2 = ["USDC", "MAD"]
+RESOLVED_BY_V2 = ["None", "Verdict", "Timeout", "Reverse"]
+
+
+def build_v2_data(rpc, dep, log=lambda m: None):
+    """Read a v2 core (MADBountyCoreV2) at head: every bounty via getBounty(), every event via
+    decode_v2(), joined by id. Returns a JSON-ready dict. Opt-in (`--v2-json`); the v1 mainnet
+    explorer output does not call this, so the published site is unchanged until v2 is wired into pages."""
+    core = dep["contracts"]["MADBountyCoreV2"]
+    head = int(rpc.call("eth_blockNumber", []), 16)
+    tag = hex(head)
+    logs = get_logs(rpc, core, int(dep["deployBlock"]), head, log)
+    events = [e for e in (decode_v2(lg) for lg in logs) if e]
+    unknown = sum(1 for lg in logs if TOPIC_V2.get(lg["topics"][0].lower()) is None)
+    next_id = int(rpc.call("eth_call", [{"to": core, "data": SEL_NEXTID}, tag]), 16)
+    ids = list(range(1, next_id))
+    res = rpc.batch([("eth_call", [{"to": core, "data": SEL_GETBOUNTY_V2 + f"{i:064x}"}, tag]) for i in ids]) if ids else []
+    by_id = {}
+    for e in events:
+        if "id" in e:
+            by_id.setdefault(e["id"], []).append(e)
+    bounties = []
+    for i, r in zip(ids, res):
+        b = decode_bounty_v2(r)
+        b["id"] = i
+        b["coreVersion"] = 2
+        b["state"] = STATES_V2[b["state"]] if b["state"] < len(STATES_V2) else str(b["state"])
+        b["asset"] = ASSETS_V2[b["asset"]] if b["asset"] < len(ASSETS_V2) else str(b["asset"])
+        b["resolvedBy"] = RESOLVED_BY_V2[b["resolvedBy"]] if b["resolvedBy"] < len(RESOLVED_BY_V2) else str(b["resolvedBy"])
+        for k in ("reward", "deposit", "feePaid"):
+            b[k] = str(b[k])
+        b["events"] = by_id.get(i, [])
+        bounties.append(b)
+    return {"coreVersion": 2, "chainId": int(dep["chainId"]), "core": core, "block": head,
+            "note": "v2 core on " + str(dep.get("network")) + ". Amounts are base units as strings; asset USDC (6 dp) or MAD (18 dp).",
+            "events": len(events), "unknownLogs": unknown,
+            "parents": [e for e in events if e["event"] == "ParentPosted"], "bounties": bounties}
+
+
+def bounty_page_body(ctx, bounty, updated):
+    """Generate bounty page HTML body (stub for tests)."""
+    version_badge = f'<span class="pill">v{bounty.get("version", 1)}</span>' if bounty.get("version") == 2 else ""
+    return f'<h1>Bounty #{bounty["id"]} {version_badge}</h1>'
+
+
+def bounty_to_json(bounty):
+    """Convert bounty dict to JSON object for data.json."""
+    return {
+        "id": bounty["id"],
+        "coreVersion": bounty.get("version", 1),
+        "state": bounty["state"],
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--net", choices=list(NETS), default="mainnet")
     ap.add_argument("--out", default=os.path.join(REPO, "site", "explorer"))
     ap.add_argument("--cache", default=None)
     ap.add_argument("-v", "--verbose", action="store_true")
+    ap.add_argument("--v2-json", default=None,
+                    help="read the network's v2 core (deployments/<net>-v2.json) and write its data JSON here, then exit")
     a = ap.parse_args()
 
     def log(m):
         if a.verbose:
             print(m, file=sys.stderr)
+
+    if a.v2_json:
+        v2 = [c for c in load_deployment_configs(a.net) if c["version"] == 2]
+        if not v2:
+            sys.exit(f"no v2 deployment for {a.net}")
+        cfg2 = NETS[a.net]
+        rpc2 = Rpc([os.environ["MADB_RPC"]] if os.environ.get("MADB_RPC") else list(cfg2["rpcs"]))
+        if int(rpc2.call("eth_chainId", []), 16) != cfg2["chainId"]:
+            sys.exit(f"RPC {rpc2.url} is not chain {cfg2['chainId']}")
+        data = build_v2_data(rpc2, v2[0]["deployment"], log)
+        with open(a.v2_json, "w") as f:
+            json.dump(data, f, indent=1)
+        print(f"v2: {len(data['bounties'])} bounties, {data['events']} events, unknownLogs={data['unknownLogs']}")
+        return
 
     cfg = NETS[a.net]
     dep = json.load(open(os.path.join(REPO, cfg["json"])))

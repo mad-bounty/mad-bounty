@@ -1,0 +1,423 @@
+Compiling 60 files with Solc 0.8.34
+Solc 0.8.34 finished in 208.91s
+Compiler run successful with warnings:
+Warning (5667): Unused function parameter. Remove or comment out the variable name to silence this warning.
+   --> test/v2/FeeRouter.t.sol:249:44:
+    |
+249 |     function settle(uint256 a, uint256 rw, uint256 s, uint256 q) external {
+    |                                            ^^^^^^^^^
+
+
+Ran 4 tests for test/v2/GameTheory.t.sol:GameTheoryTest
+[PASS] test_claimAuthorizer_blocksStrangerGrief() (gas: 281284)
+[PASS] test_grief_junkSubmission_costsPosterR_griefersD() (gas: 353124)
+[PASS] test_posterIndifferent_acceptVsReject() (gas: 644725)
+[PASS] test_silencePaysJunk() (gas: 345659)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 10.91ms (8.53ms CPU time)
+
+Ran 9 tests for test/MADBounty.t.sol:MADBountyTest
+[PASS] test_abandon_reopens_depositBurned() (gas: 314845)
+[PASS] test_accept_paysWorker_returnsBond() (gas: 329214)
+[PASS] test_agentCannotSwapEvidence_sigBoundToEvidence() (gas: 475321)
+[PASS] test_depositShrinksWithReputation() (gas: 2850299)
+[PASS] test_expiredUnclaimed_refundsAgent() (gas: 242353)
+[PASS] test_rejectReversal_inCoolingWindow_pays() (gas: 344624)
+[PASS] test_reject_burnsEverything_agentGetsNothingBack() (gas: 377252)
+[PASS] test_verifierSilence_paysWorker() (gas: 319859)
+[PASS] test_wrongSigner_reverts() (gas: 287418)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 14.99ms (13.40ms CPU time)
+
+Ran 3 tests for test/v2/CodeSizeV2.t.sol:CodeSizeV2Test
+[PASS] test_initcodeUnderEIP3860() (gas: 7326)
+[PASS] test_runtimeUnderEIP170() (gas: 5275545)
+[PASS] test_selfDescriptionKept() (gas: 6545093)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 18.01ms (17.15ms CPU time)
+
+Ran 13 tests for test/v2/review2/CrossCheck2.t.sol:CrossCheck2
+[PASS] test_F2_1_INFO_correctLateRevealMayWinRace() (gas: 1343334)
+[PASS] test_F2_2_FIXED_reopenExtensionGrantedOnce() (gas: 620614)
+[PASS] test_F2_2b_FIXED_permissionlessExpiryAfterOneExtension() (gas: 578582)
+[PASS] test_F2_4_FIXED_groupedViewEnumeratesBatchChildren() (gas: 631344)
+[PASS] test_OK_abandonAndReverseReceiptsCursorNoDoubleCount() (gas: 2674603)
+[PASS] test_OK_batchSigIntegrityAndDomainIsolation() (gas: 6140565)
+[PASS] test_OK_coldFeePendingBlocksSunsetAndSyncPreservesBacking() (gas: 776254)
+[PASS] test_OK_madBurnFailureOnAbandonRecoverable() (gas: 564975)
+[PASS] test_OK_madCapsReferrerAndMixedBatch() (gas: 342847)
+[PASS] test_OK_madFailureAndReceiptsSeparated() (gas: 2241885)
+[PASS] test_OK_madSetOnceDeployerOnlyAndPreSetRefused() (gas: 77085)
+[PASS] test_OK_panelBackupLadderResetsFromStoredSubmissionTimestamp() (gas: 2513798)
+[PASS] test_OK_panelStaleRoundBackupSigDeadAfterRevision() (gas: 2666181)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 30.11ms (23.57ms CPU time)
+
+Ran 6 tests for test/v2/DeployV2.t.sol:DeployV2Test
+[PASS] test_deploy_addressesAndWiring() (gas: 38197)
+[PASS] test_deploy_deployerHasNoPowerLeft() (gas: 25364)
+[PASS] test_deploy_guards() (gas: 14892915)
+[PASS] test_smoke_madBounty_feeBurns() (gas: 460694)
+[PASS] test_smoke_panelAdapterAcceptsConfig() (gas: 411394)
+[PASS] test_smoke_usdcAccept_routesFee_and_referral() (gas: 606505)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 29.59ms (13.08ms CPU time)
+
+Ran 4 tests for test/v2/review2/Completion.t.sol:Completion
+[PASS] test_OK_lowGasTimeoutIsAtomicAndKeeperCanComplete() (gas: 735731)
+[PASS] test_OK_madFeeAndUnpaidUSDCOutcomesNeverAddUSDCWeight() (gas: 3167470)
+[PASS] test_OK_outsiderFinalizesRejectAndExpiredWithoutRouterHook() (gas: 728110)
+[PASS] test_OK_receiptsWeightActualFunderNotPosterOrVerifier() (gas: 2610060)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 17.06ms (7.53ms CPU time)
+
+Ran 3 tests for test/v2/IntegrationV2.t.sol:IntegrationV2Test
+[PASS] test_E2E_allPaths_routerAndReceipts() (gas: 6293772)
+[PASS] test_E2E_launchPath() (gas: 2061845)
+[PASS] test_E2E_sunsetPath() (gas: 1348938)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 77.79ms (67.84ms CPU time)
+
+Ran 17 tests for test/v2/review1/CrossCheck1.t.sol:CrossCheck1
+[PASS] test_F1_FIXED_fundPostSigBoundToFunder() (gas: 737216)
+[PASS] test_F2_FIXED_staleAcceptSigStaysDeadAcrossClaims() (gas: 583953)
+[PASS] test_F3_SPEC_attachChildMustMatchParentReferrer() (gas: 616701)
+[PASS] test_F4_FIXED_parentGateReadsPaidNotPosted() (gas: 5795735)
+[PASS] test_F5_D1_expiryBurnsOnlyIfNobodyClaimsReopened() (gas: 531923)
+[PASS] test_F5_FIXED_reopenedBountyStaysClaimablePastOpenUntil() (gas: 579259)
+[PASS] test_F6_FIXED_phaseChangeBlockedWhileFeePending() (gas: 831820)
+[PASS] test_F7_INFO_extendReviewOutrunsHardDeadline() (gas: 460779)
+[PASS] test_OK_mixedConservation_and_receiptsNoDoubleCount() (gas: 3319073)
+[PASS] test_REG_H1_noCancelOrRefundAfterSubmit() (gas: 439439)
+[PASS] test_REG_H2_submittedAtStoredAcrossExtension() (gas: 369995)
+[PASS] test_REG_H3_revisionAfterDeadlineReverts() (gas: 574554)
+[PASS] test_REG_H4_starvedCallerRevertsOrBooks() (gas: 21914777)
+[PASS] test_REG_L2_roundInTypehash() (gas: 373970)
+[PASS] test_REG_M5_threeRevisionsMax() (gas: 375952)
+[PASS] test_REG_S1_walkAwayBurnsDReopens() (gas: 544666)
+[PASS] test_REG_S2_resolvedBy() (gas: 1315552)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 116.30ms (110.92ms CPU time)
+
+Ran 3 tests for test/redo/rt2/RT2.t.sol:RT2_SubmittedAt
+[PASS] test_RT2_A1_first_round_is_fine() (gas: 408278)
+[PASS] test_RT2_A2_round2_stale_extended_instant_reject() (gas: 415910)
+[PASS] test_RT2_A3_fallback_ladder_preempted() (gas: 449839)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 3.86ms (2.27ms CPU time)
+
+Ran 18 tests for test/redo/judge/ReExecJudge.t.sol:ReExecJudgeTest
+[PASS] test_bad_reveal_and_double_reveal_revert() (gas: 716462)
+[PASS] test_challenge_is_always_cheaper_than_the_lie_it_punishes() (gas: 4210228)
+[PASS] test_gas_per_path() (gas: 1310253)
+[PASS] test_honest_proposer_survives_a_wrong_challenge() (gas: 1012865)
+[PASS] test_honest_proposer_wins_undisputed() (gas: 696200)
+[PASS] test_identical_commitment_is_agreement_not_a_dispute() (gas: 534688)
+[PASS] test_interested_party_cannot_sit_on_the_panel() (gas: 641604)
+[PASS] test_lie_is_unprofitable_and_truth_is_profitable_at_every_size() (gas: 5097396)
+[PASS] test_lie_then_burn_means_the_worker_gets_nothing() (gas: 967277)
+[PASS] test_lying_proposer_loses_its_bond() (gas: 1017362)
+[PASS] test_no_quorum_voids_and_then_silence_pays_the_worker() (gas: 878393)
+[PASS] test_nobody_proposes_so_timeout_still_pays_the_worker() (gas: 433969)
+[PASS] test_proposal_after_cutoff_reverts() (gas: 419604)
+[PASS] test_proposer_cannot_challenge_itself() (gas: 532281)
+[PASS] test_seats_cannot_reveal_before_the_commit_phase_closes() (gas: 681256)
+[PASS] test_stale_round_voids_after_core_deadline_then_timeout_pays() (gas: 671294)
+[PASS] test_tie_voids_without_slashing() (gas: 831730)
+[PASS] test_unstaked_address_cannot_take_a_seat() (gas: 631025)
+Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 118.01ms (113.61ms CPU time)
+
+Ran 25 tests for test/MADBountyCore.t.sol:MADBountyCoreTest
+[PASS] testFuzz_conservation(uint96,uint96,uint8) (runs: 256, μ: 367207, ~: 367597)
+[PASS] testFuzz_feeNeverExceedsLocked(uint96,uint16) (runs: 256, μ: 360196, ~: 360595)
+[PASS] test_T6_blacklistedAgent_refundModeCreditsOwed() (gas: 420922)
+[PASS] test_T6_blacklistedTreasury_doesNotBlockWorker() (gas: 395761)
+[PASS] test_T6_blacklistedWorker_creditsOwed_notStuck() (gas: 402942)
+[PASS] test_T7_frozenVault_isolatedToOneBounty() (gas: 711517)
+[PASS] test_abandon_burnsDeposit_reopens_thenCancel() (gas: 303730)
+[PASS] test_accept_paysWorker_5pctFee() (gas: 364163)
+[PASS] test_cancelOnlyWhenOpen() (gas: 300689)
+[PASS] test_claimAuthorizer() (gas: 357438)
+[PASS] test_extendReviewOnce() (gas: 356557)
+[PASS] test_feeLockedAtPost() (gas: 635312)
+[PASS] test_feeStartsAtMax() (gas: 9393)
+[PASS] test_lateVerdictRejected_afterReview() (gas: 331074)
+[PASS] test_lowerFee_onlyTreasury_onlyDown() (gas: 37203)
+[PASS] test_noReverseAfterCooling() (gas: 336323)
+[PASS] test_paramBounds() (gas: 52187)
+[PASS] test_refundExpired_unclaimed() (gas: 249779)
+[PASS] test_rejectBurnMode_burnsRewardAndDeposit() (gas: 359469)
+[PASS] test_rejectRefundMode_refundsAgent_burnsDeposit() (gas: 359420)
+[PASS] test_reverseDirect_onlyVerifier() (gas: 359736)
+[PASS] test_reverseInCooling_needsReverseIntent() (gas: 386205)
+[PASS] test_sigBinding_signer_evidence_worker_intent() (gas: 387082)
+[PASS] test_silencePaysWorker() (gas: 349407)
+[PASS] test_zeroFeePaysWorkerAll() (gas: 310764)
+Suite result: ok. 25 passed; 0 failed; 0 skipped; finished in 455.77ms (653.29ms CPU time)
+
+Ran 18 tests for test/redo/R2ContractSurface.t.sol:R2ContractSurfaceTest
+[PASS] test_R2_01_selfDeal_oneTx_netCostIsJustFee() (gas: 901732)
+[PASS] test_R2_01b_selfDeal_minReward_isGasDominated() (gas: 849755)
+[PASS] test_R2_01c_selfDeal_verifierIsPosterEOA_workerSeparate() (gas: 365571)
+[PASS] test_R2_02_postCancel_isFeeFree() (gas: 772894)
+[PASS] test_R2_02b_postCancel_minSize() (gas: 251740)
+[PASS] test_R2_03_timeoutPays_afterWaitingReviewWindow() (gas: 365893)
+[PASS] test_R2_04a_rejectBurn_costsRewardPlusDeposit() (gas: 371070)
+[PASS] test_R2_04b_rejectRefund_agentVerifier_costsOnlyDeposit() (gas: 373887)
+[PASS] test_R2_05_reverseAfterReject_emitsPaid() (gas: 379766)
+[PASS] test_R2_06_bondGate_blocksUnbonded_claim_and_allowsBonded() (gas: 1410300)
+[PASS] test_R2_06b_gate_mustPollCoreState_index13() (gas: 1440092)
+[PASS] test_R2_07_adapterVerifier_canRouteValueOnSettle() (gas: 677884)
+[PASS] test_R2_07b_timeoutBypassesAdapterHook() (gas: 589268)
+[PASS] test_R2_08_feeObservation_perBounty() (gas: 3198668)
+[PASS] test_R2_09_feePerGas_atMinAndMaxReward() (gas: 1692046)
+[PASS] test_R2_10_selfDeal_burnLeaksMostValue() (gas: 1174113)
+[PASS] test_R2_11_costPerIssuanceEvent() (gas: 1396700)
+[PASS] test_R2_12_contractTreasuryGetsNoCallback() (gas: 3141753)
+Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 21.59ms (18.76ms CPU time)
+
+Ran 17 tests for test/v2/FeeRouter.t.sol:FeeRouterTest
+[PASS] testFuzz_conservation(uint96[8],uint8) (runs: 256, μ: 714672, ~: 721765)
+[PASS] test_allocationCap() (gas: 37305273)
+[PASS] test_gateCounters() (gas: 396479)
+[PASS] test_launchBlockedBelowTarget() (gas: 305944)
+[PASS] test_launch_atTarget_thenOpsAndBuyback() (gas: 17254304)
+[PASS] test_noSunsetAfterLaunch() (gas: 17138342)
+[PASS] test_noUsdcBackToFunder_fullFeeToReserve_preLaunch() (gas: 304734)
+[PASS] test_noVerifierSubsidyInV2() (gas: 300456)
+[PASS] test_onFee_requiresBacking() (gas: 27855)
+[PASS] test_referral_paysOnce_andExcludesCash() (gas: 339142)
+[PASS] test_selfDealer_breaksEvenAtP0_neverProfits() (gas: 9622416)
+[PASS] test_selfReferral_paysNothing() (gas: 298732)
+[PASS] test_setOnce_and_access() (gas: 22864)
+[PASS] test_sunset_afterwards_feesGoToOps_noAllocation() (gas: 322881)
+[PASS] test_sunset_tooEarly_thenRefundsAtP0() (gas: 399218)
+[PASS] test_sync() (gas: 73539)
+[PASS] test_team_noAllocation_noGate() (gas: 189886)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 707.98ms (927.91ms CPU time)
+
+Ran 65 tests for test/v2/CoreV2.t.sol:CoreV2Test
+[PASS] testFuzz_acceptConservation(uint96,uint16,uint16,bool) (runs: 256, μ: 655407, ~: 671981)
+[PASS] testFuzz_rejectBurnsExactly(uint96,uint96) (runs: 256, μ: 473833, ~: 473881)
+[PASS] test_C10_madAccept_feeBurned_noRouterCall() (gas: 516079)
+[PASS] test_C10_madBurnFails_owedThenRetryBurn() (gas: 511174)
+[PASS] test_C10_madReject_burnsRandD_abandonBurnsD() (gas: 557262)
+[PASS] test_C11_H4_callerGasCannotSkipBooking_noReferrer() (gas: 5176835)
+[PASS] test_C11_H4_callerGasCannotSkipBooking_withReferrer() (gas: 3754576)
+[PASS] test_C11_bookFee_revertingRouterStaysRetryable() (gas: 560226)
+[PASS] test_C11_realRouter_coldBooking_recoverableViaBookFee() (gas: 846420)
+[PASS] test_C11_routerBlacklisted_feeOwed_retryFee_books() (gas: 704697)
+[PASS] test_C11_routerRevert_or_gasBomb_neverBlocksSettlement() (gas: 6625271)
+[PASS] test_C11_settlementOrder_and_gasCap() (gas: 6058060)
+[PASS] test_C12_postFor_funderAsReferrer_earnsNothing() (gas: 1306889)
+[PASS] test_C12_referral10pct_onlyIfNotFunder_onlyOnPaid() (gas: 2320214)
+[PASS] test_C1_reject_coolingThenBurnsRandD_noFee_noRefund() (gas: 499792)
+[PASS] test_C2_feeZero_paysFullReward_noRouterBooking() (gas: 429318)
+[PASS] test_C2_lowerFee_onlyAdmin_strictlyDown_lockedPerBounty() (gas: 1037731)
+[PASS] test_C3_depositFloor10pct_noDollarFloor_ceilRounding() (gas: 670200)
+[PASS] test_C4_hardDeadline_capsSchedule() (gas: 961543)
+[PASS] test_C4_maxThreeRevisions() (gas: 484754)
+[PASS] test_C4_requestRevisionWithSig_roundBound() (gas: 774527)
+[PASS] test_C4_revisionGuards() (gas: 668924)
+[PASS] test_C4_revision_freshWorkWindow_roundStored_resubmit() (gas: 693167)
+[PASS] test_C5_abandonFirstRound_burnsD_reopens_cancelStillAllowed() (gas: 537828)
+[PASS] test_C5_abandonRevision_burnsD_reopens_funderCannotRecoverR() (gas: 831966)
+[PASS] test_C5_cancel_onlyOpen_neverSubmitted_paysFunder() (gas: 672142)
+[PASS] test_C5_refundExpired_paysFunderOnlyIfNeverSubmitted() (gas: 794251)
+[PASS] test_C6_storedFacts() (gas: 392681)
+[PASS] test_C7_postFor_erc1271Funder() (gas: 707876)
+[PASS] test_C7_postFor_funderPays_posterIsAgent_allocationAndRefundToFunder() (gas: 1271933)
+[PASS] test_C7_postFor_sigGuards() (gas: 583905)
+[PASS] test_C8_adapterOfThisCoreNeedsVerifierInit() (gas: 100939)
+[PASS] test_C8_foreignCoreAdapter_reverts_ownAdapterGetsHook() (gas: 1117178)
+[PASS] test_C9_attachChildViaPost_refused() (gas: 740483)
+[PASS] test_C9_batchChildPostedEventCarriesParentId() (gas: 619002)
+[PASS] test_C9_batchHomogeneity() (gas: 1157214)
+[PASS] test_C9_batchLimits_andMaxBatchGas() (gas: 39848584)
+[PASS] test_C9_childrenSettleIndependently() (gas: 1818026)
+[PASS] test_C9_postBatchFor_funderSigned() (gas: 1169158)
+[PASS] test_C9_postBatch_oneTransferFrom_eachChildVaulted() (gas: 1581290)
+[PASS] test_D5_extendedResetPerClaim_roundMonotonic() (gas: 613166)
+[PASS] test_G2_setMad_onlyDeployer_once_mustMatchGenesis() (gas: 71371)
+[PASS] test_G3_madCaps_andNoReferrer() (gas: 432806)
+[PASS] test_INFO_routerOnFeeGas() (gas: 336226)
+[PASS] test_accept_bySig_paysWorker_routesFeeToRouter_booked() (gas: 708781)
+[PASS] test_accept_directSettle_onlyVerifier() (gas: 665458)
+[PASS] test_claimAuthorizer_sigRequired_singleUse_deadline() (gas: 638432)
+[PASS] test_claim_nonexistent_and_submitByStranger() (gas: 438337)
+[PASS] test_constructor_guards() (gas: 679481)
+[PASS] test_domainSeparator_nameMADBounty_version2() (gas: 7860)
+[PASS] test_extendReview_onceByAgentOrVerifier() (gas: 644324)
+[PASS] test_onPostHook_cannotReenterCore() (gas: 405392)
+[PASS] test_owed_burnBlocked_retryBurn_and_BURNcannotWithdraw() (gas: 570946)
+[PASS] test_owed_funderBlacklisted_onCancel() (gas: 443365)
+[PASS] test_owed_workerBlacklisted_withdrawLater() (gas: 697062)
+[PASS] test_params_bounds() (gas: 461481)
+[PASS] test_payOnTimeout_silencePaysWorker_resolvedByTimeout() (gas: 687432)
+[PASS] test_post_storesEverything() (gas: 427485)
+[PASS] test_reverseWithSig_and_afterCooling_reverts() (gas: 732580)
+[PASS] test_reverse_withinCooling_paysWorker_resolvedByReverse() (gas: 686997)
+[PASS] test_selfDescription_and_constants() (gas: 360184)
+[PASS] test_sig_domainBound_crossCoreReplayFails() (gas: 5561204)
+[PASS] test_sig_erc1271Verifier() (gas: 825727)
+[PASS] test_sig_verdictBindsWorkerEvidenceAcceptNote() (gas: 517230)
+[PASS] test_teamFunder_noAllocation() (gas: 454555)
+Suite result: ok. 65 passed; 0 failed; 0 skipped; finished in 798.52ms (1.04s CPU time)
+
+Ran 1 test for test/redo/rt2/RT2.t.sol:RT2_FeeDiscount
+[PASS] test_RT2_C1_underflow_at_low_fee() (gas: 9562)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 328.95µs (80.51µs CPU time)
+
+Ran 2 tests for test/redo/rt2/RT2.t.sol:RT2_FeeSink
+[PASS] test_RT2_B1_caller_starves_sink_and_loses_credit() (gas: 752867)
+[PASS] test_RT2_B2_reverting_sink_is_swallowed() (gas: 251724)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 707.16µs (471.65µs CPU time)
+
+Ran 1 test for test/redo/rt3/Rt3KitCost.t.sol:Rt3KitCostTest
+[PASS] test_rt3_full_kit_deploy_gas() (gas: 7726894)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 867.09ms (624.25ms CPU time)
+
+Ran 4 tests for test/TokenBondGate.t.sol:TokenBondGateTest
+[PASS] test_G1_unbondedWorkerCannotClaim() (gas: 323243)
+[PASS] test_G2_bondedWorkerClaims_andBondIsLocked() (gas: 415242)
+[PASS] test_G3_lockIsNotTransferable() (gas: 351902)
+[PASS] test_G4_paidReleases_rejectSlashes() (gas: 889011)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 8.18ms (5.86ms CPU time)
+
+Ran 3 tests for test/TokenFarmAttacks.t.sol:TokenFarmAttacksTest
+[PASS] test_T1_atomicWashLoop_manufacturesSettledBounties() (gas: 3143442)
+[PASS] test_T2_postCancel_mintsEscrowVolumeForFree() (gas: 1078204)
+[PASS] test_T3_flatPerBountyMintIsCheapestAtTheFloor() (gas: 1003677)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 10.17ms (8.75ms CPU time)
+
+Ran 6 tests for test/Attacks.t.sol:AttacksTest
+[PASS] test_A1_claimLock_nowCostsGriefer() (gas: 396837)
+[PASS] test_A2_gasGriefPayOnTimeout() (gas: 67127401)
+[PASS] test_A3_permissiveVerifier_raceToSettle() (gas: 416219)
+[PASS] test_A4_acceptSigCannotFlipReject() (gas: 347867)
+[PASS] test_A5_spiteCostsAgentP() (gas: 348974)
+[PASS] test_A6_refundModeSelfVerifier_agentKeepsReward() (gas: 347022)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 1.67s (1.67s CPU time)
+
+Ran 4 tests for test/redo/R2LiveFork.t.sol:R2LiveForkTest
+[PASS] test_live_bondGate_blocksUnbonded() (gas: 1354186)
+[PASS] test_live_constants() (gas: 15839)
+[PASS] test_live_oneTx_selfDeal() (gas: 975089)
+[PASS] test_live_postCancel_isFree() (gas: 899884)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 1.89s (3.35s CPU time)
+
+Ran 3 tests for test/redo/rt3/Rt3ForkCopy.t.sol:Rt3ForkCopyTest
+[PASS] test_rt3_claimAuthorizer_reads_canonical_receipts() (gas: 74173)
+[PASS] test_rt3_fork_imports_canonical_reputation() (gas: 4793895)
+[PASS] test_rt3_mad0_full_cycle_cost() (gas: 3169282)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 28.98s (29.58s CPU time)
+
+Ran 2 tests for test/v2/CoreV2.t.sol:CoreV2Invariant
+[PASS] invariant_conservationPerVault_global() (runs: 48, calls: 9600, reverts: 0)
+
+╭---------------+-------------------+-------+---------+----------╮
+| Contract      | Selector          | Calls | Reverts | Discards |
++================================================================+
+| CoreV2Handler | cancelOrExpire    | 1169  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | claim             | 1180  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | post              | 1242  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | reverseOrFinalize | 1241  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | settle            | 1180  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | submit            | 1208  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | timeout           | 1180  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | warp              | 1200  | 0       | 0        |
+╰---------------+-------------------+-------+---------+----------╯
+
+[PASS] invariant_everyDeliveredFeeBooked() (runs: 48, calls: 9600, reverts: 0)
+
+╭---------------+-------------------+-------+---------+----------╮
+| Contract      | Selector          | Calls | Reverts | Discards |
++================================================================+
+| CoreV2Handler | cancelOrExpire    | 1148  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | claim             | 1234  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | post              | 1207  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | reverseOrFinalize | 1179  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | settle            | 1214  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | submit            | 1194  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | timeout           | 1212  | 0       | 0        |
+|---------------+-------------------+-------+---------+----------|
+| CoreV2Handler | warp              | 1212  | 0       | 0        |
+╰---------------+-------------------+-------+---------+----------╯
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 30.16s (34.31s CPU time)
+
+Ran 3 tests for test/v2/FeeRouter.t.sol:FeeRouterInvariant
+[PASS] invariant_balanceEqualsObligations() (runs: 256, calls: 128000, reverts: 0)
+
+╭------------------+-----------+-------+---------+----------╮
+| Contract         | Selector  | Calls | Reverts | Discards |
++===========================================================+
+| FeeRouterHandler | buyback   | 15788 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | claimOps  | 16055 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | claimRef  | 15911 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | refund    | 15919 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | settle    | 16155 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | stray     | 16058 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | tryLaunch | 16040 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | trySunset | 16074 | 0       | 0        |
+╰------------------+-----------+-------+---------+----------╯
+
+[PASS] invariant_campaignNotVacuous() (runs: 256, calls: 128000, reverts: 0)
+
+╭------------------+-----------+-------+---------+----------╮
+| Contract         | Selector  | Calls | Reverts | Discards |
++===========================================================+
+| FeeRouterHandler | buyback   | 16030 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | claimOps  | 15879 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | claimRef  | 16152 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | refund    | 15835 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | settle    | 16080 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | stray     | 15848 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | tryLaunch | 16114 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | trySunset | 16062 | 0       | 0        |
+╰------------------+-----------+-------+---------+----------╯
+
+[PASS] invariant_reserveBacksAllocation() (runs: 256, calls: 128000, reverts: 0)
+
+╭------------------+-----------+-------+---------+----------╮
+| Contract         | Selector  | Calls | Reverts | Discards |
++===========================================================+
+| FeeRouterHandler | buyback   | 15911 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | claimOps  | 15868 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | claimRef  | 16069 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | refund    | 16001 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | settle    | 15877 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | stray     | 16213 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | tryLaunch | 16091 | 0       | 0        |
+|------------------+-----------+-------+---------+----------|
+| FeeRouterHandler | trySunset | 15970 | 0       | 0        |
+╰------------------+-----------+-------+---------+----------╯
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 46.16s (91.06s CPU time)
+
+Ran 24 test suites in 46.19s (112.16s CPU time): 234 tests passed, 0 failed, 0 skipped (234 total tests)
+EXIT=0

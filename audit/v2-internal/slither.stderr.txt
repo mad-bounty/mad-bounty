@@ -1,0 +1,415 @@
+Impossible to generate IR for MADBountyCore._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#40-48):
+ 'NoneType' object has no attribute 'parameters'
+Impossible to generate IR for MADBountyCore._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#50-52):
+ 'NoneType' object has no attribute 'parameters'
+Impossible to generate IR for MADBountyCore._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#58-60):
+ 'NoneType' object has no attribute 'parameters'
+Impossible to generate IR for MADBountyCoreV2._nonReentrantBefore (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#40-48):
+ 'NoneType' object has no attribute 'parameters'
+Impossible to generate IR for MADBountyCoreV2._nonReentrantAfter (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#50-52):
+ 'NoneType' object has no attribute 'parameters'
+Impossible to generate IR for MADBountyCoreV2._reentrancyGuardEntered (lib/openzeppelin-contracts/contracts/utils/ReentrancyGuardTransient.sol#58-60):
+ 'NoneType' object has no attribute 'parameters'
+
+Detector: arbitrary-send-erc20
+MADBountyCore._pull(address,address,uint256) (src/MADBountyCore.sol#404-409) uses arbitrary from in transferFrom: ! usdc.transferFrom(from,to,amt) (src/MADBountyCore.sol#407)
+MADBountyCoreV2._pull(address,address,address,uint256) (src/v2/MADBountyCoreV2.sol#692-697) uses arbitrary from in transferFrom: ! IERC20V2(token).transferFrom(from,to,amt) (src/v2/MADBountyCoreV2.sol#695)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#arbitrary-from-in-transferfrom
+
+Detector: uninitialized-state
+MADBountyCore.bounties (src/MADBountyCore.sol#124) is never initialized. It is used in:
+	- MADBountyCore.post(MADBountyCore.Params) (src/MADBountyCore.sol#183-200)
+	- MADBountyCore.cancel(uint256) (src/MADBountyCore.sol#202-209)
+	- MADBountyCore.refundExpired(uint256) (src/MADBountyCore.sol#212-219)
+	- MADBountyCore.extendReview(uint256) (src/MADBountyCore.sol#222-230)
+	- MADBountyCore.claim(uint256,uint256,bytes) (src/MADBountyCore.sol#234-250)
+	- MADBountyCore.submit(uint256,bytes32) (src/MADBountyCore.sol#252-261)
+	- MADBountyCore.reclaimAbandoned(uint256) (src/MADBountyCore.sol#264-273)
+	- MADBountyCore.settle(uint256,bool) (src/MADBountyCore.sol#278-281)
+	- MADBountyCore.settleWithSig(uint256,bool,bytes) (src/MADBountyCore.sol#284-289)
+	- MADBountyCore.reverse(uint256) (src/MADBountyCore.sol#292-295)
+	- MADBountyCore.reverseWithSig(uint256,bytes) (src/MADBountyCore.sol#297-302)
+	- MADBountyCore.payOnTimeout(uint256) (src/MADBountyCore.sol#305-310)
+	- MADBountyCore.finalizeReject(uint256) (src/MADBountyCore.sol#313-328)
+	- MADBountyCore.withdraw(uint256) (src/MADBountyCore.sol#330-336)
+	- MADBountyCore.retryBurn(uint256) (src/MADBountyCore.sol#339-345)
+	- MADBountyCore._settle(uint256,bool) (src/MADBountyCore.sol#365-376)
+	- MADBountyCore._reverse(uint256) (src/MADBountyCore.sol#378-384)
+MADBountyCoreV2._bounties (src/v2/MADBountyCoreV2.sol#181) is never initialized. It is used in:
+	- MADBountyCoreV2.getBounty(uint256) (src/v2/MADBountyCoreV2.sol#241)
+	- MADBountyCoreV2.stateOf(uint256) (src/v2/MADBountyCoreV2.sol#251)
+	- MADBountyCoreV2.submittedAt(uint256) (src/v2/MADBountyCoreV2.sol#252)
+	- MADBountyCoreV2.roundOf(uint256) (src/v2/MADBountyCoreV2.sol#253)
+	- MADBountyCoreV2.feeBpsOf(uint256) (src/v2/MADBountyCoreV2.sol#254)
+	- MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address) (src/v2/MADBountyCoreV2.sol#336-360)
+	- MADBountyCoreV2._postOne(MADBountyCoreV2.Params,address,uint256) (src/v2/MADBountyCoreV2.sol#363-381)
+	- MADBountyCoreV2.settle(uint256,bool,bytes32) (src/v2/MADBountyCoreV2.sol#501-504)
+	- MADBountyCoreV2.settleWithSig(uint256,bool,bytes32,bytes) (src/v2/MADBountyCoreV2.sol#506-510)
+	- MADBountyCoreV2.requestRevision(uint256,bytes32) (src/v2/MADBountyCoreV2.sol#512-515)
+	- MADBountyCoreV2.requestRevisionWithSig(uint256,bytes32,bytes) (src/v2/MADBountyCoreV2.sol#517-521)
+	- MADBountyCoreV2.reverse(uint256,bytes32) (src/v2/MADBountyCoreV2.sol#523-526)
+	- MADBountyCoreV2.reverseWithSig(uint256,bytes32,bytes) (src/v2/MADBountyCoreV2.sol#528-532)
+	- MADBountyCoreV2.retryFee(uint256) (src/v2/MADBountyCoreV2.sol#558-561)
+	- MADBountyCoreV2._withdraw(uint256,address) (src/v2/MADBountyCoreV2.sol#563-572)
+	- MADBountyCoreV2.retryBurn(uint256) (src/v2/MADBountyCoreV2.sol#575-583)
+	- MADBountyCoreV2.bookFee(uint256) (src/v2/MADBountyCoreV2.sol#661-669)
+	- MADBountyCoreV2._inState(uint256,MADBountyCoreV2.State) (src/v2/MADBountyCoreV2.sol#699-702)
+MADBountyCoreV2._parents (src/v2/MADBountyCoreV2.sol#182) is never initialized. It is used in:
+	- MADBountyCoreV2.getParent(uint256) (src/v2/MADBountyCoreV2.sol#242)
+	- MADBountyCoreV2.childrenOf(uint256) (src/v2/MADBountyCoreV2.sol#244-248)
+	- MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address) (src/v2/MADBountyCoreV2.sol#336-360)
+	- MADBountyCoreV2._accept(uint256,MADBountyCoreV2.Bounty,MADBountyCoreV2.ResolvedBy) (src/v2/MADBountyCoreV2.sol#621-645)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-state-variables
+
+Detector: divide-before-multiply
+MADBounty.requiredDeposit(uint256,address) (src/MADBounty.sol#98-102) performs a multiplication on the result of a division:
+	- base = uint256(b.reward) * b.depositBps / 10_000 (src/MADBounty.sol#100)
+	- base * 10 / (10 + workerStats[worker].paid) (src/MADBounty.sol#101)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+
+Detector: reentrancy-no-eth
+Reentrancy in MADBountyCore._accept(uint256,MADBountyCore.Bounty,bool) (src/MADBountyCore.sol#386-393):
+	External calls:
+	- _pay(id,b,b.worker,toWorker) (src/MADBountyCore.sol#390)
+		- ! b.vault.send(to,amt) (src/MADBountyCore.sol#398)
+	- _pay(id,b,treasury,fee) (src/MADBountyCore.sol#391)
+		- ! b.vault.send(to,amt) (src/MADBountyCore.sol#398)
+	State variables written after the call(s):
+	- _pay(id,b,treasury,fee) (src/MADBountyCore.sol#391)
+		- owed[id][to] += amt (src/MADBountyCore.sol#399)
+	MADBountyCore.owed (src/MADBountyCore.sol#125) can be used in cross function reentrancies:
+	- MADBountyCore.owed (src/MADBountyCore.sol#125)
+Reentrancy in MADBountyCoreV2._accept(uint256,MADBountyCoreV2.Bounty,MADBountyCoreV2.ResolvedBy) (src/v2/MADBountyCoreV2.sol#621-645):
+	External calls:
+	- _pay(id,b,b.worker,toWorker) (src/v2/MADBountyCoreV2.sol#632)
+		- ! b.vault.send(IERC20V2(assetToken(b.asset)),to,amt) (src/v2/MADBountyCoreV2.sol#673)
+	State variables written after the call(s):
+	- _owe(id,address(router),fee) (src/v2/MADBountyCoreV2.sol#638)
+		- owed[id][to] += amt (src/v2/MADBountyCoreV2.sol#677)
+	MADBountyCoreV2.owed (src/v2/MADBountyCoreV2.sol#184) can be used in cross function reentrancies:
+	- MADBountyCoreV2.owed (src/v2/MADBountyCoreV2.sol#184)
+	- _owe(id,address(router),fee) (src/v2/MADBountyCoreV2.sol#638)
+		- owedTotal[id] += amt (src/v2/MADBountyCoreV2.sol#678)
+	MADBountyCoreV2.owedTotal (src/v2/MADBountyCoreV2.sol#185) can be used in cross function reentrancies:
+	- MADBountyCoreV2.owedTotal (src/v2/MADBountyCoreV2.sol#185)
+Reentrancy in MADBountyCoreV2._accept(uint256,MADBountyCoreV2.Bounty,MADBountyCoreV2.ResolvedBy) (src/v2/MADBountyCoreV2.sol#621-645):
+	External calls:
+	- _pay(id,b,b.worker,toWorker) (src/v2/MADBountyCoreV2.sol#632)
+		- ! b.vault.send(IERC20V2(assetToken(b.asset)),to,amt) (src/v2/MADBountyCoreV2.sol#673)
+	- _burn(id,b,fee) (src/v2/MADBountyCoreV2.sol#642)
+		- b.vault.burn(mad,amt) (src/v2/MADBountyCoreV2.sol#688)
+		- b.vault.send(usdc,BURN,amt) (src/v2/MADBountyCoreV2.sol#689)
+	State variables written after the call(s):
+	- _burn(id,b,fee) (src/v2/MADBountyCoreV2.sol#642)
+		- owed[id][to] += amt (src/v2/MADBountyCoreV2.sol#677)
+	MADBountyCoreV2.owed (src/v2/MADBountyCoreV2.sol#184) can be used in cross function reentrancies:
+	- MADBountyCoreV2.owed (src/v2/MADBountyCoreV2.sol#184)
+	- _burn(id,b,fee) (src/v2/MADBountyCoreV2.sol#642)
+		- owedTotal[id] += amt (src/v2/MADBountyCoreV2.sol#678)
+	MADBountyCoreV2.owedTotal (src/v2/MADBountyCoreV2.sol#185) can be used in cross function reentrancies:
+	- MADBountyCoreV2.owedTotal (src/v2/MADBountyCoreV2.sol#185)
+Reentrancy in MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address) (src/v2/MADBountyCoreV2.sol#336-360):
+	External calls:
+	- _pull(assetToken(a),funder,address(this),total) (src/v2/MADBountyCoreV2.sol#352)
+		- ! IERC20V2(token).transferFrom(from,to,amt) (src/v2/MADBountyCoreV2.sol#695)
+	- id = _postOne(children[i_scope_0],funder,pid) (src/v2/MADBountyCoreV2.sol#354)
+		- ! IERC20V2(token).transferFrom(from,to,amt) (src/v2/MADBountyCoreV2.sol#695)
+		- IVerifierHookV2(p.verifier).onPost(id,msg.sender,p.verifierInit) (src/v2/MADBountyCoreV2.sol#378)
+	- ! IERC20V2(assetToken(a)).transfer(address(_bounties[id].vault),children[i_scope_0].reward) (src/v2/MADBountyCoreV2.sol#355)
+	State variables written after the call(s):
+	- id = _postOne(children[i_scope_0],funder,pid) (src/v2/MADBountyCoreV2.sol#354)
+		- id = nextId ++ (src/v2/MADBountyCoreV2.sol#369)
+	MADBountyCoreV2.nextId (src/v2/MADBountyCoreV2.sol#177) can be used in cross function reentrancies:
+	- MADBountyCoreV2.nextId (src/v2/MADBountyCoreV2.sol#177)
+Reentrancy in MADBountyCore.finalizeReject(uint256) (src/MADBountyCore.sol#313-328):
+	External calls:
+	- _burn(id,b,b.deposit) (src/MADBountyCore.sol#319)
+		- ! b.vault.send(BURN,amt) (src/MADBountyCore.sol#352)
+	- _pay(id,b,b.agent,b.reward) (src/MADBountyCore.sol#320)
+		- ! b.vault.send(to,amt) (src/MADBountyCore.sol#398)
+	State variables written after the call(s):
+	- _pay(id,b,b.agent,b.reward) (src/MADBountyCore.sol#320)
+		- owed[id][to] += amt (src/MADBountyCore.sol#399)
+	MADBountyCore.owed (src/MADBountyCore.sol#125) can be used in cross function reentrancies:
+	- MADBountyCore.owed (src/MADBountyCore.sol#125)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-2
+
+Detector: uninitialized-local
+FeeRouter.onFee(uint256,address,uint256,uint256,address).mad (src/v2/FeeRouter.sol#131) is a local variable never initialized
+MADBountyCoreV2._routeFee(uint256,MADBountyCoreV2.Bounty,uint256).ok (src/v2/MADBountyCoreV2.sol#650) is a local variable never initialized
+MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address).total (src/v2/MADBountyCoreV2.sol#343) is a local variable never initialized
+FeeRouter.onFee(uint256,address,uint256,uint256,address).ref (src/v2/FeeRouter.sol#120) is a local variable never initialized
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-local-variables
+
+Detector: unused-return
+MADBountyCore._validSig(address,bytes32,bytes) (src/MADBountyCore.sol#359-363) ignores return value by (rec,err,None) = ECDSA.tryRecover(digest,sig) (src/MADBountyCore.sol#360)
+MADBountyCoreV2._validSig(address,bytes32,bytes) (src/v2/MADBountyCoreV2.sol#712-716) ignores return value by (rec,err,None) = ECDSA.tryRecover(digest,sig) (src/v2/MADBountyCoreV2.sol#713)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+
+Detector: calls-loop
+MADBountyCoreV2._checkVerifierCore(address,uint256) (src/v2/MADBountyCoreV2.sol#400-407) has external calls inside a loop: (ok,ret) = v.staticcall{gas: 50_000}(abi.encodeWithSignature(core())) (src/v2/MADBountyCoreV2.sol#402)
+	Calls stack containing the loop:
+		MADBountyCoreV2.postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[])
+		MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address)
+		MADBountyCoreV2._postOne(MADBountyCoreV2.Params,address,uint256)
+MADBountyCoreV2._postOne(MADBountyCoreV2.Params,address,uint256) (src/v2/MADBountyCoreV2.sol#363-381) has external calls inside a loop: IVerifierHookV2(p.verifier).onPost(id,msg.sender,p.verifierInit) (src/v2/MADBountyCoreV2.sol#378)
+	Calls stack containing the loop:
+		MADBountyCoreV2.postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[])
+		MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address)
+MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address) (src/v2/MADBountyCoreV2.sol#336-360) has external calls inside a loop: ! IERC20V2(assetToken(a)).transfer(address(_bounties[id].vault),children[i_scope_0].reward) (src/v2/MADBountyCoreV2.sol#355)
+	Calls stack containing the loop:
+		MADBountyCoreV2.postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[])
+MADBountyCoreV2._checkVerifierCore(address,uint256) (src/v2/MADBountyCoreV2.sol#400-407) has external calls inside a loop: (ok,ret) = v.staticcall{gas: 50_000}(abi.encodeWithSignature(core())) (src/v2/MADBountyCoreV2.sol#402)
+	Calls stack containing the loop:
+		MADBountyCoreV2.postBatchFor(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],uint256,bytes)
+		MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address)
+		MADBountyCoreV2._postOne(MADBountyCoreV2.Params,address,uint256)
+MADBountyCoreV2._postOne(MADBountyCoreV2.Params,address,uint256) (src/v2/MADBountyCoreV2.sol#363-381) has external calls inside a loop: IVerifierHookV2(p.verifier).onPost(id,msg.sender,p.verifierInit) (src/v2/MADBountyCoreV2.sol#378)
+	Calls stack containing the loop:
+		MADBountyCoreV2.postBatchFor(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],uint256,bytes)
+		MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address)
+MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address) (src/v2/MADBountyCoreV2.sol#336-360) has external calls inside a loop: ! IERC20V2(assetToken(a)).transfer(address(_bounties[id].vault),children[i_scope_0].reward) (src/v2/MADBountyCoreV2.sol#355)
+	Calls stack containing the loop:
+		MADBountyCoreV2.postBatchFor(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],uint256,bytes)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation/#calls-inside-a-loop
+
+Detector: reentrancy-benign
+Reentrancy in MADBountyCoreV2._routeFee(uint256,MADBountyCoreV2.Bounty,uint256) (src/v2/MADBountyCoreV2.sol#648-657):
+	External calls:
+	- router.onFee{gas: ROUTER_GAS}(id,b.funder,fee,b.reward,b.referrer) (src/v2/MADBountyCoreV2.sol#651)
+	State variables written after the call(s):
+	- unbookedFee[id] += fee (src/v2/MADBountyCoreV2.sol#653)
+	- unbookedFeeTotal += fee (src/v2/MADBountyCoreV2.sol#654)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+
+Detector: reentrancy-events
+Reentrancy in MADBountyCore._accept(uint256,MADBountyCore.Bounty,bool) (src/MADBountyCore.sol#386-393):
+	External calls:
+	- _pay(id,b,b.worker,toWorker) (src/MADBountyCore.sol#390)
+		- ! b.vault.send(to,amt) (src/MADBountyCore.sol#398)
+	- _pay(id,b,treasury,fee) (src/MADBountyCore.sol#391)
+		- ! b.vault.send(to,amt) (src/MADBountyCore.sol#398)
+	Event emitted after the call(s):
+	- Owed(id,to,amt) (src/MADBountyCore.sol#400)
+		- _pay(id,b,treasury,fee) (src/MADBountyCore.sol#391)
+	- Paid(id,b.worker,toWorker,fee,byTimeout) (src/MADBountyCore.sol#392)
+Reentrancy in MADBountyCoreV2._accept(uint256,MADBountyCoreV2.Bounty,MADBountyCoreV2.ResolvedBy) (src/v2/MADBountyCoreV2.sol#621-645):
+	External calls:
+	- _pay(id,b,b.worker,toWorker) (src/v2/MADBountyCoreV2.sol#632)
+		- ! b.vault.send(IERC20V2(assetToken(b.asset)),to,amt) (src/v2/MADBountyCoreV2.sol#673)
+	- b.vault.send(usdc,address(router),fee) (src/v2/MADBountyCoreV2.sol#635)
+	- _routeFee(id,b,fee) (src/v2/MADBountyCoreV2.sol#636)
+		- router.onFee{gas: ROUTER_GAS}(id,b.funder,fee,b.reward,b.referrer) (src/v2/MADBountyCoreV2.sol#651)
+	Event emitted after the call(s):
+	- FeeRouted(id,ok) (src/v2/MADBountyCoreV2.sol#656)
+		- _routeFee(id,b,fee) (src/v2/MADBountyCoreV2.sol#636)
+Reentrancy in MADBountyCoreV2._accept(uint256,MADBountyCoreV2.Bounty,MADBountyCoreV2.ResolvedBy) (src/v2/MADBountyCoreV2.sol#621-645):
+	External calls:
+	- _pay(id,b,b.worker,toWorker) (src/v2/MADBountyCoreV2.sol#632)
+		- ! b.vault.send(IERC20V2(assetToken(b.asset)),to,amt) (src/v2/MADBountyCoreV2.sol#673)
+	Event emitted after the call(s):
+	- Owed(id,to,amt) (src/v2/MADBountyCoreV2.sol#679)
+		- _owe(id,address(router),fee) (src/v2/MADBountyCoreV2.sol#638)
+Reentrancy in MADBountyCoreV2._accept(uint256,MADBountyCoreV2.Bounty,MADBountyCoreV2.ResolvedBy) (src/v2/MADBountyCoreV2.sol#621-645):
+	External calls:
+	- _pay(id,b,b.worker,toWorker) (src/v2/MADBountyCoreV2.sol#632)
+		- ! b.vault.send(IERC20V2(assetToken(b.asset)),to,amt) (src/v2/MADBountyCoreV2.sol#673)
+	- _burn(id,b,fee) (src/v2/MADBountyCoreV2.sol#642)
+		- b.vault.burn(mad,amt) (src/v2/MADBountyCoreV2.sol#688)
+		- b.vault.send(usdc,BURN,amt) (src/v2/MADBountyCoreV2.sol#689)
+	Event emitted after the call(s):
+	- Owed(id,to,amt) (src/v2/MADBountyCoreV2.sol#679)
+		- _burn(id,b,fee) (src/v2/MADBountyCoreV2.sol#642)
+Reentrancy in MADBountyCoreV2._accept(uint256,MADBountyCoreV2.Bounty,MADBountyCoreV2.ResolvedBy) (src/v2/MADBountyCoreV2.sol#621-645):
+	External calls:
+	- _pay(id,b,b.worker,toWorker) (src/v2/MADBountyCoreV2.sol#632)
+		- ! b.vault.send(IERC20V2(assetToken(b.asset)),to,amt) (src/v2/MADBountyCoreV2.sol#673)
+	- b.vault.send(usdc,address(router),fee) (src/v2/MADBountyCoreV2.sol#635)
+	- _routeFee(id,b,fee) (src/v2/MADBountyCoreV2.sol#636)
+		- router.onFee{gas: ROUTER_GAS}(id,b.funder,fee,b.reward,b.referrer) (src/v2/MADBountyCoreV2.sol#651)
+	- _burn(id,b,fee) (src/v2/MADBountyCoreV2.sol#642)
+		- b.vault.burn(mad,amt) (src/v2/MADBountyCoreV2.sol#688)
+		- b.vault.send(usdc,BURN,amt) (src/v2/MADBountyCoreV2.sol#689)
+	Event emitted after the call(s):
+	- Paid(id,b.worker,toWorker,fee,how) (src/v2/MADBountyCoreV2.sol#644)
+Reentrancy in MADBounty._pay(uint256,MADBounty.Bounty) (src/MADBounty.sol#181-189):
+	External calls:
+	- _send(b.worker,toWorker) (src/MADBounty.sol#186)
+		- (ok,None) = to.call{value: amt}() (src/MADBounty.sol#192)
+	- _send(b.agent,b.agentBond) (src/MADBounty.sol#187)
+		- (ok,None) = to.call{value: amt}() (src/MADBounty.sol#192)
+	Event emitted after the call(s):
+	- Paid(id,b.worker,toWorker) (src/MADBounty.sol#188)
+Reentrancy in MADBountyCoreV2._postBatch(MADBountyCoreV2.ParentSpec,MADBountyCoreV2.Params[],address) (src/v2/MADBountyCoreV2.sol#336-360):
+	External calls:
+	- _pull(assetToken(a),funder,address(this),total) (src/v2/MADBountyCoreV2.sol#352)
+		- ! IERC20V2(token).transferFrom(from,to,amt) (src/v2/MADBountyCoreV2.sol#695)
+	- id = _postOne(children[i_scope_0],funder,pid) (src/v2/MADBountyCoreV2.sol#354)
+		- ! IERC20V2(token).transferFrom(from,to,amt) (src/v2/MADBountyCoreV2.sol#695)
+		- IVerifierHookV2(p.verifier).onPost(id,msg.sender,p.verifierInit) (src/v2/MADBountyCoreV2.sol#378)
+	- ! IERC20V2(assetToken(a)).transfer(address(_bounties[id].vault),children[i_scope_0].reward) (src/v2/MADBountyCoreV2.sol#355)
+	Event emitted after the call(s):
+	- ParentPosted(pid,funder,a,n,total,ps.specHash) (src/v2/MADBountyCoreV2.sol#359)
+	- Posted(id,msg.sender,p.verifier,address(vault),funder,p.asset,p.reward,p.deposit,p.workWindow,p.reviewWindow,p.openUntil,p.claimAuthorizer,p.referrer,pid,p.specHash,p.encKey) (src/v2/MADBountyCoreV2.sol#379-380)
+		- id = _postOne(children[i_scope_0],funder,pid) (src/v2/MADBountyCoreV2.sol#354)
+Reentrancy in MADBountyCoreV2._postOne(MADBountyCoreV2.Params,address,uint256) (src/v2/MADBountyCoreV2.sol#363-381):
+	External calls:
+	- _pull(assetToken(p.asset),funder,address(vault),p.reward) (src/v2/MADBountyCoreV2.sol#377)
+		- ! IERC20V2(token).transferFrom(from,to,amt) (src/v2/MADBountyCoreV2.sol#695)
+	- IVerifierHookV2(p.verifier).onPost(id,msg.sender,p.verifierInit) (src/v2/MADBountyCoreV2.sol#378)
+	Event emitted after the call(s):
+	- Posted(id,msg.sender,p.verifier,address(vault),funder,p.asset,p.reward,p.deposit,p.workWindow,p.reviewWindow,p.openUntil,p.claimAuthorizer,p.referrer,pid,p.specHash,p.encKey) (src/v2/MADBountyCoreV2.sol#379-380)
+Reentrancy in MADBountyCoreV2._routeFee(uint256,MADBountyCoreV2.Bounty,uint256) (src/v2/MADBountyCoreV2.sol#648-657):
+	External calls:
+	- router.onFee{gas: ROUTER_GAS}(id,b.funder,fee,b.reward,b.referrer) (src/v2/MADBountyCoreV2.sol#651)
+	Event emitted after the call(s):
+	- FeeRouted(id,ok) (src/v2/MADBountyCoreV2.sol#656)
+Reentrancy in MADBountyCoreV2._withdraw(uint256,address) (src/v2/MADBountyCoreV2.sol#563-572):
+	External calls:
+	- ! b.vault.send(IERC20V2(assetToken(b.asset)),to,amt) (src/v2/MADBountyCoreV2.sol#569)
+	Event emitted after the call(s):
+	- Withdrawn(id,to,amt) (src/v2/MADBountyCoreV2.sol#570)
+Reentrancy in MADBountyCoreV2._withdraw(uint256,address) (src/v2/MADBountyCoreV2.sol#563-572):
+	External calls:
+	- ! b.vault.send(IERC20V2(assetToken(b.asset)),to,amt) (src/v2/MADBountyCoreV2.sol#569)
+	- _routeFee(id,b,amt) (src/v2/MADBountyCoreV2.sol#571)
+		- router.onFee{gas: ROUTER_GAS}(id,b.funder,fee,b.reward,b.referrer) (src/v2/MADBountyCoreV2.sol#651)
+	Event emitted after the call(s):
+	- FeeRouted(id,ok) (src/v2/MADBountyCoreV2.sol#656)
+		- _routeFee(id,b,amt) (src/v2/MADBountyCoreV2.sol#571)
+Reentrancy in MADBounty.finalizeBurn(uint256) (src/MADBounty.sol#167-177):
+	External calls:
+	- _send(SINK,amt) (src/MADBounty.sol#175)
+		- (ok,None) = to.call{value: amt}() (src/MADBounty.sol#192)
+	Event emitted after the call(s):
+	- Burned(id,amt) (src/MADBounty.sol#176)
+Reentrancy in MADBounty.reclaimAbandoned(uint256) (src/MADBounty.sol#125-134):
+	External calls:
+	- _send(SINK,dep) (src/MADBounty.sol#132)
+		- (ok,None) = to.call{value: amt}() (src/MADBounty.sol#192)
+	Event emitted after the call(s):
+	- Burned(id,dep) (src/MADBounty.sol#133)
+Reentrancy in MADBounty.refundExpired(uint256) (src/MADBounty.sol#85-93):
+	External calls:
+	- _send(b.agent,amt) (src/MADBounty.sol#91)
+		- (ok,None) = to.call{value: amt}() (src/MADBounty.sol#192)
+	Event emitted after the call(s):
+	- Refunded(id,amt) (src/MADBounty.sol#92)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+
+Detector: timestamp
+MADBounty.post(address,bytes32,bytes32,uint128,uint16,uint32,uint32,uint64) (src/MADBounty.sol#69-82) uses timestamp for comparisons
+	Dangerous comparisons:
+	- expiry <= block.timestamp || workWindow == 0 || reviewWindow == 0 (src/MADBounty.sol#74)
+MADBounty.refundExpired(uint256) (src/MADBounty.sol#85-93) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.expiry (src/MADBounty.sol#88)
+MADBounty.claim(uint256) (src/MADBounty.sol#104-112) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.expiry (src/MADBounty.sol#107)
+MADBounty.submit(uint256,bytes32) (src/MADBounty.sol#114-122) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.deadline (src/MADBounty.sol#118)
+MADBounty.reclaimAbandoned(uint256) (src/MADBounty.sol#125-134) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.deadline (src/MADBounty.sol#128)
+MADBounty.settle(uint256,bool,uint8,bytes32,bytes32) (src/MADBounty.sol#138-156) uses timestamp for comparisons
+	Dangerous comparisons:
+	- b.state == State.Submitted && block.timestamp > b.deadline (src/MADBounty.sol#142)
+	- reversal && block.timestamp > b.deadline (src/MADBounty.sol#143)
+MADBounty.payOnTimeout(uint256) (src/MADBounty.sol#159-164) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.deadline (src/MADBounty.sol#162)
+MADBounty.finalizeBurn(uint256) (src/MADBounty.sol#167-177) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.deadline (src/MADBounty.sol#170)
+MADBountyCore.post(MADBountyCore.Params) (src/MADBountyCore.sol#183-200) uses timestamp for comparisons
+	Dangerous comparisons:
+	- p.openUntil <= block.timestamp || p.openUntil > block.timestamp + MAX_OPEN (src/MADBountyCore.sol#188)
+MADBountyCore.refundExpired(uint256) (src/MADBountyCore.sol#212-219) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.openUntil (src/MADBountyCore.sol#215)
+MADBountyCore.extendReview(uint256) (src/MADBountyCore.sol#222-230) uses timestamp for comparisons
+	Dangerous comparisons:
+	- b.extended || block.timestamp > b.deadline (src/MADBountyCore.sol#226)
+MADBountyCore.claim(uint256,uint256,bytes) (src/MADBountyCore.sol#234-250) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.openUntil (src/MADBountyCore.sol#237)
+	- block.timestamp > authDeadline (src/MADBountyCore.sol#239)
+MADBountyCore.submit(uint256,bytes32) (src/MADBountyCore.sol#252-261) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.deadline (src/MADBountyCore.sol#256)
+MADBountyCore.reclaimAbandoned(uint256) (src/MADBountyCore.sol#264-273) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.deadline (src/MADBountyCore.sol#267)
+MADBountyCore.payOnTimeout(uint256) (src/MADBountyCore.sol#305-310) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.deadline (src/MADBountyCore.sol#308)
+MADBountyCore.finalizeReject(uint256) (src/MADBountyCore.sol#313-328) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.deadline (src/MADBountyCore.sol#316)
+MADBountyCore._settle(uint256,bool) (src/MADBountyCore.sol#365-376) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.deadline (src/MADBountyCore.sol#368)
+MADBountyCore._reverse(uint256) (src/MADBountyCore.sol#378-384) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.deadline (src/MADBountyCore.sol#381)
+FeeRouter.sunset() (src/v2/FeeRouter.sol#200-210) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < SUNSET_AT (src/v2/FeeRouter.sol#203)
+MADBountyCoreV2._useFunderSig(address,bytes32,uint256,bytes) (src/v2/MADBountyCoreV2.sol#329-334) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > deadline (src/v2/MADBountyCoreV2.sol#331)
+MADBountyCoreV2._checkParams(MADBountyCoreV2.Params) (src/v2/MADBountyCoreV2.sol#383-395) uses timestamp for comparisons
+	Dangerous comparisons:
+	- p.openUntil <= block.timestamp || p.openUntil > block.timestamp + MAX_OPEN (src/v2/MADBountyCoreV2.sol#394)
+MADBountyCoreV2.refundExpired(uint256) (src/v2/MADBountyCoreV2.sol#422-435) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.openUntil (src/v2/MADBountyCoreV2.sol#424)
+MADBountyCoreV2.extendReview(uint256) (src/v2/MADBountyCoreV2.sol#438-445) uses timestamp for comparisons
+	Dangerous comparisons:
+	- b.extended || block.timestamp > b.deadline (src/v2/MADBountyCoreV2.sol#441)
+MADBountyCoreV2.claim(uint256,uint256,bytes) (src/v2/MADBountyCoreV2.sol#449-467) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.openUntil (src/v2/MADBountyCoreV2.sol#451)
+	- block.timestamp > authDeadline (src/v2/MADBountyCoreV2.sol#453)
+MADBountyCoreV2.submit(uint256,bytes32) (src/v2/MADBountyCoreV2.sol#469-479) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.deadline (src/v2/MADBountyCoreV2.sol#472)
+MADBountyCoreV2.reclaimAbandoned(uint256) (src/v2/MADBountyCoreV2.sol#482-497) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.deadline (src/v2/MADBountyCoreV2.sol#484)
+MADBountyCoreV2.payOnTimeout(uint256) (src/v2/MADBountyCoreV2.sol#535-539) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.deadline (src/v2/MADBountyCoreV2.sol#537)
+MADBountyCoreV2.finalizeReject(uint256) (src/v2/MADBountyCoreV2.sol#542-549) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= b.deadline (src/v2/MADBountyCoreV2.sol#544)
+MADBountyCoreV2._settle(uint256,bool,bytes32) (src/v2/MADBountyCoreV2.sol#587-598) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.deadline (src/v2/MADBountyCoreV2.sol#589)
+MADBountyCoreV2._revise(uint256,bytes32) (src/v2/MADBountyCoreV2.sol#601-610) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.deadline (src/v2/MADBountyCoreV2.sol#603)
+MADBountyCoreV2._reverse(uint256,bytes32) (src/v2/MADBountyCoreV2.sol#612-618) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > b.deadline (src/v2/MADBountyCoreV2.sol#614)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Detector: low-level-calls
+Low level call in MADBounty._send(address,uint256) (src/MADBounty.sol#191-194):
+	- (ok,None) = to.call{value: amt}() (src/MADBounty.sol#192)
+Low level call in MADBountyCoreV2._checkVerifierCore(address,uint256) (src/v2/MADBountyCoreV2.sol#400-407):
+	- (ok,ret) = v.staticcall{gas: 50_000}(abi.encodeWithSignature(core())) (src/v2/MADBountyCoreV2.sol#402)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+
+Detector: naming-convention
+Variable MADBounty.DOMAIN_SEPARATOR (src/MADBounty.sol#38) is not in mixedCase
+Variable FeeRouter.SUNSET_AT (src/v2/FeeRouter.sol#49) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+
+Detector: unindexed-event-address
+Event FeeRouter.CoreSet(address) (src/v2/FeeRouter.sol#68) has address parameters but no indexed parameters
+Event MADBountyCoreV2.MadSet(address) (src/v2/MADBountyCoreV2.sol#212) has address parameters but no indexed parameters
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unindexed-event-address-parameters
+. analyzed (36 contracts with 102 detectors), 75 result(s) found

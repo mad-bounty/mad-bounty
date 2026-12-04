@@ -1,0 +1,7 @@
+repo HEAD: 54cc14a26f5f0820d496f53d4e1d8feb81f4f12a
+M1 exit=1 :: Ran 18 test suites in 44.34s (46.04s CPU time): 108 tests passed, 38 failed, 0 skipped (146 total tests)
+M2 exit=1 :: Ran 18 test suites in 44.10s (120.87s CPU time): 146 tests passed, 1 failed, 0 skipped (147 total tests)
+M3 exit=1 :: Ran 18 test suites in 46.72s (75.83s CPU time): 143 tests passed, 4 failed, 0 skipped (147 total tests)
+M4 exit=1 :: Ran 18 test suites in 44.76s (45.79s CPU time): 98 tests passed, 48 failed, 0 skipped (146 total tests)
+M5 exit=1 :: Ran 18 test suites in 45.44s (76.50s CPU time): 145 tests passed, 2 failed, 0 skipped (147 total tests)
+DONE

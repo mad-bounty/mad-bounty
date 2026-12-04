@@ -13,7 +13,7 @@ import {
 import { encodeFunctionData } from 'viem';
 import { makeRuntime, type Runtime, type ServerConfig } from './config.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '2.0.0';
 
 const BUILTIN_MANUAL = `# MAD Bounty v1 (summary; full manual not bundled with this install)
 Immutable dual-deposit USDC escrow on Base for agent-posted bounties. No owner, no upgrades, no appeals.
