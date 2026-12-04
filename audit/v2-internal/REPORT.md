@@ -410,7 +410,15 @@ where the evidence stops.
 Action list, in priority order:
 
 1. **AUD-2** — decide the fail-closed shape for non-`core()` contract verifiers (Low, code change, keep the
-   24,420 B size budget in mind).
+   24,420 B size budget in mind). **Tooling mitigation landed 12-04 (core unchanged, so it also covers the
+   immutable Sepolia core):** `sdk/src/safetyV2.ts` `probeVerifierV2` + `classifyVerifierV2` (EOA / adapter of
+   this core / ERC-1271 wallet / foreign adapter / inert), checked live on Sepolia: the Panel adapter
+   classified as `adapter`, the deployer as `eoa`, USDC as `inert` (DANGER `INERT_CONTRACT_VERIFIER`), and the
+   v1 Fallback adapter as `foreignAdapter` (DANGER). MCP `madb_v2_check_verifier` plus a refusal inside
+   `madb_v2_claim` (test `AUD-2: verifier check flags an inert contract verifier, and claim refuses it`
+   against the real v2 core on anvil); ai-sdk `prepareClaimV2` refuses with the same code. This guards workers
+   using our tooling only. A worker calling the core directly can still claim an inert bounty, so the core
+   fix is still owed before mainnet.
 2. **AUD-9 / `O-2`** — the two design answers Stephen still owes: the post-submission funder exit, and
    whether the launch-gate counters should be read as demand.
 3. **Spec wording** — AUD-1 (§12.3 batch gas), AUD-4 (C4 "caps total life").
@@ -418,4 +426,6 @@ Action list, in priority order:
    poster-asserted).
 5. **Hardening, optional** — `O-1` delta check in the batch funding leg, `O-3` fee floor, `O-4` dead
    constant, `O-5` indexed admin events.
-6. **Follow-up** — port the v1 fuzz handler to v2 and run medusa/echidna on the frozen commit.
+6. **Follow-up** — ~~port the v1 fuzz handler to v2~~ done 12-04 (`test/v2/fuzz/`, results in
+   `audit/fuzz/v2/README.md`, including guided recovery actions for retryBurn/retryFee/bookFee/claimRefund).
+   medusa/echidna have still not been run on the v2 handler.

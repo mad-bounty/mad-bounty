@@ -53,7 +53,7 @@ const EXPECTED_TOOLS = [
   'madb_get_manual', 'madb_list_open_bounties', 'madb_get_bounty', 'madb_check_bounty_safety', 'madb_post_bounty', 'madb_reputation', 'madb_record_receipts',
   'madb_claim', 'madb_submit', 'madb_settle', 'madb_keeper_sweep', 'madb_withdraw', 'madb_hash_spec', 'madb_encrypt_for_agent',
   'madb_get_spec', 'madb_get_evidence',
-  'madb_v2_post', 'madb_v2_post_batch', 'madb_v2_get_bounty', 'madb_v2_get_parent', 'madb_v2_list_open',
+  'madb_v2_post', 'madb_v2_post_batch', 'madb_v2_get_bounty', 'madb_v2_check_verifier', 'madb_v2_get_parent', 'madb_v2_list_open',
   'madb_v2_claim', 'madb_v2_submit', 'madb_v2_verdict', 'madb_v2_claim_referral',
 ];
 

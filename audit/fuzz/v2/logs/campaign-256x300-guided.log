@@ -1,0 +1,98 @@
+Compiling 50 files with Solc 0.8.34
+Solc 0.8.34 finished in 62.25s
+Compiler run successful with warnings:
+Warning (9170): Comparison of variables of contract type is deprecated and scheduled for removal. Use an explicit cast to address type and compare the addresses instead.
+   --> test/v2/fuzz/MADFuzzHandlerV2.sol:368:100:
+    |
+368 |             || ba.asset != bp.asset || ba.verifier != bp.verifier || ba.referrer != bp.referrer || ba.vault != bp.vault)
+    |                                                                                                    ^^^^^^^^^^^^^^^^^^^^
+
+
+Ran 3 tests for test/v2/fuzz/GuidedProbeV2.t.sol:GuidedProbeV2Test
+[PASS] test_guided_retryBurn_reaches_recovery() (gas: 2194787)
+[PASS] test_guided_retryFee_and_bookFee_reach_recovery() (gas: 4037965)
+[PASS] test_guided_sunset_then_claimRefund() (gas: 1903158)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 50.65ms (76.88ms CPU time)
+
+Ran 1 test for test/v2/fuzz/FuzzInvariantV2.t.sol:FuzzInvariantV2Test
+[PASS] invariant_all() (runs: 256, calls: 76800, reverts: 8)
+
+╭------------------+--------------------+-------+---------+----------╮
+| Contract         | Selector           | Calls | Reverts | Discards |
++====================================================================+
+| MADFuzzHandlerV2 | cancel             | 2283  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | claim              | 2308  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | claimOps           | 2340  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | claimReferral      | 2333  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | claimRefund        | 2360  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | extendReview       | 2297  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | gasGrief           | 2275  | 5       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | griefPrivileged    | 2311  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | griefVault         | 2282  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | guidedBookFee      | 2267  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | guidedRetryBurn    | 2263  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | guidedRetryFee     | 2308  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | guidedSunsetRefund | 2355  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | lowerFee           | 2320  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | poke               | 2325  | 3       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | post               | 2363  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | postBatch          | 2285  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | postFor            | 2265  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | postInvalid        | 2366  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | presign            | 2339  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | replay             | 2371  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | replayFundSig      | 2342  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | reverse            | 2352  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | submit             | 2428  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | sunset             | 2331  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | toggleBlacklist    | 2320  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | togglePause        | 2259  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | unblockAll         | 2382  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | verdict            | 2331  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | warp               | 2325  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | warpFar            | 2391  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | warpToDeadline     | 2314  | 0       | 0        |
+|------------------+--------------------+-------+---------+----------|
+| MADFuzzHandlerV2 | withdraw           | 2409  | 0       | 0        |
+╰------------------+--------------------+-------+---------+----------╯
+
+Logs:
+  COVK 0=402 1=448 2=329 3=106 4=110 5=9 6=14 7=8 8=8 9=6 10=1 11=48 12=3 13=3 14=13 15=27 16=2 17=5 18=18 19=18
+  COVP 0=723 1=700 2=566 3=246 4=937 5=1991 6=2008 7=257 8=4 9=2370 10=325 11=1999 12=18 13=142 14=2283 15=4
+  COVX execCalls=23364 ids=16 parents=3
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 825.15s (825.13s CPU time)
+
+Ran 2 test suites in 825.15s (825.20s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
+start=2026-12-04T18:30:59+08:00 end=2026-12-04T18:45:50+08:00 exit=0 runs=256 depth=300

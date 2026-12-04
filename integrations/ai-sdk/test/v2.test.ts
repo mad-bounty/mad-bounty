@@ -64,6 +64,8 @@ function stubPublicClient(reads: Record<string, (args?: readonly unknown[]) => u
     },
     getBlock: async () => ({ timestamp: BigInt(NOW) }),
     getChainId: async () => 84532,
+    // verifier probe (AUD-2): VERIFIER is an EOA unless a test overrides `verifierCode`
+    getCode: async () => (reads.verifierCode ? (reads.verifierCode() as Hex) : '0x'),
   } as never;
 }
 
@@ -246,6 +248,27 @@ describe('verifier + worker v2 tools', () => {
     expect(decodeFunctionData({ abi: madBountyCoreV2Abi, data: res.tx.data }).functionName).toBe('claim');
     expect(res.requiresApproval.token).toBe(USDC);
     expect(res.requiresApproval.amountRaw).toBe('500000');
+  });
+
+  // AUD-2: a contract verifier with neither core() nor ERC-1271 can never settle; refuse before the deposit locks.
+  it('prepareClaimV2 refuses an inert contract verifier (AUD-2)', async () => {
+    const t = tools({
+      getBounty: () => v2Bounty({ state: 1, worker: '0x0000000000000000000000000000000000000000' }),
+      verifierCode: () => '0x6080',
+      core: () => { throw new Error('no core()'); },
+      isValidSignature: () => { throw new Error('no 1271'); },
+    });
+    await expect(t.prepareClaimV2.execute!({ id: 5 } as never, ctx)).rejects.toThrow(/INERT_CONTRACT_VERIFIER/);
+  });
+
+  it('prepareClaimV2 accepts an adapter of this core', async () => {
+    const t = tools({
+      getBounty: () => v2Bounty({ state: 1, worker: '0x0000000000000000000000000000000000000000' }),
+      verifierCode: () => '0x6080',
+      core: () => CORE,
+    });
+    const res = (await t.prepareClaimV2.execute!({ id: 5 } as never, ctx)) as Record<string, any>;
+    expect(decodeFunctionData({ abi: madBountyCoreV2Abi, data: res.tx.data }).functionName).toBe('claim');
   });
 
   it('prepareSubmitV2 publishes the evidence manifest', async () => {

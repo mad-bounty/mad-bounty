@@ -20,6 +20,9 @@ interface IHevm {
     function prank(address) external;
     function sign(uint256, bytes32) external returns (uint8, bytes32, bytes32);
     function addr(uint256) external returns (address);
+    // Foundry-only (guidedBookFee); medusa/echidna do not implement these.
+    function mockCallRevert(address, bytes calldata, bytes calldata) external;
+    function clearMockedCalls() external;
 }
 
 /// USDC-like: pausable, blacklist checks from / to / msg.sender (FiatToken semantics).
@@ -960,6 +963,62 @@ contract MADFuzzHandlerV2 {
         for (uint256 i; i < NP; i++) if (usdc.blacklisted(T[i])) usdc.setBlacklist(T[i], false);
         for (uint256 j; j < ids.length; j++) { address v = address(_b(ids[j]).vault); if (usdc.blacklisted(v)) usdc.setBlacklist(v, false); }
     }
+    // ================================================================ guided recovery sequences
+    // Random sequences almost never line up "outbound push fails, then the recovery call succeeds", so the
+    // 256x300 campaign left RetryBurn / RetryFee / BookFee / ClaimRefund at zero. Each action below forces the
+    // failure for ONE settling call, lifts it, then fires the recovery call. Every call goes through _exec, so
+    // the per-call checks and the global invariants still judge it; nothing here asserts an outcome itself.
+
+    /// USDC burn sink blacklisted during finalizeReject -> owed[BURN]; unblock; retryBurn.
+    function guidedRetryBurn(uint256 idS, uint256 who) public {
+        uint256 id = _idIn(idS, MADBountyCoreV2.State.Rejected);
+        if (core.stateOf(id) != MADBountyCoreV2.State.Rejected || _b(id).asset != MADBountyCoreV2.Asset.USDC) return;
+        if (block.timestamp <= _b(id).deadline) vm.warp(uint256(_b(id).deadline) + 1);
+        bool was = usdc.blacklisted(BURN);
+        usdc.setBlacklist(BURN, true);
+        _exec(K.Final, id, T[who % 6], address(core), abi.encodeCall(MADBountyCoreV2.finalizeReject, (id)), 0);
+        usdc.setBlacklist(BURN, was);
+        _exec(K.RetryBurn, id, T[(who >> 8) % 6], address(core), abi.encodeCall(MADBountyCoreV2.retryBurn, (id)), 0);
+    }
+
+    /// Router blacklisted during payOnTimeout -> fee owed to router; unblock; retryFee (delivers + books).
+    function guidedRetryFee(uint256 idS, uint256 who) public {
+        uint256 id = _idIn(idS, MADBountyCoreV2.State.Submitted);
+        if (core.stateOf(id) != MADBountyCoreV2.State.Submitted || _b(id).asset != MADBountyCoreV2.Asset.USDC) return;
+        if (block.timestamp <= _b(id).deadline) vm.warp(uint256(_b(id).deadline) + 1);
+        bool was = usdc.blacklisted(address(router));
+        usdc.setBlacklist(address(router), true);
+        _exec(K.Timeout, id, T[who % 6], address(core), abi.encodeCall(MADBountyCoreV2.payOnTimeout, (id)), 0);
+        usdc.setBlacklist(address(router), was);
+        _exec(K.RetryFee, id, T[(who >> 8) % 6], address(core), abi.encodeCall(MADBountyCoreV2.retryFee, (id)), 0);
+    }
+
+    /// Router hook reverts once (mocked) during payOnTimeout -> unbookedFee; clear mock; bookFee.
+    function guidedBookFee(uint256 idS, uint256 who) public {
+        uint256 id = _idIn(idS, MADBountyCoreV2.State.Submitted);
+        if (core.stateOf(id) != MADBountyCoreV2.State.Submitted || _b(id).asset != MADBountyCoreV2.Asset.USDC) return;
+        if (block.timestamp <= _b(id).deadline) vm.warp(uint256(_b(id).deadline) + 1);
+        vm.mockCallRevert(address(router), abi.encodeWithSelector(FeeRouter.onFee.selector), "hook down");
+        _exec(K.Timeout, id, T[who % 6], address(core), abi.encodeCall(MADBountyCoreV2.payOnTimeout, (id)), 0);
+        vm.clearMockedCalls();
+        _exec(K.BookFee, id, T[(who >> 8) % 6], address(core), abi.encodeCall(MADBountyCoreV2.bookFee, (id)), 0);
+    }
+
+    /// Book any pending fees, jump past SUNSET_AT, sunset, then every tracked party tries claimRefund.
+    function guidedSunsetRefund(uint256 who) public {
+        if (router.launched()) return;
+        for (uint256 j; j < ids.length; j++)
+            if (core.unbookedFee(ids[j]) != 0)
+                _exec(K.BookFee, ids[j], T[5], address(core), abi.encodeCall(MADBountyCoreV2.bookFee, (ids[j])), 0);
+        if (core.unbookedFeeTotal() != 0) return;
+        if (block.timestamp < router.SUNSET_AT()) vm.warp(router.SUNSET_AT());
+        if (!router.sunsetted()) sunset();
+        // Allocation goes to non-team funders only: T[0] agentA and T[2] funderF (T[1] agentB is team).
+        claimRefund(0);
+        claimRefund(2);
+        claimRefund(who);
+    }
+
     function warp(uint32 secs) public { vm.warp(block.timestamp + _bd(secs, 1, 4 days)); }
     /// Rare long jump (reaches router SUNSET_AT = deploy + 730 days within a long sequence).
     function warpFar(uint32 secs) public { if (secs % 4 == 0) vm.warp(block.timestamp + _bd(secs, 30 days, 400 days)); }

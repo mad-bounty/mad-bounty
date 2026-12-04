@@ -10,6 +10,7 @@ export { createClient, decodeBounty, EIP712_TYPES, type MADBountyClient, type MA
 export * from './abiV2.js';
 export * from './typesV2.js';
 export * from './mathV2.js';
+export * from './safetyV2.js';
 export { createClientV2, decodeBountyV2, toContractParamsV2, paramsHashV2, batchHashV2, EIP712_TYPES_V2, ZERO_HASH, type MADBountyClientV2, type MADBountyClientV2Config, type WriteResultV2 } from './clientV2.js';
 export { createReputation, MADRECEIPTS_ABI, MADATTEST_ABI, scoreAddress } from './reputation.js';
 export type { AgentStats, WorkerStats, SubjectStats, ScoreInput } from './reputation.js';

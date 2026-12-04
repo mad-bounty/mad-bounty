@@ -1,5 +1,5 @@
 import { decodeFunctionData, encodeFunctionData, erc20Abi, keccak256, parseEventLogs, stringToHex, type Address, type Hex } from 'viem';
-import { appendEvidence, appendSpec, hashEvidence, hashSpecExact, specTextOf } from '@mad-bounty/sdk';
+import { appendEvidence, appendSpec, classifyVerifierV2, hashEvidence, hashSpecExact, probeVerifierV2, specTextOf } from '@mad-bounty/sdk';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { ServerConfig } from './config.js';
@@ -45,6 +45,11 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
   };
   async function read(functionName: string, args: readonly unknown[] = []) {
     return publicClient.readContract({ address: core(), abi: V2_CORE_ABI, functionName: functionName as never, args: args as never });
+  }
+  /** AUD-2: can this verifier ever settle a bounty on this core? Reads only. */
+  async function verifierCheck(verifier: Address) {
+    const c = classifyVerifierV2(await probeVerifierV2(publicClient, core(), verifier));
+    return { kind: c.kind, safe: !c.warnings.some((w) => w.severity === 'DANGER'), warnings: c.warnings };
   }
   async function send(tx: Tx) {
     if (!wallet || !account) throw new Error('wallet unavailable');
@@ -136,6 +141,14 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
     inputSchema: { id }, annotations: { readOnlyHint: true },
   }, guard(async ({ id }) => bounty(BigInt(id))));
 
+  server.registerTool('madb_v2_check_verifier', {
+    description: 'Before claiming a v2 bounty, classify its verifier: EOA, adapter of this core, ERC-1271 wallet, or a contract that can never settle (no core(), no ERC-1271; such a bounty only ends by timeout or expiry). safe=false means do not claim. madb_v2_claim runs this check itself. Read-only.',
+    inputSchema: { id }, annotations: { readOnlyHint: true },
+  }, guard(async ({ id }) => {
+    const b = await bounty(BigInt(id));
+    return { id: String(id), verifier: b.verifier, ...(await verifierCheck(b.verifier as Address)) };
+  }));
+
   server.registerTool('madb_v2_get_parent', {
     description: 'Read a v2 grouped parent label and its consecutive children. Parent totals and paidCount are chain-derived; child records retain individual escrow and verdicts. Read-only.',
     inputSchema: { id }, annotations: { readOnlyHint: true },
@@ -161,6 +174,8 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
   }, guard(async ({ id, authDeadline, authSig }) => {
     const b = await bounty(BigInt(id));
     if (b.state !== 'Open') throw new Error(`bounty is ${b.state}, not Open`);
+    const vc = await verifierCheck(b.verifier as Address);
+    if (!vc.safe) throw new Error(`refusing to claim: ${vc.warnings.map((w) => `${w.code}: ${w.message}`).join(' ')}`);
     const token = b.assetCode === 1 ? await madToken() : cfg.usdc;
     if (token === ZERO) throw new Error('MAD token is not set on this core');
     return sendOrUnsigned([

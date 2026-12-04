@@ -163,6 +163,22 @@ describe('madbounty MCP v2 tools over stdio', () => {
     expect(b).toMatchObject({ asset: 'MAD', rewardFormatted: '600', depositFormatted: '60' });
   });
 
+  // AUD-2: the deployed core accepts a contract verifier that has no core() and no ERC-1271 (here: the USDC
+  // token itself). Nobody can ever settle such a bounty, so the claim tool must refuse before locking a deposit.
+  it('AUD-2: verifier check flags an inert contract verifier, and claim refuses it', async () => {
+    const posted = await call(agent, 'madb_v2_post', { ...base, verifier: chain.usdc, reward: '2', specHash: keccak256(stringToHex('inert')) });
+    const id = posted.ids[0] as string;
+    const v = await call(readonly, 'madb_v2_check_verifier', { id });
+    expect(v.kind).toBe('inert');
+    expect(v.safe).toBe(false);
+    expect(v.warnings.map((w: { code: string }) => w.code)).toContain('INERT_CONTRACT_VERIFIER');
+    await expect(call(worker, 'madb_v2_claim', { id })).rejects.toThrow(/INERT_CONTRACT_VERIFIER/);
+    const b = await call(readonly, 'madb_v2_get_bounty', { id });
+    expect(b.state).toBe('Open');                       // nothing was sent
+    const ok = await call(readonly, 'madb_v2_check_verifier', { id: (await call(agent, 'madb_v2_post', { ...base, reward: '2', specHash: keccak256(stringToHex('eoa')) })).ids[0] });
+    expect(ok).toMatchObject({ kind: 'eoa', safe: true });
+  });
+
   it('without MADB_PRIVATE_KEY v2 writes return zero-value unsigned transactions', async () => {
     const r = await call(readonly, 'madb_v2_post', { ...base, reward: '3', specHash: keccak256(stringToHex('u')) });
     expect(r.mode).toBe('unsigned');

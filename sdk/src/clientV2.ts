@@ -13,6 +13,7 @@ import {
 } from './typesV2.js';
 import { ZERO_ADDRESS as ZERO } from './types.js';
 import { defaultDepositForV2, minDepositForV2 } from './mathV2.js';
+import { classifyVerifierV2, probeVerifierV2 } from './safetyV2.js';
 
 export const ZERO_HASH = '0x0000000000000000000000000000000000000000000000000000000000000000' as const;
 
@@ -436,6 +437,12 @@ export function createClientV2(cfg: MADBountyClientV2Config) {
     getBounty, getBounties, nextId, getParent, childrenOf, roundOf, minDeposit, referralOwed,
     usdcBalance, madBalance, madSupply, madToken, allowance,
     getPostedLogs, txInputFor,
+    /** AUD-2 gate: classify bounty `id`'s verifier (EOA / adapter of this core / ERC-1271 wallet / inert or
+     *  foreign contract). A DANGER warning means nobody can ever settle it; do not claim. Reads only. */
+    async checkVerifierV2(id: bigint) {
+      const b = await getBounty(id);
+      return classifyVerifierV2(await probeVerifierV2(publicClient, core, b.verifier));
+    },
     // signatures
     signVerdict, signReverse, signRevision, signClaim, signFundPost, signFundPostBatch,
     // writes

@@ -7,7 +7,7 @@
  */
 import { tool } from 'ai';
 import { z } from 'zod';
-import { hashSpecExact } from '@mad-bounty/sdk';
+import { classifyVerifierV2, hashSpecExact, probeVerifierV2 } from '@mad-bounty/sdk';
 import {
   createPublicClient,
   http,
@@ -349,6 +349,10 @@ export function createV2ToolGroups(options: { v2: MadBountyV2Options }) {
       const bid = BigInt(id as never);
       const b = await getB(bid);
       if (STATE_NAMES_V2[b.state] !== 'Open') fail(`bounty #${bid} is ${STATE_NAMES_V2[b.state]}, not Open`);
+      // AUD-2: a contract verifier that can never settle leaves only timeout/expiry; refuse before the deposit locks.
+      const vc = classifyVerifierV2(await probeVerifierV2(pc, core, b.verifier));
+      const danger = vc.warnings.filter((w) => w.severity === 'DANGER');
+      if (danger.length) fail(`refusing to claim #${bid}: ${danger.map((w) => `${w.code}: ${w.message}`).join(' ')}`);
       const asset = (ASSET_NAMES[b.asset] ?? 'USDC') as AssetName;
       const token = await assetToken(asset);
       const data = encodeV2('claim', [bid, BigInt(deadline ?? 0), (signature ?? '0x') as Hex]);
