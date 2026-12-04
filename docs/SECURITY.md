@@ -1,6 +1,8 @@
 # MAD Bounty v1: security and threat model
 
-Scope: `src/MADBountyCore.sol` (`MADBountyCore` + `BountyVault`). Status: **live on Base mainnet (`0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850`) and Base Sepolia testnet** (3 review rounds + fuzzing + live testnet sweep; see `audit/`). Periphery verifier adapters (`periphery/`) are out of scope here; see `periphery/README.md`.
+> This threat model covers the v1 core (live). Attack A6 and the reject-mode items apply to v1 only; v2 rejects always burn. v2 is deployed on Base Sepolia testnet only (not mainnet); its threat notes are in docs/V2-SPEC.md.
+
+Scope: `src/MADBountyCore.sol` (`MADBountyCore` + `BountyVault`). Status: live on Base mainnet (`0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850`) and Base Sepolia testnet. Periphery verifier adapters (`periphery/`) are out of scope here; see `periphery/README.md`.
 Attack proofs: `test/Attacks.t.sol` (A1–A6) and `test/ForkCore.t.sol` (A2 against real Base USDC). Catalog source: ATTACKS.md / GAME-THEORY.md in the design notes.
 
 ## 1. Design properties
@@ -17,7 +19,7 @@ Attack proofs: `test/Attacks.t.sol` (A1–A6) and `test/ForkCore.t.sol` (A2 agai
 |---|---|---|
 | A1 | Zero-deposit claim lock: claim, abandon, re-claim to DoS a bounty | **Mitigated.** Deposit floor `max(MIN_DEPOSIT=1e6, MIN_DEPOSIT_BPS=2%)` and `MIN_REWARD`. Each lock burns ≥ $1 of the griefer's money. Test `test_A1_claimLock_nowCostsGriefer` |
 | A2 | Gas grief: starve the inner USDC transfer so the payout diverts to `owed` | **Fails** (EIP-150 63/64 rule), on mock and on real Base USDC at 30k–400k gas. Test `test_A2_gasGriefPayOnTimeout`, fork `test_A2_realUSDC_gasGrief` |
-| A3 | Permissive ERC-1271 verifier: worker self-accepts a fake | **Works, by design.** Choosing the verifier is the agent's responsibility. Interfaces should list audited verifiers only. Test `test_A3_permissiveVerifier_raceToSettle` |
+| A3 | Permissive ERC-1271 verifier: worker self-accepts a fake | **Works, by design.** Choosing the verifier is the agent's responsibility. Interfaces should list known, inspected verifiers only. Test `test_A3_permissiveVerifier_raceToSettle` |
 | A4 | Any ACCEPT signature overrides a REJECT during cooling (verdict grinding) | **Mitigated.** Reversal needs a distinct `Reverse(id,worker,evidenceHash)` intent; Verdict sigs are only valid while Submitted. Test `test_A4_acceptSigCannotFlipReject` |
 | A5 | Agent (as verifier) spite-rejects honest work | **Inherent.** Costs the agent P in Burn mode, no gain. The worker loses D and effort. Mitigations: public reject stats, committed verifiers. Test `test_A5_spiteCostsAgentP` |
 | A6 | Refund mode + agent-controlled verifier: agent rejects, keeps the work and recovers P | **Works, by design.** The contract can't verify verifier independence. Workers MUST NOT claim Refund bounties whose verifier is the agent or unknown; interfaces must flag them. Test `test_A6_refundModeSelfVerifier_agentKeepsReward` |
@@ -36,7 +38,7 @@ Attack proofs: `test/Attacks.t.sol` (A1–A6) and `test/ForkCore.t.sol` (A2 agai
 - T3 Adaptive fakers against a deterministic public judge: hide the rubric (commit a hash, encrypt it to the enclave), issue a nonce after claim, run random audits.
 - T4 Prompt injection in evidence: fence evidence as untrusted. Two model families must agree; disagreement → reject/escalate.
 - T5 Verifier outage + "silence pays": fakers target dead-verifier bounties. Use `extendReview` (once) and FallbackVerifier.
-- T15 Immutable bug: permanent. Mitigations: small core, fuzz/invariant tests, $1,000 cap, audits. v2 = a new deployment (escrows are short-lived; no migration).
+- T15 Immutable bug: permanent. Mitigations: small core, fuzz/invariant tests, $1,000 cap, cautious escrow sizing. v2 = a new deployment (escrows are short-lived; no migration).
 - T17 Harmful bounties: moderation at the interface/indexer layer; vault isolation limits the blast radius.
 - B15 Checked, no issue: clone/impl separation, signature malleability, cross-chain replay, timestamp drift.
 

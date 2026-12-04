@@ -1,5 +1,7 @@
 # Docs validation receipt
 
+> Historical v1 validation snapshot only (source commit below). It is not a v2 receipt; `Refunded` is a v1 state. v2 is deployed on Base Sepolia testnet only. See `V2-SPEC.md` and the local draft `../site/manual/v2.txt` for v2.
+
 Generated 2026-11-25T12:00:42Z against `src/MADBountyCore.sol` @ 1bb4994 (sha256 3424f341da728e9b…).
 
 ## 1. JSON parse (python3 -m json.tool) + schema validation (jsonschema Draft 2020-12)
