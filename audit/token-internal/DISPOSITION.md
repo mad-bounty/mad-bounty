@@ -1,0 +1,40 @@
+# Token build — review findings disposition (internal, 12-05)
+
+Sources: adversarial reviews R1 (economic/Uniswap), R2 (access/accounting/vesting), R3 (deploy/integration),
+fork suite B3. All findings triaged; every Critical/High/Medium is either fixed with a regression test or
+listed below as accepted with its reason.
+
+## Fixed (commit references)
+
+| # | Finding | Fix commit |
+|---|---|---|
+| R1-C1 / R1-M1 | Pool-poison permanent launch DoS; forced fee-tier downgrade | B6 lane (realignment; 0.3% tier only) |
+| R1-C2 | Buyback always reverts (wrong SwapRouter02 ABI) | B6 lane (7-field struct) |
+| R1-H1 / R1-L1 | minOut ignores own price impact; dust never swapped | B6 lane (sqrtPriceLimitX96 + whole-balance spend) |
+| R1-H2 | run() dead at reserve > $100k | B6 lane (coreMAD capped, excess to burner) |
+| B3-P1 | run() gas > Base per-tx cap | B6 lane (preStage()) |
+| R2-F1 / R1-M2 | No way to cancel an eco bounty | 5376fda |
+| R2-F2 | lastBuyback written after external calls | 5376fda |
+| R2-F4 | No IERC721Receiver on Genesis | this commit |
+| R3-M1 | Stale "not yet on npm" in frozen manual | 03519e1 (manual re-hashed) |
+| R3-L1 | MCP write results lack core_version | 03519e1 |
+| R3-H1 | Dry-run used Genesis stub | real-artifact prediction test added (test_realGenesis_predictMatchesDeployed, PASS) |
+
+## Accepted by design
+
+- **R1-L2 (buyback sandwich, < 2%).** Bounded by the TWAP-2% execution limit. Moving a 30-minute TWAP on
+  Base requires holding the price against arbitrageurs for 30 minutes. Accepted.
+- **R1-INFO (TWAP tick rounding, ~0.01%).** Truncation vs rounding on the average tick. Accepted.
+- **R1-INFO (lpDust).** Wei-level. Excluded from the eco budget; cannot widen the cap. Accepted.
+- **R2-F3 (eco cap = 1440 days, not calendar 48 months).** Code and tests agree on 30-day months; the spec
+  does not define month length. The bucket fully opens 21 days earlier than calendar reckoning. Accepted;
+  30-day months are the definition.
+- **R3-L2 (TREASURY is an EOA).** Custody decision outside code. Stephen holds the key; a multisig migration
+  can replace the EOA only before deploy (it is an immutable constructor arg). Flagged in the sign-off report.
+- **R3-L3 (--v2-json path outside --out).** The cron invocation uses a pinned path; not attacker-reachable.
+  Accepted.
+- **R3-I2 (checklist evidence fields).** Bookkeeping; filled as steps complete.
+
+## Open (none blocking after B6 merges)
+
+- External security review of `src/v2/token/` remains recommended before broadcast; declined by Stephen 12-04.

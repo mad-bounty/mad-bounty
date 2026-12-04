@@ -23,6 +23,14 @@ import {BuybackBurner} from "./BuybackBurner.sol";
 ///         (treasury-posted MAD bounties, cumulative net spend <= 20M x elapsed / 48 months).
 ///         No owner and no setters. The position NFTs can never leave this contract and no liquidity can be removed.
 contract Genesis is ReentrancyGuardTransient {
+
+    /// @dev Required so the canonical Uniswap v3 NonfungiblePositionManager can deliver LP NFTs to this
+    ///      contract via mint(). The standard V3 POSM uses plain `_mint` (not `_safeMint`), so this callback
+    ///      is never triggered in practice, but implementing it removes the assumption from the deployment
+    ///      path and future-proofs against POSM variants that use `_safeMint`.
+    function onERC721Received(address, address, uint256, bytes calldata) external pure returns (bytes4) {
+        return this.onERC721Received.selector;
+    }
     using SafeERC20 for IERC20;
 
     // ------------------------------------------------------------------ constants
