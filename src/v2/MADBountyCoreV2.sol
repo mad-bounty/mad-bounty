@@ -188,6 +188,9 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     /// @notice USDC fees delivered to the router whose onFee hook did not complete (recoverable via bookFee).
     mapping(uint256 => uint256) public unbookedFee;
     uint256 public unbookedFeeTotal;
+    /// IMD-3 (12-04): total USDC owed[id][router] over all ids — fees whose vault->router push
+    /// failed at settlement and are retryable via retryFee. Read by the router's phase gate.
+    uint256 public routerOwedTotal;
 
     event Posted(uint256 indexed id, address indexed agent, address indexed verifier, address vault, address funder,
         Asset asset, uint256 reward, uint256 deposit, uint32 workWindow, uint32 reviewWindow, uint64 openUntil,
@@ -595,7 +598,10 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
         Bounty storage b = _bounties[id];
         if (!b.vault.send(IERC20V2(assetToken(b.asset)), to, amt)) revert TransferFailed();
         emit Withdrawn(id, to, amt);
-        if (to == address(router) && b.asset == Asset.USDC) _routeFee(id, b, amt);
+        if (to == address(router) && b.asset == Asset.USDC) {
+            routerOwedTotal -= amt;  // IMD-3 (12-04)
+            _routeFee(id, b, amt);
+        }
     }
 
     /// @notice Anyone: retry a burn that failed earlier.
@@ -663,6 +669,7 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
                     _routeFee(id, b, fee);
                 } else {
                     _owe(id, address(router), fee);
+                    routerOwedTotal += fee;  // IMD-3 (12-04)
                 }
             }
         } else {

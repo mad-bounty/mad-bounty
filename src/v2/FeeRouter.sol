@@ -26,6 +26,10 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 /// Invariant (tested): usdc.balanceOf(this) == opsOwed + Σ referralOwed + reserve
 interface IUnbookedFees {
     function unbookedFeeTotal() external view returns (uint256);
+    /// IMD-3 (12-04): USDC the core still owes the router (failed vault->router push, retryable
+    /// via core.retryFee). The USDC is in the vault, NOT the router, so sync() must not count it;
+    /// only the phase gate (_noPendingFees) reads it.
+    function routerOwedTotal() external view returns (uint256);
 }
 
 contract FeeRouter {
@@ -156,14 +160,22 @@ contract FeeRouter {
     ///      via core.bookFee BEFORE the phase changes, so they earn the pre-launch allocation they were paid under.
     function _noPendingFees() internal view {
         if (core.code.length == 0) return;
+        // IMD-3 (12-04): also count fees still owed to this router by the core (failed vault->router
+        // push at settlement, sitting in core.owed[id][router] until retryFee); otherwise sunset()
+        // could pass the gate and a later retryFee would book the fee post-sunset (funder loses it).
         try IUnbookedFees(core).unbookedFeeTotal() returns (uint256 pending) {
-            if (pending != 0) revert PendingFees();
+            try IUnbookedFees(core).routerOwedTotal() returns (uint256 owedRouter) {
+                if (pending + owedRouter != 0) revert PendingFees();
+            } catch {}
         } catch {}
     }
 
     /// @notice Sweeps unbooked USDC. Fees the core delivered but whose capped onFee hook failed are excluded
     ///         (core.unbookedFeeTotal) so they stay bookable via core.bookFee and their allocation is not lost.
+    /// IMD-2 (12-04): no-op before setCore; a fee delivered in the deploy gap must remain bookable
+    ///         and must not be swept into reserve, which would cause core.bookFee to revert Unbacked.
     function sync() external {
+        if (core == address(0)) return;
         uint256 accounted = opsOwed + payablesTotal + reserve;
         if (core.code.length != 0) {
             try IUnbookedFees(core).unbookedFeeTotal() returns (uint256 pending) { accounted += pending; } catch {}
