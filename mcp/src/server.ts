@@ -45,7 +45,7 @@ function wrap<A>(fn: (a: A) => Promise<unknown>) {
 
 function loadManual(cfg: ServerConfig): { source: string; text: string } {
   const here = dirname(fileURLToPath(import.meta.url));
-  const candidates = [cfg.manualPath, join(here, '..', 'llms-full.txt'), join(here, 'llms-full.txt'), join(here, '..', '..', 'docs', 'llms-full.txt'), join(process.cwd(), 'docs', 'llms-full.txt')]
+  const candidates = [cfg.manualPath, join(here, '..', '..', 'docs', 'llms-full.txt'), join(process.cwd(), 'docs', 'llms-full.txt'), join(here, '..', 'llms-full.txt'), join(here, 'llms-full.txt')]
     .filter((p): p is string => !!p);
   for (const p of candidates) if (existsSync(p)) return { source: p, text: readFileSync(p, 'utf8') };
   return { source: 'builtin', text: BUILTIN_MANUAL };
