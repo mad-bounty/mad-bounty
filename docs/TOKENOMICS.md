@@ -67,6 +67,28 @@ burn-to-boost (parked until ~200+ open bounties), emission/β/EpochMinter design
   (~$50k/month of GMV holds p₀ within ~6 months).
 - Burn yield is small until GMV is large: a 5% yield at a $1M cap needs ~$1.4–3.3M/year of GMV.
 
+## 7a. Genesis mechanics (decided, Stephen 12-04)
+
+- **Launch trigger.** The team (treasury) calls `Genesis.arm()` once, attesting the off-chain gate legs (v2 live ≥ 30
+  days, no fund-freeze incident, receipts ≥ 95%). After that, anyone may call `Genesis.run()`, which checks the
+  on-chain gate (A: `externalFunders ≥ 3` OR B: `externalNetFees ≥ $1,000`; leg C checked off-chain at `arm`) and
+  calls `FeeRouter.launch()` (which itself enforces reserve ≥ $10,000). Never automatic.
+- **Pool.** MAD/USDC Uniswap v3, 0.3% fee tier, initialised at p₀. Core position: `reserve / p₀` MAD (5M at a $10k
+  reserve) + the whole reserve over [p₀/100, 100·p₀]. Ladder: the rest of the 50M liquidity bucket, single-sided
+  MAD over [p₀, 100·p₀]. Genesis raises the pool's observation cardinality so the buyback TWAP works.
+- **LP lock.** Genesis holds both LP NFTs forever with no path to remove liquidity; its only LP action is a
+  permissionless `collectFees()` that sends trading fees to the **treasury**.
+- **Early users.** `claim()` pays `allocationOf × elapsed / 30 days` (cap 100%); unused cap (`10M − allocationTotal`)
+  burns at `run()`; `sweep()` after 180 days burns everything unclaimed.
+- **Team.** 20M to the treasury: 12-month cliff, linear to 100% at **36 months total** from genesis (cliff included).
+- **Ecosystem.** 20M held by Genesis; spent **only** by the treasury calling `postEcosystemBounty`, which posts an
+  ordinary MAD-asset bounty on the core (Genesis is funder; workers see a normal MAD bounty). Cumulative spend ≤
+  `20M × elapsed / 48 months`. Refunds of cancelled/expired ecosystem bounties return to Genesis and stay in the
+  bucket. No other transfer path.
+- **Buyback.** `BuybackBurner.buyback()`, permissionless, at most once per 7 days: Genesis pulls `FeeRouter.reserve`
+  via `pullBuyback()` and forwards it; the burner swaps USDC→MAD in the 0.3% pool with `minOut` = 30-minute TWAP
+  quote − 2%, and burns all MAD received. Ops (30%) goes to the treasury via `claimOps()` — it is not the buyback.
+
 ## 8. Contracts
 
 | contract | status |
