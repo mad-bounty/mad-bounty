@@ -134,8 +134,10 @@ def from_broadcast():
     c, txs, blocks = {}, [], []
     for t, rc in zip(bc["transactions"], bc["receipts"]):
         txs.append(t["hash"]); blocks.append(int(rc["blockNumber"], 16))
-        if t["transactionType"] in ("CREATE", "CREATE2") and t.get("contractName") in names:
-            c[names[t["contractName"]]] = out("to-check-sum-address", t["contractAddress"])
+        # forge suffixes the artifact with the compiler profile (e.g. "FeeRouter.corev2", foundry.toml)
+        n = (t.get("contractName") or "").split(".")[0]
+        if t["transactionType"] in ("CREATE", "CREATE2") and n in names:
+            c[names[n]] = out("to-check-sum-address", t["contractAddress"])
     if int(out("chain-id", "--rpc-url", R)) != CHAIN_ID: raise SystemExit("RPC chain id is not 84532")
     core = c["MADBountyCoreV2"]
     # CREATE2 contracts are skipped on a re-run (already deployed): recover them from on-chain wiring

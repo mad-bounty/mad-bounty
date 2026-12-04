@@ -16,9 +16,10 @@ Audit that commit only. A different commit means a different contract.
 | `periphery/src/v2/HashRevealVerifierV2.sol` | Commit-reveal verdict | same |
 | `periphery/src/v2/MADReceiptsV2.sol` | On-chain reputation counters | same |
 
-Compiler: solc 0.8.34, `via_ir = true`, optimizer on. `MADBountyCoreV2.sol` is compiled at
-`optimizer_runs = 50` (24,395 B, under the 24,576 B EIP-170 limit); everything else at the default 200
-(`foundry.toml`, `compilation_restrictions`).
+Compiler: solc 0.8.34, `via_ir = true`, optimizer on, `optimizer_runs = 50` for all seven files (core
+24,395 B, under the 24,576 B EIP-170 limit; 24,662 B at 200 runs). Set by a `compilation_restrictions`
+entry on the core in `foundry.toml`, which also covers everything that imports it; artifacts carry a
+`.corev2` suffix.
 
 Spec: `docs/V2-SPEC.md` (normative). Clause-to-test map: `docs/V2-TRACE.md`.
 

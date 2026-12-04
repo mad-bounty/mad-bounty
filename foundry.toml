@@ -7,8 +7,10 @@ optimizer = true
 remappings = ["@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"]
 
 # The v2 core is close to the EIP-170 limit (24,576 B). After the AUD-2 fail-closed check it is 24,662 B at
-# the default 200 runs and 24,395 B at 50 runs, so only that file is compiled at 50. Everything else (v1 live
-# bytecode, FeeRouter, adapters) keeps the default 200 runs, so its bytecode is unchanged.
+# 200 runs and 24,395 B at 50. A restriction applies to every compilation unit that contains the file, so
+# everything that imports the v2 core is also built at 50 runs: FeeRouter, the periphery v2 adapters and
+# DeployV2 (artifacts get a ".corev2" suffix). v1 sources not importing it keep 200; v1 mainnet is
+# already deployed and unaffected.
 [[profile.default.additional_compiler_profiles]]
 name = "corev2"
 optimizer_runs = 50

@@ -98,7 +98,7 @@ stated guarantee with no profit = Low; no exploitable effect = Info. Nothing her
 ### AUD-2 (Low) — C8 verifier check is fail-open; an inert contract verifier is accepted
 
 > **Fixed 12-04 (Stephen approved).** `_checkVerifierCore` is now fail-closed, in inline assembly to stay under
-> EIP-170 (core 24,395 B at `optimizer_runs = 50` for this file only). Rules: no code → pass; exact EIP-7702
+> EIP-170 (core 24,395 B at `optimizer_runs = 50`; the restriction also covers FeeRouter and the v2 adapters, which import the core). Rules: no code → pass; exact EIP-7702
 > designator (23 B, `0xef0100`) → pass (an EOA with a key); answers `core()` with ≥32 B → must equal this
 > core, and `verifierInit` must be non-empty; otherwise probe `isValidSignature(bytes32(0), "")` with 50k
 > gas and pass only if it returns ≥32 B or reverts **with data** (Safe reverts `GS020` on an unsigned
