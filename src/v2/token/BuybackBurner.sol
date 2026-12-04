@@ -59,12 +59,13 @@ contract BuybackBurner {
 
     function buyback() external {
         require(block.timestamp >= lastBuyback + COOLDOWN, "Cooldown");
-        uint256 usdcAmt = IGenesisBurner(genesis).forwardBuyback();
-        if (usdcAmt == 0) return;
+        IGenesisBurner(genesis).forwardBuyback();
+        // Spend the whole balance (forwarded reserve + run() dust + any unfilled remainder): H-1, L-1.
+        uint256 totalUsdc = IERC20(usdc).balanceOf(address(this));
+        if (totalUsdc == 0) return;
 
-        // Consume the cooldown only when actually buying, and lock it before the swap
-        // (the unguarded external call). forwardBuyback cannot reenter: Genesis holds a
-        // transient reentrancy lock across it, so an empty pull costs no cooldown slot.
+        // Lock cooldown before the swap (CEI). forwardBuyback cannot reenter because
+        // Genesis holds a transient reentrancy lock across that call.
         lastBuyback = block.timestamp;
 
         IUniswapV3Pool pool_ = IUniswapV3Pool(IGenesisBurner(genesis).pool());
@@ -72,29 +73,40 @@ contract BuybackBurner {
         // 30-min TWAP; reverts TwapNotReady if the pool history is insufficient.
         int24   tickAvg      = _twapTick(pool_);
         uint160 sqrtPriceX96 = TickMath.getSqrtRatioAtTick(tickAvg);
-        uint256 quoteOut     = _quote(pool_, sqrtPriceX96, usdcAmt);
-        uint256 minOut       = quoteOut * 98 / 100;
+        // H-1: bound the EXECUTION price, not just the output. The swap stops once the price is 2% worse
+        // than the 30-min TWAP; anything unfilled stays here for the next round. sqrt(1.02) ~= 1.00995,
+        // sqrt(0.98) ~= 0.98995. Buying MAD raises its price: MAD = token0 -> sqrtPrice rises; USDC = token0
+        // -> sqrtPrice falls. A large buyback partially fills up to the band instead of reverting, so it can
+        // never self-DoS on its own size, and a sandwich can move execution at most 2% from the TWAP.
+        bool madIs0 = address(mad) < usdc;
+        uint160 limitPrice = madIs0
+            ? uint160(FullMath.mulDiv(sqrtPriceX96, 100995, 100000))
+            : uint160(FullMath.mulDiv(sqrtPriceX96, 98995, 100000));
+        uint256 minOut = 0; // the price limit is the bound; partial fills allowed
 
-        IERC20(usdc).forceApprove(address(swapRouter), usdcAmt);
+        IERC20(usdc).forceApprove(address(swapRouter), totalUsdc);
 
+        // C-2 fix: Base SwapRouter02 uses the 7-field V2 ABI (no deadline).
         swapRouter.exactInputSingle(
             ISwapRouter02.ExactInputSingleParams({
                 tokenIn:           usdc,
                 tokenOut:          address(mad),
                 fee:               pool_.fee(),
                 recipient:         address(this),
-                amountIn:          usdcAmt,
+                amountIn:          totalUsdc,
                 amountOutMinimum:  minOut,
-                sqrtPriceLimitX96: 0,
-                deadline:          block.timestamp
+                sqrtPriceLimitX96: limitPrice
             })
         );
+
+        IERC20(usdc).forceApprove(address(swapRouter), 0);
+        uint256 spent = totalUsdc - IERC20(usdc).balanceOf(address(this)); // unfilled USDC stays for next round
 
         // Burn all MAD held — sweeps any residual dust from prior rounds too.
         uint256 totalBurn = mad.balanceOf(address(this));
         mad.burn(totalBurn);
 
-        emit Buyback(usdcAmt, totalBurn);
+        emit Buyback(spent, totalBurn);
     }
 
     // ── internal ─────────────────────────────────────────────────────────────
