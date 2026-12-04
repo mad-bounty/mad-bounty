@@ -14,6 +14,7 @@ interface IFeeRouterToken {
     function core() external view returns (address);
     function sink() external view returns (address);
     function usdc() external view returns (address);
+    function launched() external view returns (bool);
 }
 
 interface ICoreToken {
