@@ -70,6 +70,7 @@ export function createServer(cfg: ServerConfig) {
     const now = (await c.publicClient.getBlock()).timestamp;
     return {
       ...b,
+      core_version: 'v1' as const,
       rewardUsdc: formatUsdc(b.reward), depositUsdc: formatUsdc(b.deposit), feePct: Number(b.feeBps) / 100,
       chainTime: now,
       secondsToDeadline: b.deadline > 0n ? Number(b.deadline - now) : null,
@@ -110,7 +111,7 @@ export function createServer(cfg: ServerConfig) {
   }, wrap(async ({ fromBlock, limit, includeSpecs }) => {
     const list = await rt.client().listOpenBounties({ fromBlock: fromBlock !== undefined ? BigInt(fromBlock) : cfg.fromBlock });
     const out = await Promise.all(list.reverse().slice(0, limit ?? 50).map(async (b) => ({
-      id: b.id, agent: b.agent, verifier: b.verifier, rewardUsdc: formatUsdc(b.reward), depositUsdc: formatUsdc(b.deposit),
+      id: b.id, core_version: 'v1' as const, agent: b.agent, verifier: b.verifier, rewardUsdc: formatUsdc(b.reward), depositUsdc: formatUsdc(b.deposit),
       workWindow: b.workWindow, reviewWindow: b.reviewWindow, openUntil: b.openUntil, rejectMode: b.rejectMode,
       claimAuthorizer: b.claimAuthorizer, specHash: b.specHash, encKey: b.encKey, verifierIsAgent: b.agent === b.verifier,
       ...(includeSpecs ? await specFields(b.id) : {}),
@@ -232,7 +233,7 @@ export function createServer(cfg: ServerConfig) {
       knownSafeVerifiers: knownSafe(knownSafeVerifiers), worker: w, adapters: cfg.adapters,
       trustedSigners: [...cfg.trustedSigners, ...((trustedSigners as Address[] | undefined) ?? [])],
     });
-    return r;
+    return { ...r, core_version: 'v1' as const };
   }));
 
   server.registerTool('madb_hash_spec', {

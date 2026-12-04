@@ -67,10 +67,11 @@ describe('madbounty MCP v2 tools over stdio', () => {
     const id = posted.ids[0] as string;
 
     let b = await call(readonly, 'madb_v2_get_bounty', { id });
-    expect(b).toMatchObject({ state: 'Open', asset: 'USDC', rewardFormatted: '10', depositFormatted: '1', referrer: R, funder: A });
+    expect(b).toMatchObject({ core_version: 'v2', state: 'Open', asset: 'USDC', rewardFormatted: '10', depositFormatted: '1', referrer: R, funder: A });
 
     const open = await call(worker, 'madb_v2_list_open', {});
     expect(open.bounties.some((x: { id: string }) => x.id === id)).toBe(true);
+    expect(open.bounties.every((x: { core_version: string }) => x.core_version === 'v2')).toBe(true);
 
     expect((await call(worker, 'madb_v2_claim', { id })).mode).toBe('sent');
     const m1 = JSON.stringify({ items: [{ name: 'a.txt', text: 'draft' }] });
@@ -170,7 +171,7 @@ describe('madbounty MCP v2 tools over stdio', () => {
     await expect(call(agent, 'madb_v2_post', { ...base, verifier: chain.usdc, reward: '2', specHash: keccak256(stringToHex('inert')) }))
       .rejects.toThrow(/0x7596d820|WrongCore/);
     const ok = await call(readonly, 'madb_v2_check_verifier', { id: (await call(agent, 'madb_v2_post', { ...base, reward: '2', specHash: keccak256(stringToHex('eoa')) })).ids[0] });
-    expect(ok).toMatchObject({ kind: 'eoa', safe: true });
+    expect(ok).toMatchObject({ core_version: 'v2', kind: 'eoa', safe: true });
   });
 
   it('without MADB_PRIVATE_KEY v2 writes return zero-value unsigned transactions', async () => {

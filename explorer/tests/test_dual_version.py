@@ -212,6 +212,137 @@ class TestDualVersionSupport(unittest.TestCase):
         self.assertEqual(json_obj["coreVersion"], 1)
 
 
+class _Ctx:
+    """Minimal Ctx stand-in for card rendering."""
+    def __init__(self):
+        self.net = "sepolia"
+        self.scan = "https://sepolia.basescan.org"
+        self.cfg = build.NETS["sepolia"]
+        self.labels = {}
+        self.known = set()
+
+    def addr(self, a, internal=True, label=True):
+        return f'<a href="#">{a[:6]}...</a>'
+
+    def tx(self, h, text=None):
+        return f'<a href="#">{text or h[:10]}</a>'
+
+    def scanaddr(self, a):
+        return f'<a href="#">{a}</a>'
+
+
+def _card_bounty(**kw):
+    b = {"id": 7, "reward": 10_000_000, "deposit": 1_000_000, "agent": "0x" + "aa" * 20,
+         "verifier": "0x" + "bb" * 20, "worker": build.ZERO}
+    b.update(kw)
+    return b
+
+
+class TestV2BountyCards(unittest.TestCase):
+    """v2 bounty cards: core version badge, asset, per-version state names."""
+
+    def test_v2_card_has_badge_asset_and_state(self):
+        html = build.bounty_card(_Ctx(), _card_bounty(coreVersion=2, asset=1, state=7,
+                                                      reward=500 * 10 ** 18, deposit=50 * 10 ** 18))
+        self.assertIn('data-core-version="v2"', html)
+        self.assertIn(">v2</span>", html)
+        self.assertIn('data-asset="MAD"', html)
+        self.assertIn('data-state="Cancelled"', html)  # v2 enum index 7
+        self.assertIn("500 MAD", html)
+        self.assertIn("50 MAD", html)
+        self.assertIn("/explorer/v2/bounty/7/", html)
+
+    def test_v2_usdc_card(self):
+        html = build.bounty_card(_Ctx(), _card_bounty(coreVersion=2, asset=0, state=5))
+        self.assertIn('data-asset="USDC"', html)
+        self.assertIn('data-state="Paid"', html)
+        self.assertIn("10.00 USDC", html)
+
+    def test_v1_card_is_always_usdc_and_keeps_v1_enum(self):
+        # v1 enum index 7 is Refunded (v2 index 7 is Cancelled); asset field ignored on v1
+        html = build.bounty_card(_Ctx(), _card_bounty(coreVersion=1, asset=1, state=7))
+        self.assertIn('data-core-version="v1"', html)
+        self.assertIn(">v1</span>", html)
+        self.assertIn('data-asset="USDC"', html)
+        self.assertIn('data-state="Refunded"', html)
+        self.assertIn("/explorer/bounty/7/", html)
+
+    def test_state_names_match_solidity_enums(self):
+        self.assertEqual(build.STATES_V2, ["None", "Open", "Claimed", "Submitted", "Rejected", "Paid", "Burned",
+                                           "Cancelled"])
+        self.assertEqual(build.STATES, ["None", "Open", "Claimed", "Submitted", "Rejected", "Paid", "Burned",
+                                        "Refunded", "Cancelled"])
+        for i, name in enumerate(build.STATES_V2):
+            self.assertEqual(build.state_name({"coreVersion": 2, "state": i}), name)
+
+    def test_v2_page_body_and_json(self):
+        b = _card_bounty(version=2, asset="MAD", state="Open")
+        html = build.bounty_page_body(_Ctx(), b, None)
+        self.assertIn(">v2</span>", html)
+        self.assertIn(">MAD</span>", html)
+        j = build.bounty_to_json(b)
+        self.assertEqual((j["coreVersion"], j["asset"], j["state"]), (2, "MAD", "Open"))
+
+    def test_v2_cards_index_section(self):
+        html = build.v2_cards(_Ctx(), [_card_bounty(id=1, coreVersion=2, asset=0, state=1),
+                                       _card_bounty(id=2, coreVersion=2, asset=1, state=6)])
+        self.assertEqual(html.count('class="card bcard"'), 2)
+        self.assertLess(html.index("#2"), html.index("#1"))  # newest first
+        self.assertIn("No v2 bounties", build.v2_cards(_Ctx(), []))
+
+
+class TestV2NetworkConfig(unittest.TestCase):
+    """MADB_NET selects deployments/base-<net>-v2.json; absent -> warning, v1 only."""
+
+    def _v2(self, tmpdir, net, chain_id):
+        Path(tmpdir, f"base-{net}-v2.json").write_text(json.dumps({
+            "network": f"base-{net}", "chainId": chain_id, "deployBlock": 5, "usdc": "0x1",
+            "contracts": {"MADBountyCoreV2": "0x" + "c2" * 20}}))
+
+    def test_sepolia_reads_sepolia_v2(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._v2(d, "sepolia", 84532)
+            dep = build.load_v2_deployment("sepolia", d, warn=self.fail)
+            assert dep is not None
+            self.assertEqual(dep["contracts"]["MADBountyCoreV2"], "0x" + "c2" * 20)
+
+    def test_mainnet_without_v2_warns_and_returns_none(self):
+        warnings = []
+        with tempfile.TemporaryDirectory() as d:
+            self._v2(d, "sepolia", 84532)  # sepolia file must not be picked up for mainnet
+            self.assertIsNone(build.load_v2_deployment("mainnet", d, warn=warnings.append))
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("base-mainnet-v2.json", warnings[0])
+        self.assertIn("v1", warnings[0])
+
+    def test_mainnet_reads_mainnet_v2_when_present(self):
+        with tempfile.TemporaryDirectory() as d:
+            self._v2(d, "mainnet", 8453)
+            self.assertIsNotNone(build.load_v2_deployment("mainnet", d, warn=self.fail))
+
+    def test_wrong_chain_id_falls_back(self):
+        warnings = []
+        with tempfile.TemporaryDirectory() as d:
+            self._v2(d, "mainnet", 84532)
+            self.assertIsNone(build.load_v2_deployment("mainnet", d, warn=warnings.append))
+        self.assertIn("chainId", warnings[0])
+
+    def test_real_sepolia_v2_deployment(self):
+        dep = build.load_v2_deployment("sepolia", warn=self.fail)
+        assert dep is not None
+        self.assertEqual(int(dep["chainId"]), 84532)
+        self.assertTrue(dep["contracts"]["MADBountyCoreV2"].startswith("0x"))
+
+    def test_madb_net_env_is_the_default_net(self):
+        # MADB_NET feeds --net's default; an unknown value is refused before any RPC call
+        import subprocess
+        env = dict(os.environ, MADB_NET="bogus")
+        r = subprocess.run([sys.executable, str(Path(build.__file__))], env=env, capture_output=True, text=True,
+                           timeout=30)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("'bogus'", r.stderr)
+
+
 class TestV2EventDecoding(unittest.TestCase):
     """v2 events have different signatures and fields."""
     

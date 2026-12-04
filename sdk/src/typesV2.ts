@@ -57,7 +57,7 @@ export interface ParentSpecV2 { specHash: Hex }
 
 export interface BountyV2 {
   id: bigint;
-  coreVersion: 2;
+  coreVersion: 'v2';
   agent: Address;
   funder: Address;
   verifier: Address;
