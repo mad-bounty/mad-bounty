@@ -85,6 +85,9 @@ contract MADReceiptsV2 {
     mapping(uint256 => uint64) public recordedAt;
     /// @notice number of core abandonedBy entries already booked for this bounty
     mapping(uint256 => uint256) public abandonsRecorded;
+    /// @notice max abandonments booked per bounty by record / recordAbandons(id) / recordMany.
+    ///         IMD-6 (12-04): ~100 x ~97k gas (cold workers) stays well under the 16,777,216 per-tx cap (EIP-7825).
+    uint256 public constant MAX_FLUSH = 100;
     mapping(MADBountyCoreV2.Asset => mapping(address => mapping(address => bool))) internal _paired; // funder->worker
 
     event Recorded(uint256 indexed id, MADBountyCoreV2.State state, MADBountyCoreV2.ResolvedBy resolvedBy,
@@ -130,23 +133,36 @@ contract MADReceiptsV2 {
 
     // ------------------------------------------------------------------ writes (permissionless)
 
-    /// @notice Seal one terminal bounty. Reverts on double record or non-terminal.
+    /// @notice Seal one terminal bounty. Reverts on double record or non-terminal. Books at most MAX_FLUSH
+    ///         pending abandonments; any remainder stays pending for recordAbandons (IMD-6 (12-04)).
     function record(uint256 id) external {
         _record(id);
     }
 
-    /// @notice Book any not-yet-booked abandonments for `id`, in any state. Idempotent; no-op when none.
+    /// @notice Book up to MAX_FLUSH not-yet-booked abandonments for `id`, in any state. Idempotent; no-op when
+    ///         none. Call again (or use the bounded overload) while pendingAbandons(id) > 0.
+    /// @dev IMD-6 (12-04): bounded so a griefed backlog can never push this past the per-tx gas cap.
     function recordAbandons(uint256 id) external {
-        _flushAbandons(id, core.getBounty(id));
+        _flushAbandons(id, MAX_FLUSH);
     }
 
-    /// @notice Bulk: terminal+unrecorded ids are recorded, every other id just has its abandons flushed.
+    /// @notice Book at most `max` not-yet-booked abandonments for `id`, in order, in any state. The cursor
+    ///         abandonsRecorded[id] advances by exactly the number booked; once drained, stats equal one
+    ///         unbounded flush.
+    /// @dev IMD-6 (12-04).
+    function recordAbandons(uint256 id, uint256 max) external {
+        _flushAbandons(id, max);
+    }
+
+    /// @notice Bulk: terminal+unrecorded ids are recorded, every other id has up to MAX_FLUSH pending abandons
+    ///         booked (recorded ids included, so a leftover backlog keeps draining).
     ///         Never reverts on bad / unknown / already-recorded ids.
+    /// @dev IMD-6 (12-04): per-id work is bounded by MAX_FLUSH entries.
     function recordMany(uint256[] calldata ids) external {
         for (uint256 i; i < ids.length; ++i) {
             uint256 id = ids[i];
             if (!recorded[id] && _terminal(core.stateOf(id))) _record(id);
-            else if (!recorded[id]) _flushAbandons(id, core.getBounty(id));
+            else _flushAbandons(id, MAX_FLUSH);
         }
     }
 
@@ -159,7 +175,7 @@ contract MADReceiptsV2 {
         recorded[id] = true;
         recordedAt[id] = uint64(block.timestamp);
 
-        _flushAbandons(id, b);
+        _flush(id, b.asset, b.deposit, MAX_FLUSH);   // IMD-6 (12-04): bounded; backlog need not be empty
 
         MADBountyCoreV2.Asset asset = b.asset;
         address funder = b.funder;
@@ -186,7 +202,7 @@ contract MADReceiptsV2 {
                 v.rejected++;
                 _touch(b.verifier);
             } else {
-                // refundExpired after work was submitted: no verdict, no current worker (abandons already booked)
+                // refundExpired after work was submitted: no verdict, no current worker (abandons booked via the cursor)
                 p.expiredBurned++;
             }
         } else {
@@ -236,18 +252,28 @@ contract MADReceiptsV2 {
         _touch(b.verifier);
     }
 
-    function _flushAbandons(uint256 id, MADBountyCoreV2.Bounty memory b) internal {
-        uint256 n = core.abandonCount(id);
+    /// @dev IMD-6 (12-04): checks the cursor before loading the bounty, so drained ids stay cheap in recordMany.
+    function _flushAbandons(uint256 id, uint256 max) internal {
+        if (max == 0 || abandonsRecorded[id] >= core.abandonCount(id)) return;
+        MADBountyCoreV2.Bounty memory b = core.getBounty(id);
+        _flush(id, b.asset, b.deposit, max);
+    }
+
+    /// @dev IMD-6 (12-04): books entries [abandonsRecorded[id], min(abandonCount, cursor + max)) and advances
+    ///      the cursor by exactly that many. Never skips an entry.
+    function _flush(uint256 id, MADBountyCoreV2.Asset asset, uint96 deposit, uint256 max) internal {
         uint256 i = abandonsRecorded[id];
+        uint256 n = core.abandonCount(id);
         if (i >= n) return;
+        if (n - i > max) n = i + max;
         abandonsRecorded[id] = n;
         for (; i < n; ++i) {
             address w = core.abandonedBy(id, i);
-            WorkerStats storage s = _worker[w][b.asset];
+            WorkerStats storage s = _worker[w][asset];
             s.abandoned++;
-            s.depositBurned += b.deposit;    // deposit is fixed per bounty, so each entry burned exactly b.deposit
+            s.depositBurned += deposit;    // deposit is fixed per bounty, so each entry burned exactly b.deposit
             _touch(w);
-            emit AbandonRecorded(id, i, w, b.deposit);
+            emit AbandonRecorded(id, i, w, deposit);
         }
     }
 
