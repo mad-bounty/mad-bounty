@@ -203,3 +203,39 @@ contract DeployV2MainnetTest is Test {
         assertTrue(PanelVerifierV2(d.panel).isConfigured(id));
     }
 }
+
+/// Verifies that the CREATE2 prediction using the REAL Genesis creation code matches the actual
+/// deployed address. This is the critical check the stub-based dry-run cannot do.
+import {Genesis} from "../../src/v2/token/Genesis.sol";
+
+contract DeployV2MainnetRealGenesisTest is Test {
+    address constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
+    address constant FACTORY = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
+    address constant UNI_V3_FACTORY = 0x33128a8fC17869897dcE68Ed026d694621f6FDfD;
+    address constant UNI_V3_POSM = 0x03a520b32C04BF3bEEf7BEb72E919cf822Ed34f1;
+    address constant UNI_V3_ROUTER = 0x2626664c2603336E57B271c5C0b26F421741e481;
+    bytes constant FACTORY_CODE =
+        hex"7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe03601600081602082378035828234f58015156039578182fd5b8082525050506014600cf3";
+
+    function test_realGenesis_predictMatchesDeployed() public {
+        vm.chainId(8453);
+        vm.warp(1_800_000_000);
+        vm.etch(USDC, address(new MockUSDC()).code);
+        if (FACTORY.code.length == 0) vm.etch(FACTORY, FACTORY_CODE);
+        vm.etch(UNI_V3_FACTORY, hex"00");
+        vm.etch(UNI_V3_POSM, hex"00");
+        vm.etch(UNI_V3_ROUTER, hex"00");
+        // Real script — vm.getCode loads the actual Genesis artifact (no stub override)
+        DeployV2Mainnet realScript = new DeployV2Mainnet();
+        DeployV2Mainnet.Deployed memory d = realScript.run();
+        // CREATE2 prediction must match the deployed address
+        assertEq(d.genesis, realScript.predictGenesis(d.router), "real Genesis: prediction matches");
+        // 100M minted to Genesis by its constructor
+        assertEq(ERC20(d.mad).totalSupply(), 100_000_000e18, "real: totalSupply");
+        assertEq(ERC20(d.mad).balanceOf(d.genesis), 100_000_000e18, "real: all MAD in genesis");
+        // setMad wiring
+        assertEq(MADBountyCoreV2(d.core).mad(), d.mad, "real: core.mad wired");
+        // initcode stays under EIP-3860
+        assertLt(realScript.genesisInitcode(d.router).length, 49_152, "real: initcode < 49152");
+    }
+}
