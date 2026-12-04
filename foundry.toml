@@ -6,4 +6,15 @@ via_ir = true
 optimizer = true
 remappings = ["@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"]
 
+# The v2 core is close to the EIP-170 limit (24,576 B). After the AUD-2 fail-closed check it is 24,662 B at
+# the default 200 runs and 24,395 B at 50 runs, so only that file is compiled at 50. Everything else (v1 live
+# bytecode, FeeRouter, adapters) keeps the default 200 runs, so its bytecode is unchanged.
+[[profile.default.additional_compiler_profiles]]
+name = "corev2"
+optimizer_runs = 50
+
+[[profile.default.compilation_restrictions]]
+paths = "src/v2/MADBountyCoreV2.sol"
+optimizer_runs = 50
+
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

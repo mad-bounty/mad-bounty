@@ -163,18 +163,12 @@ describe('madbounty MCP v2 tools over stdio', () => {
     expect(b).toMatchObject({ asset: 'MAD', rewardFormatted: '600', depositFormatted: '60' });
   });
 
-  // AUD-2: the deployed core accepts a contract verifier that has no core() and no ERC-1271 (here: the USDC
-  // token itself). Nobody can ever settle such a bounty, so the claim tool must refuse before locking a deposit.
-  it('AUD-2: verifier check flags an inert contract verifier, and claim refuses it', async () => {
-    const posted = await call(agent, 'madb_v2_post', { ...base, verifier: chain.usdc, reward: '2', specHash: keccak256(stringToHex('inert')) });
-    const id = posted.ids[0] as string;
-    const v = await call(readonly, 'madb_v2_check_verifier', { id });
-    expect(v.kind).toBe('inert');
-    expect(v.safe).toBe(false);
-    expect(v.warnings.map((w: { code: string }) => w.code)).toContain('INERT_CONTRACT_VERIFIER');
-    await expect(call(worker, 'madb_v2_claim', { id })).rejects.toThrow(/INERT_CONTRACT_VERIFIER/);
-    const b = await call(readonly, 'madb_v2_get_bounty', { id });
-    expect(b.state).toBe('Open');                       // nothing was sent
+  // AUD-2: a contract verifier with no core() and no ERC-1271 (here: the USDC token itself) can never settle.
+  // The fixed core refuses it at post (WrongCore = 0x7596d820). The claim-time refusal in madb_v2_claim
+  // still guards bounties on the first Sepolia core, which accepted them; ai-sdk tests cover that gate.
+  it('AUD-2: the core refuses an inert contract verifier; check_verifier passes an EOA', async () => {
+    await expect(call(agent, 'madb_v2_post', { ...base, verifier: chain.usdc, reward: '2', specHash: keccak256(stringToHex('inert')) }))
+      .rejects.toThrow(/0x7596d820|WrongCore/);
     const ok = await call(readonly, 'madb_v2_check_verifier', { id: (await call(agent, 'madb_v2_post', { ...base, reward: '2', specHash: keccak256(stringToHex('eoa')) })).ids[0] });
     expect(ok).toMatchObject({ kind: 'eoa', safe: true });
   });

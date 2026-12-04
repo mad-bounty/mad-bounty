@@ -397,12 +397,39 @@ contract MADBountyCoreV2 is EIP712, ReentrancyGuardTransient {
     /// @dev C8: a contract verifier that reports a core() must report this one. An adapter of this core must
     ///      also be configured atomically (non-empty verifierInit): an unconfigured adapter can never reject,
     ///      so verifier silence would pay any worker (decision D-6).
+    ///      Fail-closed (AUD-2): an EOA or EIP-7702 account (0xef0100 designator) passes; any other contract
+    ///      that does not report a core() must look like an ERC-1271 wallet (isValidSignature returns a word,
+    ///      or reverts WITH data, as Safe does on an unsigned digest). Anything else could never settle.
     function _checkVerifierCore(address v, uint256 initLen) internal view {
-        if (v.code.length == 0) return;
-        (bool ok, bytes memory ret) = v.staticcall{gas: 50_000}(abi.encodeWithSignature("core()"));
-        if (ok && ret.length >= 32) {
-            if (abi.decode(ret, (address)) != address(this)) revert WrongCore();
-            if (initLen == 0) revert BadParam();
+        bytes4 wrongCore = WrongCore.selector;
+        bytes4 badParam = BadParam.selector;
+        assembly ("memory-safe") {
+            let n := extcodesize(v)
+            if n {
+                let p := mload(0x40)
+                extcodecopy(v, p, 0, 3)
+                // EIP-7702 delegation designator (23 bytes, 0xef0100 || address): an EOA with a key
+                if iszero(and(eq(n, 23), eq(shr(232, mload(p)), 0xef0100))) {
+                    mstore(p, 0xf2f4eb26)                                     // core()
+                    let ok := staticcall(50000, v, add(p, 28), 4, p, 32)
+                    let err := 0
+                    switch and(ok, gt(returndatasize(), 31))
+                    case 1 {
+                        err := wrongCore
+                        if eq(mload(p), address()) { err := mul(badParam, iszero(initLen)) }
+                    }
+                    default {
+                        // isValidSignature(bytes32(0), ""): a wallet answers a word, or reverts with data
+                        mstore(p, 0x1626ba7e)
+                        mstore(add(p, 32), 0)
+                        mstore(add(p, 64), 64)
+                        mstore(add(p, 96), 0)
+                        ok := staticcall(50000, v, add(p, 28), 100, 0, 0)
+                        if iszero(gt(returndatasize(), mul(ok, 31))) { err := wrongCore }
+                    }
+                    if err { mstore(0, err) revert(0, 4) }
+                }
+            }
         }
     }
 

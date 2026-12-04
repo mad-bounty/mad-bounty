@@ -178,20 +178,15 @@ contract AuditC8Test is AuditV2Base {
     /// expiry burn. Poster self-harm, but C8's stated guarantee ("post reverts if the verifier reports a
     /// different core()") does not cover this shape, and a worker has no on-chain way to know the verifier is
     /// inert beyond isConfigured() == false on adapters it does not control.
-    function test_AUD2_contractVerifierWithoutCore_isAccepted() public {
+    /// FIXED (AUD-2): was fail-open (post accepted USDC as verifier; only silence could pay). Now fail-closed.
+    /// Full matrix in AUD2FixV2.t.sol.
+    function test_AUD2_FIXED_contractVerifierWithoutCore_isRefused() public {
         MADBountyCoreV2.Params memory p = _p(uint96(R), uint96(D));
-        p.verifier = address(usdc);           // has code, no core(), no onPost
-        p.verifierInit = "";                  // C8 would demand init for an adapter of THIS core
+        p.verifier = address(usdc);           // has code, no core(), not a 1271 wallet
+        p.verifierInit = "";
         vm.prank(poster);
-        uint256 id = core.post(p);            // does NOT revert: fail-open
-        assertEq(uint256(core.stateOf(id)), uint256(MADBountyCoreV2.State.Open), "posted");
-
-        _claimSubmit(id, worker);
-        // nobody can ever settle: the only exit is silence
-        vm.warp(block.timestamp + 1 days + 1);
-        core.payOnTimeout(id);
-        assertEq(uint256(core.stateOf(id)), uint256(MADBountyCoreV2.State.Paid), "silence pays");
-        assertEq(usdc.balanceOf(worker), 10_000_000e6 + R - FEE, "worker paid by silence");
+        vm.expectRevert(MADBountyCoreV2.WrongCore.selector);
+        core.post(p);
     }
 
     /// Control: an adapter of THIS core is held to the C8 rule (init required, core must match).

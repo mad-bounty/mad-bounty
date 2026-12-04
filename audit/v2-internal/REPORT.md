@@ -82,20 +82,36 @@ included the v1 sources (75 results) was discarded as superseded; the commands a
 | ID | Sev | Title | Disposition |
 |---|---|---|---|
 | AUD-1 | Info | `MAX_BATCH = 150` is unreachable in one transaction (measured 236,871 gas/child → ~125 at a 30M block) | known (`D-8`); spec wording to fix |
-| AUD-2 | **Low** | C8 is **fail-open** for a contract verifier that does not answer `core()` — such a bounty can never be adjudicated | accept for now; fix suggested |
+| AUD-2 | **Low** | C8 is **fail-open** for a contract verifier that does not answer `core()` — such a bounty can never be adjudicated | **FIXED 12-04** (fail-closed `_checkVerifierCore`; `test/v2/audit/AUD2FixV2.t.sol`) |
 | AUD-3 | Info | `postBatch` calls `onPost` **before** funding the child vault (single `post` funds first) | document for adapter authors |
 | AUD-4 | Info | `hardDeadline` does not cap total life: the last legal submission buys one more `reviewWindow` | spec wording, not code |
 | AUD-5 | — | owed / `withdraw` / `retryFee` path conserves funds and books the fee exactly once | verified correct (regression) |
 | AUD-6 | — | MAD asset: fee burned from supply, worker paid `R-fee+D`, router untouched | verified correct (regression) |
 | AUD-7 | — | referral = 10% of the fee, only when `referrer != funder`; self-referral pays 0 | verified correct (regression) |
 | AUD-8 | Info | `MADReceiptsV2` `silent` is booked against a poster-chosen address → anyone's record can be polluted for one fee | display-only today; note for the scorer |
-| AUD-9 | Info | once anything was submitted the funder can never recover R; a worker can force that state for 10% of R (`D-1` gap) | already an open design question; no attacker profit |
+| AUD-9 | Info | once anything was submitted the funder can never recover R; a worker can force that state for 10% of R (`D-1` gap) | **accepted by design 12-04** (option a: posting commits R); no attacker profit |
 | O-1…O-6 | Info | see §2.10 — batch transfer does not verify the received delta; gate legs are farmable; `lowerFee(0)` stops the allocation ledger; dead constant; unindexed admin events | observations |
 
 Severity scale used: loss/theft of another party's funds = High; griefing with a real cost, or a broken
 stated guarantee with no profit = Low; no exploitable effect = Info. Nothing here meets High or Medium.
 
 ### AUD-2 (Low) — C8 verifier check is fail-open; an inert contract verifier is accepted
+
+> **Fixed 12-04 (Stephen approved).** `_checkVerifierCore` is now fail-closed, in inline assembly to stay under
+> EIP-170 (core 24,395 B at `optimizer_runs = 50` for this file only). Rules: no code → pass; exact EIP-7702
+> designator (23 B, `0xef0100`) → pass (an EOA with a key); answers `core()` with ≥32 B → must equal this
+> core, and `verifierInit` must be non-empty; otherwise probe `isValidSignature(bytes32(0), "")` with 50k
+> gas and pass only if it returns ≥32 B or reverts **with data** (Safe reverts `GS020` on an unsigned
+> digest, checked live against Safe `0x741f5ef3…7585` on Base Sepolia). Anything else → `WrongCore`.
+> Tests: `test/v2/audit/AUD2FixV2.t.sol` (13 cases incl. Safe-style revert, non-magic return, empty
+> fallback, gas bomb, 7702 designator, 23-byte non-designator); the PoC below is now
+> `test_AUD2_FIXED_contractVerifierWithoutCore_isRefused`. The SDK/MCP/ai-sdk claim gate stays as defence
+> in depth for the already-deployed Sepolia core.
+>
+> Residual: a contract can still pass by reverting with data on any call (e.g. a fallback that always
+> `revert("x")`). It cannot settle, so it is the same poster self-harm as before, but it now needs a
+> deliberately hostile contract rather than any random address with code. The worker-side gate still
+> flags it (`classifyVerifierV2` requires a real 1271 answer).
 
 `MADBountyCoreV2._checkVerifierCore` (lines 400–407):
 
@@ -409,8 +425,8 @@ where the evidence stops.
 
 Action list, in priority order:
 
-1. **AUD-2** — decide the fail-closed shape for non-`core()` contract verifiers (Low, code change, keep the
-   24,420 B size budget in mind). **Tooling mitigation landed 12-04 (core unchanged, so it also covers the
+1. **AUD-2** — ~~decide the fail-closed shape~~ **fixed 12-04** (see §2 AUD-2 note). Earlier tooling note kept below.
+   **Tooling mitigation landed 12-04 (core unchanged, so it also covers the
    immutable Sepolia core):** `sdk/src/safetyV2.ts` `probeVerifierV2` + `classifyVerifierV2` (EOA / adapter of
    this core / ERC-1271 wallet / foreign adapter / inert), checked live on Sepolia: the Panel adapter
    classified as `adapter`, the deployer as `eoa`, USDC as `inert` (DANGER `INERT_CONTRACT_VERIFIER`), and the
@@ -419,8 +435,8 @@ Action list, in priority order:
    against the real v2 core on anvil); ai-sdk `prepareClaimV2` refuses with the same code. This guards workers
    using our tooling only. A worker calling the core directly can still claim an inert bounty, so the core
    fix is still owed before mainnet.
-2. **AUD-9 / `O-2`** — the two design answers Stephen still owes: the post-submission funder exit, and
-   whether the launch-gate counters should be read as demand.
+2. **AUD-9 / `O-2`** — decided 12-04: AUD-9 accepted by design (posting commits R; documented in
+   MANUAL/SPEC); O-2 gate stays advisory and is not read as demand.
 3. **Spec wording** — AUD-1 (§12.3 batch gas), AUD-4 (C4 "caps total life").
 4. **Docs** — AUD-3 (vault empty during `onPost` on the batch path), AUD-8 (verifier stats are
    poster-asserted).
