@@ -14,6 +14,7 @@ import {AdapterBaseV2} from "./AdapterBaseV2.sol";
 ///         prefer monotonic checks (>=, "done"). v2 rejects always burn R + D, so a poster gains nothing by making
 ///         the check fail. The staticcall is capped at CHECK_GAS; a revert or out-of-gas counts as "not passed",
 ///         and `rejectUnmet` refuses to run without enough gas for the full cap (r3 F-2, 63/64 starvation).
+///         IMD-1 (12-04): that gas floor is checked after the check data is loaded, right before the staticcall.
 contract OnchainCheckVerifierV2 is AdapterBaseV2 {
     uint256 public constant CHECK_GAS = 1_000_000;
     uint256 public constant MAX_DATA = 4096;
@@ -74,7 +75,17 @@ contract OnchainCheckVerifierV2 is AdapterBaseV2 {
     function check(uint256 id) public view returns (bool) {
         Config storage c = _configs[id];
         if (c.target == address(0)) return false;
-        (bool ok, bytes memory ret) = c.target.staticcall{gas: CHECK_GAS}(c.data);
+        return _check(c, false);
+    }
+
+    /// @dev IMD-1 (12-04): target and data (up to MAX_DATA, ~129 cold slots) are loaded into memory BEFORE the
+    ///      gas floor is checked, so a `rejectUnmet` caller cannot pass the floor and then starve the staticcall
+    ///      below CHECK_GAS while the data is read from storage. With `floor` the check runs right before the call.
+    function _check(Config storage c, bool floor) internal view returns (bool) {
+        address t = c.target;
+        bytes memory data = c.data;
+        if (floor && gasleft() < CHECK_GAS * 64 / 63 + 30_000) revert LowGas();
+        (bool ok, bytes memory ret) = t.staticcall{gas: CHECK_GAS}(data);
         return ok && keccak256(ret) == c.expectedResultHash;
     }
 
@@ -94,8 +105,7 @@ contract OnchainCheckVerifierV2 is AdapterBaseV2 {
         MADBountyCoreV2.Bounty memory b = _bounty(id);
         _requireSubmitted(b);
         if (block.timestamp < uint256(b.submittedAt) + c.checkWindow) revert TooEarly();
-        if (gasleft() < CHECK_GAS * 64 / 63 + 30_000) revert LowGas();
-        if (check(id)) revert CheckPasses();
+        if (_check(c, true)) revert CheckPasses();
         emit RejectedUnmet(id, msg.sender);
         core.settle(id, false, NOTE_UNMET);
     }
