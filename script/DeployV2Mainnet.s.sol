@@ -53,7 +53,7 @@ contract DeployV2Mainnet is Script {
     /// Frozen manual: release/manual/v2.txt (rendered from docs/V2-SPEC.md by release/render_manual.py).
     string public constant MANUAL_URI = "https://madbounty.org/manual/v2.txt";
     /// sha256(release/manual/v2.txt)
-    bytes32 public constant MANUAL_HASH = 0x87f394a1e722532e77942820c3822b4ddd76963d1c74afab29ad3498a47adfdb;
+    bytes32 public constant MANUAL_HASH = 0x8be631b4a3931ca19a2100eff20d01bb8c45ee40d5023b88fb4ffc5b32603464;
 
     bytes32 public constant SALT_GENESIS = keccak256("MADBounty.v2.mainnet.genesis.1");
     string public constant GENESIS_ARTIFACT = "Genesis.sol:Genesis";

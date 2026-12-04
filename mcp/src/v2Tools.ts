@@ -119,7 +119,7 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
     const { p, specText, fs } = await postInput(a);
     const txs = v2PostTransactions(core(), cfg.usdc, await madToken(), p, fs);
     txs[1] = withSpec(txs[1]!, specText);
-    return { ...(await sendOrUnsigned(txs, p.funder === ZERO ? undefined : p.funder)), params: p, specPublished: specText !== undefined };
+    return { ...(await sendOrUnsigned(txs, p.funder === ZERO ? undefined : p.funder)), core_version: 'v2' as const, params: p, specPublished: specText !== undefined };
   }));
 
   server.registerTool('madb_v2_post_batch', {
@@ -133,7 +133,7 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
     if (ps.some((p) => p.asset !== first.asset || p.funder !== first.funder || p.referrer !== first.referrer)) throw new Error('batch children must have same asset, funder and referrer');
     if (prepared.some((x) => x.specText !== undefined)) throw new Error('batch child spec calldata cannot be individually published; pass specHash and distribute exact spec bytes off-chain');
     const fs = funderSignature && funderDeadline !== undefined ? { signature: funderSignature as Hex, deadline: BigInt(funderDeadline) } : undefined;
-    return { ...(await sendOrUnsigned(v2BatchTransactions(core(), cfg.usdc, await madToken(), parentSpecHash as Hex, ps, fs), first.funder === ZERO ? undefined : first.funder)), count: ps.length };
+    return { ...(await sendOrUnsigned(v2BatchTransactions(core(), cfg.usdc, await madToken(), parentSpecHash as Hex, ps, fs), first.funder === ZERO ? undefined : first.funder)), core_version: 'v2' as const, count: ps.length };
   }));
 
   server.registerTool('madb_v2_get_bounty', {
@@ -216,7 +216,7 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
           : encodeFunctionData({ abi: V2_CORE_ABI, functionName: 'settleWithSig', args: [BigInt(id), verdict === 'accept', h, signature as Hex] });
       tx = { to: core(), data, value: 0n };
     }
-    return { ...(await sendOrUnsigned([tx])), noteHash: h, round: b.round };
+    return { ...(await sendOrUnsigned([tx])), core_version: 'v2' as const, noteHash: h, round: b.round };
   }));
 
   server.registerTool('madb_v2_claim_referral', {

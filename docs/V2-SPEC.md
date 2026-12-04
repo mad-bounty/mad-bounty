@@ -104,7 +104,7 @@ No. Checked against the code and the game-theory tests:
 3. Claim gating via `claimAuthorizer` + receipts history for bounties above a few dollars.
 4. Pre-post safety gate for rule checks (already-true checks, outsider-movable targets, low-entropy answers).
 5. Fix r3 F-1 in `sdk/src/safety.ts` (v1 still allows REFUND).
-6. SDK/MCP/ai-sdk default deposit 10% (done on main, `badda6c`; not yet on npm).
+6. SDK/MCP/ai-sdk default deposit 10% (landed in `badda6c`).
 
 ## 9. Build checklist (when Stephen says go)
 
