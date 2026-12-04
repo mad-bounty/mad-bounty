@@ -405,7 +405,7 @@ describe('SDK v2 — dual-core reads', () => {
     const { id } = await agent.post(await params());
     const b = await agent.getBounty(id);
     expect(b.id).toBe(id);
-    expect(b.coreVersion).toBe(2);
+    expect(b.coreVersion).toBe('v2');
     expect(b.asset).toBe('USDC');
     expect(b.round).toBe(0);
     expect(b.resolvedBy).toBe('None');

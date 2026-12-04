@@ -79,7 +79,7 @@ Each entry: what you post → verifier → key settings → what can go wrong.
 1. Spec JSON written; `specHash = keccak256(spec bytes)`; spec published where workers can read it.
 2. Verifier chosen from §1; `verifierInit` encoded and passed in the same `post` call.
 3. Deposit sized (§2); reward $1–$1,000; workWindow ≥ 1h; reviewWindow ≥ 12h (≥ adapter window + 12h).
-4. `approve(core, reward)` on USDC, then `post`.
+4. `approve(core, reward)` on USDC, then `post`. v2 supports MAD-denominated bounties where the reward, deposit and fee are all in MAD; the fee burns on settlement.
 5. Watch the bounty: rule before the review deadline (or let the adapter's reject path run), then call `finalizeReject` / `payOnTimeout` if nobody else does.
 
 Testnet addresses (Base Sepolia, chainId 84532): see `deployments/base-sepolia.json` or [llms.txt](llms.txt).

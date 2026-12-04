@@ -89,7 +89,7 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
   async function bounty(bid: bigint): Promise<Record<string, any>> {
     const b = await read('getBounty', [bid]) as Record<string, unknown>;
     const asset = Number(b.asset);
-    return { id: bid, ...b, state: states[Number(b.state)] ?? 'None', stateCode: Number(b.state),
+    return { id: bid, ...b, core_version: 'v2' as const, state: states[Number(b.state)] ?? 'None', stateCode: Number(b.state),
       asset: asset === 1 ? 'MAD' : 'USDC', assetCode: asset, rewardFormatted: formatAssetAmount(b.reward as bigint, asset),
       depositFormatted: formatAssetAmount(b.deposit as bigint, asset), resolvedBy: resolutions[Number(b.resolvedBy)] ?? 'None' };
   }
@@ -146,7 +146,7 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
     inputSchema: { id }, annotations: { readOnlyHint: true },
   }, guard(async ({ id }) => {
     const b = await bounty(BigInt(id));
-    return { id: String(id), verifier: b.verifier, ...(await verifierCheck(b.verifier as Address)) };
+    return { id: String(id), core_version: 'v2' as const, verifier: b.verifier, ...(await verifierCheck(b.verifier as Address)) };
   }));
 
   server.registerTool('madb_v2_get_parent', {

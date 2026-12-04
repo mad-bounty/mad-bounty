@@ -88,8 +88,13 @@ export interface PostParams {
   verifierInit?: Hex;
 }
 
+/** Which core a bounty record was read from. */
+export type CoreVersion = 'v1' | 'v2';
+
 export interface Bounty {
   id: bigint;
+  /** Core the record came from. Always 'v1' from decodeBounty; optional only so hand-built literals still type. */
+  coreVersion?: CoreVersion;
   agent: Address;
   verifier: Address;
   claimAuthorizer: Address;

@@ -71,7 +71,8 @@ describe('madbounty MCP over stdio', () => {
   it('get_manual returns the repo llms-full.txt', async () => {
     const m = await call(readonly, 'madb_get_manual');
     expect(m.source).toMatch(/llms-full\.txt$/);
-    expect(m.manual).toMatch(/MAD Bounty v1/);
+    expect(m.manual).toMatch(/MAD Bounty — agent manual/); // docs/llms-full.txt is v2-first since e7d9f34
+    expect(m.manual).toMatch(/v1 legacy/);
     expect(m.onchainPointer.uri).toBe('ipfs://test/llms.txt');
   });
 
@@ -87,16 +88,20 @@ describe('madbounty MCP over stdio', () => {
 
     const open = await call(worker, 'madb_list_open_bounties', {});
     const row = open.bounties.find((b: { id: string }) => b.id === id);
+    expect(open.bounties.every((b: { core_version: string }) => b.core_version === 'v1')).toBe(true);
     expect(row.rewardUsdc).toBe('50');
     expect(row.depositUsdc).toBe('5'); // 10% default deposit (badda6c, Stephen 12-03); old 2% floor gave '1'
     expect(row.specHash).toBe(specHash);
 
     const safety = await call(worker, 'madb_check_bounty_safety', { id, knownSafeVerifiers: [V] });
     expect(safety.safe).toBe(true);
+    expect(safety.core_version).toBe('v1');
 
     const claimed = await call(worker, 'madb_claim', { id });
     expect(claimed.mode).toBe('sent');
     let b = await call(readonly, 'madb_get_bounty', { id });
+    expect(b.core_version).toBe('v1');
+    expect(b.coreVersion).toBe('v1');
     expect(b.state).toBe('Claimed');
     expect(b.worker).toBe(W);
 

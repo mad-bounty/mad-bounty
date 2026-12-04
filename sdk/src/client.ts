@@ -54,7 +54,7 @@ export function decodeBounty(id: bigint, r: readonly unknown[], feeBps: bigint):
     deadline, extended, rejectMode, state, evidenceHash] = r as [Address, Address, Address, Address, Address,
     bigint, bigint, number, number, bigint, bigint, boolean, number, number, Hex];
   return {
-    id, agent, verifier, claimAuthorizer, worker, vault, reward, deposit, workWindow, reviewWindow, openUntil,
+    id, coreVersion: 'v1', agent, verifier, claimAuthorizer, worker, vault, reward, deposit, workWindow, reviewWindow, openUntil,
     deadline, extended,
     rejectMode: REJECT_MODE_NAMES[rejectMode] ?? 'Burn',
     state: STATE_NAMES[state] ?? 'None',

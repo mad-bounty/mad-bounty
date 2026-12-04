@@ -138,7 +138,7 @@ const MAD_READ_ABI = parseAbi(['function balanceOf(address) view returns (uint25
 export function decodeBountyV2(id: bigint, r: Record<string, unknown>): BountyV2 {
   return {
     id,
-    coreVersion: 2,
+    coreVersion: 'v2',
     agent: r.agent as Address,
     funder: r.funder as Address,
     verifier: r.verifier as Address,
