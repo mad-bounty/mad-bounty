@@ -11,18 +11,8 @@
    "id": 8
   },
   {
-   "due": 1796344379,
-   "action": "abandon_then_cancel",
-   "id": 10
-  },
-  {
-   "due": 1796344385,
-   "action": "walkaway_reclaim",
-   "id": 11
-  },
-  {
-   "due": 1796344869,
-   "action": "reject_unmet",
+   "due": 1796431553,
+   "action": "finalize_burn",
    "id": 20
   }
  ],

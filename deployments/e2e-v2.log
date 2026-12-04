@@ -213,3 +213,25 @@
 2026-12-03T23:40:09Z ==== OC CONTINUATION done: 11 pass, 0 fail
 2026-12-03T23:47:43Z ==== v2 LATER phase (5 pending)
 2026-12-03T23:47:43Z ==== LATER done: 0 pass, 0 fail; 5 still pending, next due 2026-12-04 00:32 UTC (chain time)
+2026-12-04T00:37:12Z ==== v2 LATER phase (5 pending)
+2026-12-04T00:37:14Z PASS #10 reclaimAbandoned  (0x73511c4e35f751881dc9839d215268739a8be099567b131d45c2c0bffb1685e3)
+2026-12-04T00:37:15Z PASS #10 state Open (reopened)  (Open)
+2026-12-04T00:37:16Z PASS #10 D burned to 0x…dEaD
+2026-12-04T00:37:16Z PASS #10 abandonedBy[0] = worker
+2026-12-04T00:37:18Z PASS #10 cancel reopened (never submitted)  (0x38d237c2bcabc22fa1cd9efd4e2a7b70a8f5a046f8876a8159cb93ec2c884e64)
+2026-12-04T00:37:19Z PASS #10 state Cancelled  (Cancelled)
+2026-12-04T00:37:21Z PASS #11 reclaimAbandoned after revision walk-away  (0xda24690b515e38ee1d9dc185ff08e76a5cc80a1cd4a7d6e399bc3a04e22fa8ee)
+2026-12-04T00:37:22Z PASS #11 state Open (reopened)  (Open)
+2026-12-04T00:37:23Z PASS #11 D burned
+2026-12-04T00:37:23Z PASS #11 everSubmitted kept
+2026-12-04T00:37:24Z PASS #11 cancel after work existed (C5) reverts BadState
+2026-12-04T00:37:24Z ==== LATER done: 11 pass, 0 fail; 4 still pending, next due 2026-12-04 00:41 UTC (chain time)
+2026-12-04T00:43:51Z ==== v2 LATER phase (4 pending)
+2026-12-04T00:43:52Z PASS #20 rejectUnmet  (0x34fe50923a5819b777b7041d6c71658c63fd15b7a224f54ce28d2f138dcf65bc)
+2026-12-04T00:43:53Z PASS #20 state Rejected  (Rejected)
+2026-12-04T00:43:53Z ==== LATER done: 2 pass, 0 fail; 4 still pending, next due 2026-12-04 01:38 UTC (chain time)
+2026-12-04T01:40:10Z ==== v2 LATER phase (4 pending)
+2026-12-04T01:40:12Z PASS #11 refundExpired on ever-submitted  (0x70e52f3481b49652ee507ac78356ae2f81e1e1a0a48347bb35b7a23c0a0027d2)
+2026-12-04T01:40:12Z PASS #11 state Burned  (Burned)
+2026-12-04T01:40:13Z PASS #11 R burned (not refunded)
+2026-12-04T01:40:13Z ==== LATER done: 3 pass, 0 fail; 3 still pending, next due 2026-12-04 23:32 UTC (chain time)
