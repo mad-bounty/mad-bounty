@@ -1,0 +1,179 @@
+2026-12-04T13:24:27Z ==== v2 NOW phase (sepolia). core 0xd3A95F016C1f29574CE66ea5fB772E834bBeA1eD router 0x404c090727FB4A8Fa8F1D326BE1Bf148ca2c3877 agent 0xdb04aa53590e1D93A9Dd747552f7f51aa8f4d720 worker 0x2Ae54f56054fd4b758FA2d60500fEFDB3f5834f7 verifier 0xE54d497657C862d84C6eCEF5f6dA17D88C0959b1
+2026-12-04T13:24:31Z PASS worker -> agent USDC top-up (mid-run)  (0x086e0ae39625a8d55040e2d1ce04181c95e736c1d5ada12fc5586de96ed85a28)
+2026-12-04T13:24:33Z PASS agent approve USDC  (0xc99fbea464faf5e8712b0ca930aef8dd7492950754313b8afa0d4612c145c282)
+2026-12-04T13:24:35Z PASS worker approve USDC  (0x24b27d98f5b429be3e5ea0e05599bf04c535ef98f21c53d0b6089ca9f07e0182)
+2026-12-04T13:24:36Z PASS verifier/funder approve USDC  (0x1b04a408aff79a6adaa5ce825da9c868f19f9706a64d420dcb4e2a7ff300d600)
+2026-12-04T13:24:37Z PASS NAME()
+2026-12-04T13:24:38Z PASS VERSION()
+2026-12-04T13:24:39Z PASS TERMS() mentions revisions + silence
+2026-12-04T13:24:40Z PASS manualHash()
+2026-12-04T13:24:42Z PASS router() / usdc() / mad()
+2026-12-04T13:24:43Z PASS FeeRouter.core/sink wired
+2026-12-04T13:24:44Z PASS sink.token() == tMAD
+2026-12-04T13:24:46Z PASS feeBps == MAX_FEE_BPS == 500
+2026-12-04T13:24:47Z PASS minDeposit($1) = $0.10 (10%, no $1 floor)
+2026-12-04T13:24:47Z PASS core runtime <= 24,576 B
+2026-12-04T13:24:48Z PASS lowerFee by non-feeAdmin reverts NotAllowed
+2026-12-04T13:24:48Z PASS lowerFee raise by feeAdmin reverts BadParam
+2026-12-04T13:24:49Z PASS setMad again reverts BadState
+2026-12-04T13:24:50Z PASS router.setCore again reverts AlreadySet
+2026-12-04T13:24:51Z PASS router.onFee by non-core reverts NotCore
+2026-12-04T13:24:51Z PASS router.launch by non-sink reverts NotSink
+2026-12-04T13:24:52Z PASS router.sunset before SUNSET_AT reverts TooEarly
+2026-12-04T13:24:56Z PASS post reward < $1 reverts BadParam
+2026-12-04T13:24:56Z PASS post reward > $1000 reverts BadParam
+2026-12-04T13:24:57Z PASS post deposit < 10% reverts BadParam
+2026-12-04T13:24:58Z PASS post deposit > reward reverts BadParam
+2026-12-04T13:24:59Z PASS post workWindow < 1h reverts BadParam
+2026-12-04T13:24:59Z PASS post reviewWindow < 12h reverts BadParam
+2026-12-04T13:25:00Z PASS post openUntil in past reverts BadParam
+2026-12-04T13:25:01Z PASS post verifier = 0 reverts BadParam
+2026-12-04T13:25:02Z PASS post MAD reward < 500 tMAD reverts BadParam
+2026-12-04T13:25:03Z PASS post MAD with referrer reverts BadParam
+2026-12-04T13:25:04Z PASS post funder != sender reverts NotAllowed
+2026-12-04T13:25:05Z PASS post adapter w/o verifierInit (D-6) reverts BadParam
+2026-12-04T13:25:06Z PASS post HashReveal window+12h > review reverts BadConfig
+2026-12-04T13:25:09Z PASS cancel: post #17  (0x3d55ec731077f9c467e390cfb3e0f104b188a7f6502c3ca002f9e6360c45776f)
+2026-12-04T13:25:10Z PASS #17 cancel by stranger reverts NotAllowed
+2026-12-04T13:25:11Z PASS #17 cancel by agent  (0x722785f7194fa7fe19cf9bcc79c47a24cae89cea9414a8f2936ca7addd7c5885)
+2026-12-04T13:25:12Z PASS #17 state Cancelled  (Cancelled)
+2026-12-04T13:25:13Z PASS #17 agent refunded in full  (0)
+2026-12-04T13:25:15Z PASS #17 vault holds 0  (0)
+2026-12-04T13:25:18Z PASS expire refund: post #18  (0x2498ff1b84f953414e311fb33a14ac5f233fe2746f8b5da646e8a1e1cabcc810)
+2026-12-04T13:25:18Z PASS #18 refundExpired early reverts TooEarly
+2026-12-04T13:25:21Z PASS accept + referral: post #19  (0x2ff0fd1f63d74f398557774c24c28f05d5272e3efe11d0c9652231b42d96c821)
+2026-12-04T13:25:22Z PASS #19 claim  (0x9de178c7a9f55680d63fa24f3d9299ebc93f66b3016b3bec3a232d6a47c98503)
+2026-12-04T13:25:24Z PASS #19 vault holds 11000000  (11000000)
+2026-12-04T13:25:25Z PASS #19 submit  (0xe3ca38c3b07f099e6ee7bfe4c132ed53e9e712192ab0c8425801a0016a1aaf3a)
+2026-12-04T13:25:26Z PASS #19 settle by non-verifier reverts NotAllowed
+2026-12-04T13:25:27Z PASS #19 payOnTimeout early reverts TooEarly
+2026-12-04T13:25:32Z PASS #19 verifier settle(accept)  (0x7c67cbd7747bd4c94ab9f12e30441b66df78d416a4f424dead0e9e8db92da525)
+2026-12-04T13:25:32Z PASS #19 state Paid  (Paid)
+2026-12-04T13:25:34Z PASS #19 resolvedBy Verdict, feePaid 5%
+2026-12-04T13:25:36Z PASS #19 worker + R-fee+D  (10500000)
+2026-12-04T13:25:36Z PASS #19 router received fee
+2026-12-04T13:25:38Z PASS #19 vault holds 0  (0)
+2026-12-04T13:25:39Z PASS #19 referralOwed += 10% of fee
+2026-12-04T13:25:40Z PASS #19 reserve += 90% of fee (pre-launch)
+2026-12-04T13:25:41Z PASS #19 funder allocation += toReserve / P0
+2026-12-04T13:25:43Z PASS referrer claimReferral  (0xd7898afeec3c7e9df7f6950e3d09414049ecc3c612882c19b50bec128a7db89d)
+2026-12-04T13:25:45Z PASS referrer received all owed referral USDC  (50000)
+2026-12-04T13:25:46Z PASS #19 settle twice reverts BadState
+2026-12-04T13:25:48Z PASS settleWithSig accept: post #20  (0x54ec068db30a94d7dd22ffec75aff6007be381d2c31bbd5307a44ef4c7d118cd)
+2026-12-04T13:25:49Z PASS #20 claim  (0x56272f3f886d0c65394fae49eae3643088a7e3f7d9a001e6eec8e2d0bce33951)
+2026-12-04T13:25:51Z PASS #20 submit  (0x1e3fdc83e413e75bd3e84951642366fa2766d8a078b2d90f6a579011b137fd75)
+2026-12-04T13:25:54Z PASS #20 verdict signed by agent key reverts BadSig
+2026-12-04T13:25:57Z PASS #20 sig with other note reverts BadSig
+2026-12-04T13:26:00Z PASS #20 relayed accept sig  (0xa17e00cb74518a2e44eef94e56df6a9b2fe48d6cd738eb07c9510e0085232061)
+2026-12-04T13:26:01Z PASS #20 state Paid  (Paid)
+2026-12-04T13:26:04Z PASS reject+finalize: post #21  (0x2484f8da05ec0bfda4ab5d4762de27872d08e7d95e10863df06f78aa16252f9c)
+2026-12-04T13:26:06Z PASS #21 claim  (0x4ba43dc46e2a171c4b4a8328effc3e439be15ea44ad83e63aea6fd0ecfba8f3a)
+2026-12-04T13:26:07Z PASS #21 submit  (0xeffa95bfa21e9a78d39436a9c8bed118485857d8e53623f5ef49fe9c4905ce13)
+2026-12-04T13:26:09Z PASS #21 verifier reject  (0xf4233e9b5d508397880bac91d15bc68d501ec5247241536bc774d5f46448b17f)
+2026-12-04T13:26:09Z PASS #21 state Rejected  (Rejected)
+2026-12-04T13:26:10Z PASS #21 finalizeReject during cooling reverts TooEarly
+2026-12-04T13:26:13Z PASS reject+reverse: post #22  (0xe8737734f1361e51637fe282dca13d3d3d005ff5f2750694e7a95eb39d40413b)
+2026-12-04T13:26:14Z PASS #22 claim  (0xb21318c9ee46e1454bb6de0992552577c6cdf798373021071335867d10ad2057)
+2026-12-04T13:26:16Z PASS #22 submit  (0xe635336930f57f0962e1d3c5060512c9bd7264944126931f4c6e667e88f57c33)
+2026-12-04T13:26:17Z PASS #22 reject  (0x654aefee05d18dc241976bfe01aa081a2acdf1ab0b1bfd047d28ca69b6289050)
+2026-12-04T13:26:18Z PASS #22 reverse by non-verifier reverts NotAllowed
+2026-12-04T13:26:20Z PASS #22 verifier reverse  (0xfd85692f7ced9f670537c8ba2432c2f2b0f659600388c991ba9fe86c5889fdfe)
+2026-12-04T13:26:21Z PASS #22 state Paid  (Paid)
+2026-12-04T13:26:21Z PASS #22 reversed flag + resolvedBy Reverse  (Reverse)
+2026-12-04T13:26:23Z PASS #22 worker paid after reverse
+2026-12-04T13:26:25Z PASS reject sig + reverseWithSig: post #23  (0x256d4e974e9e8ca35fe65fd109a636ad3b85750d01a854f6914f0fc1f7904480)
+2026-12-04T13:26:27Z PASS #23 claim  (0xac0b246df3eb44c0bd500e8feb22201a7c7b364510d6ef064bef712249f84c82)
+2026-12-04T13:26:28Z PASS #23 submit  (0x0b987b512d9d1dd747d143fb11258d3c4e5457f0fb3c45f39039e0b396621572)
+2026-12-04T13:26:32Z PASS #23 stranger relays reject sig  (0xf2eec3e5650e17d5bf409429cc4d5170c2cb748e85d4f9a0cbb7bc96e4a691af)
+2026-12-04T13:26:32Z PASS #23 state Rejected  (Rejected)
+2026-12-04T13:26:33Z PASS #23 reject sig reused as reverse reverts BadSig
+2026-12-04T13:26:37Z PASS #23 reverseWithSig relayed  (0x34e790f053dc33473f4923822e83fa17a451433ae4f424aea44b041e19201a18)
+2026-12-04T13:26:38Z PASS #23 state Paid  (Paid)
+2026-12-04T13:26:40Z PASS extendReview + timeout: post #24  (0xce5af998a841e19896cc0c95c64f0d4a20da661bb51873683196fe7fecb6665b)
+2026-12-04T13:26:42Z PASS #24 claim  (0x17516262a7911c89cd280d07788b502097a373b9fc1f5bd1d099e2aedd8cdcd3)
+2026-12-04T13:26:43Z PASS #24 submit  (0x879045d1dbf3654519aa0a534922317f7ce12d6cd87a85d9f41e996f661db770)
+2026-12-04T13:26:45Z PASS #24 agent extendReview  (0xc737fb558a9f017e36ae7ded52d84bc90d0b4ff26adddb3b32109e7286cdfeb5)
+2026-12-04T13:26:46Z PASS #24 deadline +12h
+2026-12-04T13:26:47Z PASS #24 second extendReview reverts NotAllowed
+2026-12-04T13:26:49Z PASS revision x3: post #25  (0x2d0ad1dfe2825eda6e30c7088700891c22ea4e43d24808781def8e14235877cf)
+2026-12-04T13:26:51Z PASS #25 claim  (0x52db25a1c88ea69e71ee3674be395d2e1f903d4e6bf41c7cbc00f37ba2f9ea21)
+2026-12-04T13:26:53Z PASS #25 submit  (0xcd2b584cd56a7ac1e9023ade2be6c0c5f112a16061d69a3114d6e5f76d97bda2)
+2026-12-04T13:26:54Z PASS #25 requestRevision by non-verifier reverts NotAllowed
+2026-12-04T13:26:56Z PASS #25 requestRevision (round 0)  (0x9e100ea7cbe5a90cc4caa4e395d15ee2861ca2c8563ed48b77c90eed7b75c471)
+2026-12-04T13:26:56Z PASS #25 round 1, state Claimed, hardDeadline fixed
+2026-12-04T13:26:58Z PASS #25 submit  (0x96f8d5dfcb14c0b71a3527886a3805566aa35b4e5b428624dc749357c3583b8c)
+2026-12-04T13:27:02Z PASS #25 requestRevisionWithSig relayed (round 1)  (0xdd0b385bb4cd10df71e493a6bae4ef621c463900ef70a825cdc6fe3893bceb84)
+2026-12-04T13:27:02Z PASS #25 round 2, state Claimed, hardDeadline fixed
+2026-12-04T13:27:04Z PASS #25 submit  (0x89f6471ee81cc2754aa0f370514dfbf090563947baf3a392ef50f320a927d853)
+2026-12-04T13:27:07Z PASS #25 requestRevision (round 2)  (0xf572b69da4d5cb06b2efb7bae377944a56cf60ffb9e77e6a5a6f327d74cfd087)
+2026-12-04T13:27:08Z PASS #25 round 3, state Claimed, hardDeadline fixed
+2026-12-04T13:27:09Z PASS #25 submit  (0xf1289bf41371f0d045f80c29a9a8168b6d0a930d3e7ae9387e68319d2915567e)
+2026-12-04T13:27:10Z PASS #25 4th revision reverts NotAllowed
+2026-12-04T13:27:11Z PASS #25 round-2 sig stale after round 3 reverts BadSig
+2026-12-04T13:27:12Z PASS #25 accept after 3 revisions  (0x946c2f13e4b0a689d146df3052bd6f5b41a5ce1abd56f37b1529807b775ac853)
+2026-12-04T13:27:13Z PASS #25 state Paid  (Paid)
+2026-12-04T13:27:16Z PASS abandon (first claim): post #26  (0x371053feba27589369090f08367b2edab47ba94834c6944bb2001e7f62c3c517)
+2026-12-04T13:27:17Z PASS #26 claim  (0x20660f0270af30966f6d4a7b4c0605579e91c4120dbb3c350cc818c8ceae2865)
+2026-12-04T13:27:18Z PASS #26 reclaimAbandoned early reverts TooEarly
+2026-12-04T13:27:20Z PASS revision walk-away: post #27  (0x854e913e986e0ab4ff251fe45783428063caf57b82a56bd350e9ad28e104210c)
+2026-12-04T13:27:22Z PASS #27 claim  (0xa3785d7799cbbd831490b88be5c0c39072b9f4cdbd4a5b0bf4c6547522009ffc)
+2026-12-04T13:27:23Z PASS #27 submit  (0x863804e17c67496fd0e051bd2d57b266573d26a05202703380e8d68e4eeabf8c)
+2026-12-04T13:27:25Z PASS #27 requestRevision  (0xb3c7556667a1fbab15d6356d0bd7222d6ce6cc92ca04be0f0249ffbb7559674f)
+2026-12-04T13:27:28Z PASS postFor with sig by wrong key reverts BadSig
+2026-12-04T13:27:29Z PASS postFor relayed by a different poster reverts BadSig
+2026-12-04T13:27:33Z PASS postFor #28 (funder 0xE54d49 signed, agent posts)  (0xb9ad3960459a22e9595275d4b3f3168cf0d5ac0d038cc618b5445c7200f4daca)
+2026-12-04T13:27:35Z PASS #28 funder paid reward, poster paid nothing
+2026-12-04T13:27:35Z PASS #28 funder/agent recorded
+2026-12-04T13:27:35Z PASS postFor signature replay (nonce used) reverts BadSig
+2026-12-04T13:27:38Z PASS #28 cancel by poster refunds the FUNDER  (0x48bba4409d96c2f61cdae4c20be390d839a83c18e48bc83180cd0e4565c0e5b5)
+2026-12-04T13:27:38Z PASS #28 funder refunded
+2026-12-04T13:27:44Z PASS worker -> agent USDC top-up (mid-run)  (0x94296211c1670a9b5379c1002b2aec238702ee478696809bfab8e46e438055e0)
+2026-12-04T13:27:49Z PASS postBatch child with parentId set reverts BadParam
+2026-12-04T13:27:50Z PASS postBatch parent 1 x3  (0xc92579eaeefd611de5961c150b1922e9f2e23dc93bea238f9d6ec238a03dd7c4)
+2026-12-04T13:27:51Z PASS postBatch debited funder 3 USDC in ONE transferFrom  (1 Transfer logs from funder)
+2026-12-04T13:27:52Z PASS parent 1 count 3, firstId, totalReward
+2026-12-04T13:27:52Z PASS childrenOf(1)  ([29, 30, 31])
+2026-12-04T13:27:53Z PASS #29 parentId stored
+2026-12-04T13:27:54Z PASS #29 claim  (0x44c7b7f11a32c0eb4066e04fa16c36531ea1f1d700aa0329db258e9698e08809)
+2026-12-04T13:27:56Z PASS #29 submit  (0x0b18ec20e7f68c6f1858cf4b3ac0621f25834abf6c3e148bcea5ba490947071a)
+2026-12-04T13:27:58Z PASS #29 accept child  (0x11a9bb02fd98df6c7b23e8874727d6c93e81f537bf59f56021f1c18c0e56ec44)
+2026-12-04T13:27:59Z PASS parent 1 paidCount 1
+2026-12-04T13:28:00Z PASS #30 cancel child  (0x68a1198faf390d7aa7e433262b2d18fef491f3757bb0dc53b3ab2c1534610d73)
+2026-12-04T13:28:01Z PASS #30 state Cancelled  (Cancelled)
+2026-12-04T13:28:03Z PASS #31 cancel child  (0xda55cbfd5b25f694802eeff35aab211bffe1b76f25727ce3af79b972ed8e7f8d)
+2026-12-04T13:28:03Z PASS #31 state Cancelled  (Cancelled)
+2026-12-04T13:28:05Z PASS agent tMAD faucet  (0x4c7cc4a591c29b7a3264ba2ee3f56810ed316c8d43772e183bf2093347e24dba)
+2026-12-04T13:28:07Z PASS agent approve tMAD  (0x66af5b16ed8751e2af024f67127c342662b8e40e46f22e397b0e004587bb0607)
+2026-12-04T13:28:08Z PASS worker tMAD faucet  (0x8252c9a93c288ad7f26c5c8180ca57e9b675adfc88ef69c9f6080187cd33cbd3)
+2026-12-04T13:28:10Z PASS worker approve tMAD  (0xed4aa4f6bb00f85441d5f4404b9ee0399f1b1ef1cff45fbf860c0b89e094d832)
+2026-12-04T13:28:12Z PASS MAD bounty: post #32  (0xd257140fad18d86040cc1cc5fc968a97b1161f03eb31f30b1fb2de5c2f147947)
+2026-12-04T13:28:13Z PASS #32 claim  (0xcc580db56ae73a3955fae7c4f2b7581c40546100cdf52e62c8ea4798023ddfaa)
+2026-12-04T13:28:15Z PASS #32 vault holds 550000000000000000000  (550000000000000000000)
+2026-12-04T13:28:16Z PASS #32 submit  (0xa27d65947ad1e78029629fd53a838013c5236985ca40bbc8678f9939f3534e76)
+2026-12-04T13:28:20Z PASS #32 accept MAD bounty  (0x4713b8641a726c88076d8ef852c11167a7e1f43f08a5f86d403dd8e79bb6e77b)
+2026-12-04T13:28:20Z PASS #32 state Paid  (Paid)
+2026-12-04T13:28:21Z PASS #32 25 tMAD fee burned from totalSupply
+2026-12-04T13:28:22Z PASS #32 worker + 475 + 50 tMAD
+2026-12-04T13:28:23Z PASS #32 router USDC untouched
+2026-12-04T13:28:24Z PASS #32 vault holds 0  (0)
+2026-12-04T13:28:27Z PASS Panel 2-of-3: post #33  (0xa74b6d770aa37a37a1aae8ce1e93e6f1c16f2f2fea76ceccdafa3ee8a2b988f9)
+2026-12-04T13:28:27Z PASS #33 panel isConfigured
+2026-12-04T13:28:29Z PASS #33 claim  (0xb9a7be381c052fe00635127894360160cbc6bf3cda43a6de8f07b192947f5759)
+2026-12-04T13:28:30Z PASS #33 submit  (0x0e69aac9f67fd9377677bfffd0ab2c66a4af71ba1906fd1dec4a6d596035f8a6)
+2026-12-04T13:28:32Z PASS #33 panel revise 1 sig < m reverts BelowThreshold
+2026-12-04T13:28:33Z PASS #33 panel unsorted signers reverts NotSorted
+2026-12-04T13:28:34Z PASS #33 panel 2-of-3 requestRevision  (0x1eed57ec58b8c29d1eab5f620104978cb7bc3b33321db831e4ad838f13ef9c50)
+2026-12-04T13:28:35Z PASS #33 round 1 after panel revise
+2026-12-04T13:28:37Z PASS #33 submit  (0x1b8875b59c4687bc7bf15295ca4eaa7e9014cb9c8ba088fe6c743868c8da9e79)
+2026-12-04T13:28:39Z PASS #33 panel 2-of-3 accept  (0x8d773e238f268d6499e8b8b726fbcde956bfa88844ba9a524621c5ce20c16a56)
+2026-12-04T13:28:39Z PASS #33 state Paid  (Paid)
+2026-12-04T13:28:42Z PASS HashReveal: post #34  (0x4256b9660d9d9dc6e185a39f5bd5144af576d4bdc1bb69016db9e045af16ece2)
+2026-12-04T13:28:44Z PASS #34 claim  (0x50bddb29ec3b33152994d4c4cfabe3c892b1cccd41f0d312a3864a6b7b71fff6)
+2026-12-04T13:28:45Z PASS #34 submit  (0xd42753eea32caec008aa77ea2e171093a5cf8adc71eef1260da1e5548d0b0eaa)
+2026-12-04T13:28:46Z PASS #34 reveal by non-worker reverts NotWorker
+2026-12-04T13:28:47Z PASS #34 wrong answer reverts WrongAnswer
+2026-12-04T13:28:47Z PASS #34 rejectUnrevealed early reverts TooEarly
+2026-12-04T13:28:49Z PASS #34 correct reveal  (0x73a88f18983e4a28046540040d430a1e49b389906d66af8b949b137f3924a193)
+2026-12-04T13:28:50Z PASS #34 state Paid  (Paid)
+2026-12-04T13:28:50Z SKIP OnchainCheck: set E2E_FLAG to a deployed script/E2EFlag.sol (v1 Sepolia sweep used one)
+2026-12-04T13:28:50Z ==== NOW done: 176 pass, 0 fail; 5 pending timed actions

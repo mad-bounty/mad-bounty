@@ -1,56 +1,56 @@
 {
   "MADTestToken": {
-    "address": "0x497e2056C21e95f76f215438f4cdC06911b6cac7",
+    "address": "0xb095CCbf2DB2d3e3812329dd312940D104843260",
     "match": "exact_match",
-    "verifiedAt": "2026-12-04T13:08:56Z",
-    "repoUrl": "https://repo.sourcify.dev/84532/0x497e2056C21e95f76f215438f4cdC06911b6cac7"
+    "verifiedAt": "2026-12-04T15:10:49Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0xb095CCbf2DB2d3e3812329dd312940D104843260"
   },
   "GenesisSink": {
-    "address": "0xF1D0b8C50404e5d03665B2A4eaF1564ea74011d9",
+    "address": "0x976eD8369161E082bB1dEBD252fb65f792500ed1",
     "match": "exact_match",
-    "verifiedAt": "2026-12-04T13:08:57Z",
-    "repoUrl": "https://repo.sourcify.dev/84532/0xF1D0b8C50404e5d03665B2A4eaF1564ea74011d9"
+    "verifiedAt": "2026-12-04T15:10:54Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0x976eD8369161E082bB1dEBD252fb65f792500ed1"
   },
   "FeeRouter": {
-    "address": "0x404c090727FB4A8Fa8F1D326BE1Bf148ca2c3877",
+    "address": "0xC0d920C27BC2952A6a6cb8fA56b0474C9b746B1c",
     "match": "exact_match",
-    "verifiedAt": "2026-12-04T13:17:54Z",
-    "repoUrl": "https://repo.sourcify.dev/84532/0x404c090727FB4A8Fa8F1D326BE1Bf148ca2c3877"
+    "verifiedAt": "2026-12-04T15:05:50Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0xC0d920C27BC2952A6a6cb8fA56b0474C9b746B1c"
   },
   "MADBountyCoreV2": {
-    "address": "0xd3A95F016C1f29574CE66ea5fB772E834bBeA1eD",
+    "address": "0xc03662004763e3b3Beaf2592aA679141C0aD566B",
     "match": "exact_match",
-    "verifiedAt": "2026-12-04T13:09:05Z",
-    "repoUrl": "https://repo.sourcify.dev/84532/0xd3A95F016C1f29574CE66ea5fB772E834bBeA1eD"
+    "verifiedAt": "2026-12-04T15:06:32Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0xc03662004763e3b3Beaf2592aA679141C0aD566B"
   },
   "PanelVerifierV2": {
-    "address": "0x45eb2b87F115B2A88B5Cc9822a394bF5D5296DA3",
+    "address": "0x67033252e5C0f347999287B3EEE7724cE590Ee32",
     "match": "exact_match",
-    "verifiedAt": "2026-12-04T13:09:07Z",
-    "repoUrl": "https://repo.sourcify.dev/84532/0x45eb2b87F115B2A88B5Cc9822a394bF5D5296DA3"
+    "verifiedAt": "2026-12-04T15:06:24Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0x67033252e5C0f347999287B3EEE7724cE590Ee32"
   },
   "OnchainCheckVerifierV2": {
-    "address": "0x6209Cc22A2748BC0BD0bB9Cd27131B67c980294B",
+    "address": "0xA16BBa5896ba8527E2D4cb4f602D189BE2f8F507",
     "match": "exact_match",
-    "verifiedAt": "2026-12-04T13:09:03Z",
-    "repoUrl": "https://repo.sourcify.dev/84532/0x6209Cc22A2748BC0BD0bB9Cd27131B67c980294B"
+    "verifiedAt": "2026-12-04T15:06:37Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0xA16BBa5896ba8527E2D4cb4f602D189BE2f8F507"
   },
   "HashRevealVerifierV2": {
-    "address": "0xb709e1Dc8EC4A8FF9B690E2bcC1025356C68fCFf",
+    "address": "0x3dbbEc07d9D70D909Fe5f4623c4fA8B3618d25e5",
     "match": "exact_match",
-    "verifiedAt": "2026-12-04T13:09:03Z",
-    "repoUrl": "https://repo.sourcify.dev/84532/0xb709e1Dc8EC4A8FF9B690E2bcC1025356C68fCFf"
+    "verifiedAt": "2026-12-04T15:06:43Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0x3dbbEc07d9D70D909Fe5f4623c4fA8B3618d25e5"
   },
   "MADReceiptsV2": {
-    "address": "0x07f34C14a6612e4FE22c7EFdF28ACb255c40B8d2",
+    "address": "0xFC8152BAe674DD89350c60931c546be9fEbdaF1d",
     "match": "exact_match",
-    "verifiedAt": "2026-12-04T13:09:04Z",
-    "repoUrl": "https://repo.sourcify.dev/84532/0x07f34C14a6612e4FE22c7EFdF28ACb255c40B8d2"
+    "verifiedAt": "2026-12-04T15:06:49Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0xFC8152BAe674DD89350c60931c546be9fEbdaF1d"
   },
   "BountyVaultV2Impl": {
-    "address": "0x0DCbC7a9f555e766439cd9F9Bc4a87f8B72be050",
+    "address": "0x89E8C176b5df9bE097d58675bb0986434A51AD48",
     "match": "exact_match",
-    "verifiedAt": "2026-12-04T13:09:04Z",
-    "repoUrl": "https://repo.sourcify.dev/84532/0x0DCbC7a9f555e766439cd9F9Bc4a87f8B72be050"
+    "verifiedAt": "2026-12-04T15:06:46Z",
+    "repoUrl": "https://repo.sourcify.dev/84532/0x89E8C176b5df9bE097d58675bb0986434A51AD48"
   }
 }

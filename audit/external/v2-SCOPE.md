@@ -1,7 +1,7 @@
 # External AI audit — MAD Bounty v2 scope
 
 Repository: https://github.com/mad-bounty/mad-bounty
-**Pinned commit: `7d43eae6c018e93d395fd1c3a5fe4213c1823231`** (AUD-2 fail-closed fix + gas clarification)
+**Pinned commit for fixes: `8ec1a0e829fba45afd82f107990defb4f215821b`** (IMD-1/2/3/6 fixed; prior pinned commit `7d43eae` for the original report)
 Audit that commit only. A different commit means a different contract.
 
 ## In scope (7 files, ~1,730 lines)
@@ -80,13 +80,12 @@ verifier silence pays the worker; reject burns R and D (no REFUND mode); 10% dep
 - Slither: `audit/v2-internal/slither-v2.json` (core+router, 44 results) and `slither-periphery.json`
   (adapters, 57), all dispositioned in REPORT.md §3. A root `slither .` skips `periphery/src/v2`.
 - Mutation: 5/5 killed (REPORT.md §4).
-- Live testnet (deployed from the pinned commit, block 67327572): core `0xd3A95F016C1f29574CE66ea5fB772E834bBeA1eD`,
-  all 9 contracts Sourcify exact match (runtime + creation), `deployments/base-sepolia-v2-sourcify.json`.
-  e2e `deployments/e2e-v2.log`: 176 pass, 0 fail on the immediate paths; 5 timed paths (expiry, abandon,
-  walk-away, 24h timeout, 24h reject-burn) finish on chain time. Full local run with time warp: 225/225.
-  OnchainCheck was skipped on the live run (fixture not redeployed); it ran live against the previous core
-  and is covered by the periphery suite. The previous core `0xaC38…E099` (pre-fix) is kept for reference in
-  `deployments/base-sepolia-v2-r1-pre-aud2.json`.
+- Live testnet (block 67373617): core `0xc03662004763e3b3Beaf2592aA679141C0aD566B`, all 9 contracts
+  Sourcify exact match (runtime + creation), `deployments/base-sepolia-v2-sourcify.json`.
+  e2e `deployments/e2e-v2.log`: 187 pass, 0 fail (176 at 7d43eae, now includes OnchainCheck live acceptance
+  and reject paths); 6 timed paths finish on chain time. Full local run with time warp: 225/225. The
+  pre-fix deployment at 7d43eae (block 67327572, core `0xd3A95F016C1f29574CE66ea5fB772E834bBeA1eD`) is kept
+  for reference in `deployments/base-sepolia-v2-r2-7d43eae.json`.
 
 ## Reproduce
 
