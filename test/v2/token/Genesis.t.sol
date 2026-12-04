@@ -78,7 +78,16 @@ contract MockPool {
     }
     function increaseObservationCardinalityNext(uint16 n) external { if (n > cardinalityNext) cardinalityNext = n; }
     function addLiquidity(uint128 l) external { liquidity += l; }
+    /// @dev Zero-liquidity swap: price moves straight to the limit, nothing is owed. Still invokes the
+    ///      callback (with zero deltas) so the caller-guard path is exercised.
+    function swap(address, bool, int256, uint160 limit, bytes calldata d) external returns (int256, int256) {
+        _set(limit);
+        IGenesisSwapCb(msg.sender).uniswapV3SwapCallback(0, 0, d);
+        return (0, 0);
+    }
 }
+
+interface IGenesisSwapCb { function uniswapV3SwapCallback(int256, int256, bytes calldata) external; }
 
 contract MockFactory {
     mapping(bytes32 => address) internal pools;
@@ -333,6 +342,47 @@ contract GenesisTest is GenesisBase {
         assertTrue(g.executed());
     }
 
+    // ------------------------------------------------------------------ preStage (B3-P1 fix)
+    function test_preStage_requiresArm() public {
+        vm.expectRevert(Genesis.NotArmed.selector);
+        g.preStage();
+    }
+
+    function _preStageAll() internal returns (uint256 calls) {
+        while (!g.preStageDone()) { g.preStage(); ++calls; }
+    }
+
+    function test_preStage_stepsToCardinality() public {
+        vm.prank(TREASURY); g.arm(true);
+        g.preStage();
+        assertFalse(g.preStageDone(), "one step is not enough");
+        uint256 n = 1 + _preStageAll();
+        assertEq(n, 5, "1 -> 1000 in steps of 200");
+        assertEq(MockPool(factory.getPool(address(mad), address(usdc), 3000)).cardinalityNext(), 1000);
+    }
+
+    function test_preStage_idempotentReverts() public {
+        vm.prank(TREASURY); g.arm(true);
+        _preStageAll();
+        vm.expectRevert(Genesis.AlreadyPreStaged.selector);
+        g.preStage();
+    }
+
+    function test_preStage_thenRunSucceeds() public {
+        vm.prank(TREASURY); g.arm(true);
+        _preStageAll();
+        g.run();
+        assertTrue(g.executed());
+    }
+
+    function test_preStage_notNeeded_runStillWorks() public {
+        // preStage() is not mandatory in the mock environment (no gas cap)
+        vm.prank(TREASURY); g.arm(true);
+        g.run();
+        assertTrue(g.executed());
+        assertFalse(g.preStageDone()); // was never called
+    }
+
     function test_run_setsGenesisAt() public {
         vm.warp(1_800_000_000);
         _armRun();
@@ -356,43 +406,40 @@ contract GenesisTest is GenesisBase {
         assertFalse(g.executed());
     }
 
-    /// Pitfall 3: every tier front-run at a wrong price -> PoolHostile, no state; realign one tier -> run succeeds.
-    function test_run_revertDoesNotSetState() public {
+    /// C-1: every tier front-run at a wrong price -> run() realigns the 0.3% pool to p0 and launches.
+    function test_run_realignsHostilePool() public {
         uint160 wrong = 3543191142285914205922 * 2;   // 4x price
-        address[3] memory pools;
         uint24[3] memory tiers = [uint24(3000), uint24(500), uint24(10000)];
+        address p3000;
         for (uint256 i; i < 3; ++i) {
-            pools[i] = factory.createPool(address(mad), address(usdc), tiers[i]);
-            MockPool(pools[i]).initialize(wrong);
+            address pa = factory.createPool(address(mad), address(usdc), tiers[i]);
+            MockPool(pa).initialize(wrong);
+            if (i == 0) p3000 = pa;
         }
-        vm.prank(TREASURY);
-        g.arm(true);
-        uint256 madBefore = mad.balanceOf(address(g));
-        vm.expectRevert(Genesis.PoolHostile.selector);
-        g.run();
-        assertFalse(g.executed());
-        assertEq(g.genesisAt(), 0);
-        assertEq(g.pool(), address(0));
-        assertEq(g.userLiability(), 0);
-        assertEq(g.coreTokenId(), 0);
-        assertEq(mad.balanceOf(address(g)), madBefore);
-        assertEq(usdc.balanceOf(address(router)), RESERVE);
-        assertFalse(router.launched());
-
-        MockPool(pools[1]).forcePrice(g.SQRT_P0_MAD0());   // 0.05% tier realigned to p0
-        g.run();
+        _armRun();
         assertTrue(g.executed());
-        assertEq(g.pool(), pools[1]);
+        assertEq(g.pool(), p3000, "always the 0.3% tier");
+        assertEq(MockPool(p3000).tick(), g.TICK_P0_MAD0(), "realigned to p0");
+        assertEq(g.realignMadSpent(), 0, "zero-liquidity realign costs no MAD");
     }
 
-    /// Pitfall 3: the 0.3% pool is hostile, the 0.05% one is absent -> Genesis creates and uses it.
-    function test_run_skipsHostileTier() public {
+    /// C-1: the swap callback only pays the pool being realigned, and only during run().
+    function test_swapCallback_rejectsStrangers() public {
+        vm.expectRevert(Genesis.NotAllowed.selector);
+        g.uniswapV3SwapCallback(1e18, 1e18, "");
+        _armRun();
+        vm.prank(g.pool());
+        vm.expectRevert(Genesis.NotAllowed.selector);
+        g.uniswapV3SwapCallback(1e18, 0, "");
+    }
+
+    /// M-1: a hostile 0.3% pool no longer pushes launch onto another fee tier.
+    function test_run_neverFallsBackToOtherTier() public {
         address p3000 = factory.createPool(address(mad), address(usdc), 3000);
         MockPool(p3000).initialize(1 << 96);
         _armRun();
-        address used = g.pool();
-        assertEq(MockPool(used).fee(), 500);
-        assertEq(MockPool(used).tick(), g.TICK_P0_MAD0());
+        assertEq(MockPool(g.pool()).fee(), 3000);
+        assertEq(MockPool(g.pool()).tick(), g.TICK_P0_MAD0());
     }
 
     /// Pitfall 3: created but uninitialised pool -> initialised at p0 and used.
@@ -800,11 +847,12 @@ contract GenesisUsdcToken0Test is GenesisBase {
         assertLt(g.lpDust(), 1e18);
     }
 
-    function test_run_usdcToken0_hostileThenRetry() public {
+    function test_run_usdcToken0_realignsHostile() public {
         address p3000 = factory.createPool(address(mad), address(usdc), 3000);
         MockPool(p3000).initialize(g.SQRT_P0_USDC0() / 3);
         _armRun();
-        assertEq(MockPool(g.pool()).fee(), 500);
+        assertEq(MockPool(g.pool()).fee(), 3000);
+        assertEq(MockPool(g.pool()).tick(), g.TICK_P0_USDC0(), "realigned (USDC = token0 direction)");
     }
 
     function test_claimAndTeam_usdcToken0() public {

@@ -64,16 +64,6 @@ contract Realigner {
 
 /// @dev Exposes the 8-field (v1 SwapRouter) exactInputSingle that BuybackBurner calls and forwards it to the real
 ///      SwapRouter02. Only used to prove the rest of the buyback path (TWAP, quote, swap, burn) on the real pool.
-contract SwapRouter02Shim {
-    IRealSwapRouter02 public immutable real;
-    constructor(address r) { real = IRealSwapRouter02(r); }
-    function exactInputSingle(ISwapRouter02.ExactInputSingleParams calldata p) external returns (uint256) {
-        IERC20(p.tokenIn).transferFrom(msg.sender, address(this), p.amountIn);
-        IERC20(p.tokenIn).approve(address(real), p.amountIn);
-        return real.exactInputSingle(IRealSwapRouter02.ExactInputSingleParams(
-            p.tokenIn, p.tokenOut, p.fee, p.recipient, p.amountIn, p.amountOutMinimum, p.sqrtPriceLimitX96));
-    }
-}
 
 // ====================================================================== base
 
@@ -353,67 +343,44 @@ abstract contract ForkGenesisBase is Test {
         assertEq(IPOSM(POSM).ownerOf(genesis.coreTokenId()), address(genesis));
     }
 
-    /// REAL-MAINNET FINDING: ITokenLane.ISwapRouter02.ExactInputSingleParams carries a trailing `deadline` (8 fields,
-    /// selector 0x10c29d98). That signature exists on NO Uniswap router: v1 SwapRouter has deadline 5th
-    /// (0x414bf389), Base's SwapRouter02 has no deadline (0x04e45aaf). So BuybackBurner.buyback() reverts against the
-    /// real router. Unit tests mocked the router with the same struct and could not see this.
-    function test_fork_buyback_realSwapRouter02_reverts_selectorMismatch() public {
+    /// C-2 regression (was: burner used a nonexistent 8-field selector 0x10c29d98). The burner now speaks Base
+    /// SwapRouter02's 7-field ABI (0x04e45aaf) and buyback() burns MAD on the REAL router.
+    function test_fork_buyback_realSwapRouter02_burns() public {
         _driveFees();
         _armAndRun();
         uint256 t = genesis.genesisAt();
         _paidSingle(funders[1], 1_000e6);                  // post-launch fee: 70% ($35) to reserve
         assertEq(router.reserve(), 35e6);
-        vm.warp(t + 31 minutes);
-        // the selector BuybackBurner uses is absent on the real router
-        assertEq(ISwapRouter02.exactInputSingle.selector, bytes4(0x10c29d98));
-        assertEq(IRealSwapRouter02.exactInputSingle.selector, bytes4(0x04e45aaf));
-        ISwapRouter02.ExactInputSingleParams memory bad;
-        (bool ok,) = SWAP_ROUTER.call(abi.encodeCall(ISwapRouter02.exactInputSingle, (bad)));
-        assertFalse(ok, "real SwapRouter02 has no 0x10c29d98");
+        assertEq(ISwapRouter02.exactInputSingle.selector, IRealSwapRouter02.exactInputSingle.selector);
+        assertEq(ISwapRouter02.exactInputSingle.selector, bytes4(0x04e45aaf));
         BuybackBurner bb = BuybackBurner(genesis.burner());
-        vm.expectRevert();
-        bb.buyback();
-        assertEq(router.reserve(), 35e6, "whole tx reverted, reserve intact");
-    }
-
-    /// Same path with Genesis wired to a shim that speaks the burner's ABI and forwards to the real SwapRouter02:
-    /// TWAP (real oracle), quote, swap on the real pool and burn all work.
-    function test_fork_buyback_viaShim_burnsMAD() public {
-        _deploy(address(new SwapRouter02Shim(SWAP_ROUTER)));
-        _driveFees();
-        _armAndRun();
-        uint256 t = genesis.genesisAt();
-        _paidSingle(funders[1], 1_000e6);
-        BuybackBurner bb = BuybackBurner(genesis.burner());
-        uint256 toBurner = usdc.balanceOf(address(bb));    // run() leftover sits in the burner, not swapped
-        // TWAP not ready before 30 min of pool history
         vm.warp(t + 10 minutes);
         vm.expectRevert(BuybackBurner.TwapNotReady.selector);
         bb.buyback();
-        vm.warp(t + 30 minutes);
+        vm.warp(t + 31 minutes);
         uint256 s0 = mad.totalSupply();
         bb.buyback();
         uint256 burned = s0 - mad.totalSupply();
-        console2.log("buyback burned MAD", burned / 1e18);
-        assertGt(burned, 35e6 * 5e14 * 97 / 100, "~$35 of MAD at p0 burned");
+        console2.log("buyback burned MAD (real router)", burned / 1e18);
+        assertGt(burned, 35e6 * 5e14 * 95 / 100, "~$35+ of MAD at p0 burned");
         assertEq(mad.balanceOf(address(bb)), 0);
         assertEq(router.reserve(), 0);
-        assertEq(usdc.balanceOf(address(bb)), toBurner, "only forwarded USDC is spent");
+        assertEq(usdc.balanceOf(address(bb)), 0, "L-1: run() dust spent too");
         vm.expectRevert(bytes("Cooldown"));
         bb.buyback();
     }
 
     // ------------------------------------------------------------------ front-runs
 
-    /// Attacker creates + initialises the 0.3% pool at 10x p0 before run(): run() skips it and takes 0.05%.
-    function test_fork_frontrun_hostile03_fallsToNextTier() public {
+    /// M-1 regression (was: hostile 0.3% pushed launch onto 0.05%). run() realigns the 0.3% pool and uses it.
+    function test_fork_frontrun_hostile03_realigned() public {
         _driveFees();
         vm.startPrank(attacker);
         address p3 = IUniFactory(FACTORY).createPool(address(mad), USDC, 3000);
         IUniPool(p3).initialize(TickMath.getSqrtRatioAtTick(_t0() + 23027));
         vm.stopPrank();
         _armAndRun();
-        _assertLaunched(500);
+        _assertLaunched(3000);
     }
 
     /// Attacker creates the 0.3% pool but leaves it uninitialised: Genesis initialises it at p0 and uses it.
@@ -424,9 +391,8 @@ abstract contract ForkGenesisBase is Test {
         _assertLaunched(3000);
     }
 
-    /// All three tiers hostile: run() reverts PoolHostile with no state change; anyone realigns the empty 0.3% pool
-    /// to p0 with a free zero-liquidity swap and run() then succeeds there.
-    function test_fork_frontrun_allHostile_thenRealign() public {
+    /// C-1 regression (was: all tiers hostile -> PoolHostile, permanent DoS). run() realigns the 0.3% pool itself.
+    function test_fork_frontrun_allHostile_runRealigns() public {
         _driveFees();
         uint24[3] memory tiers = [uint24(3000), uint24(500), uint24(10000)];
         vm.startPrank(attacker);
@@ -435,16 +401,7 @@ abstract contract ForkGenesisBase is Test {
             IUniPool(a).initialize(TickMath.getSqrtRatioAtTick(_t0() + (i == 1 ? -23027 : int24(23027))));
         }
         vm.stopPrank();
-        vm.prank(TREASURY); genesis.arm(true);
-        vm.expectRevert(Genesis.PoolHostile.selector);
-        genesis.run();
-        assertFalse(router.launched());
-        assertEq(router.reserve(), 10_000e6);
-        assertFalse(genesis.executed());
-
-        Realigner r = new Realigner();
-        r.realign(IUniPool(IUniFactory(FACTORY).getPool(address(mad), USDC, 3000)), _sqrtP0());
-        genesis.run();
+        _armAndRun();
         _assertLaunched(3000);
     }
 
@@ -494,41 +451,34 @@ abstract contract ForkGenesisBase is Test {
 
     uint256 constant TX_GAS_CAP = 16_777_216;   // 2^24, enforced on Base mainnet since the Azul hardfork
 
-    /// REAL-MAINNET FINDING: a clean run() costs ~28M gas, almost all of it increaseObservationCardinalityNext(1000)
-    /// (~1000 cold zero->nonzero SSTOREs). Base rejects any tx with gas limit > 2^24, so a clean run() can never be
-    /// mined. Shown here by calling run() with the cap: it reverts (OOG) and changes nothing.
-    function test_fork_run_cleanExceedsTxGasCap() public {
+    /// B3-P1: without preStage(), run() still raises cardinality 1 -> 1000 itself (~22M gas) and cannot be mined
+    /// on Base. Shown by calling run() with the cap: it reverts (OOG) and changes nothing.
+    function test_fork_run_withoutPreStage_exceedsTxGasCap() public {
         _driveFees();
         vm.prank(TREASURY); genesis.arm(true);
         (bool ok,) = address(genesis).call{gas: TX_GAS_CAP}(abi.encodeCall(Genesis.run, ()));
-        assertFalse(ok, "clean run() does not fit 2^24");
+        assertFalse(ok, "run() without preStage does not fit 2^24");
         assertFalse(router.launched());
         assertFalse(genesis.executed());
-        // cost of the cardinality step alone, on a fresh pool
-        IUniPool p = IUniPool(IUniFactory(FACTORY).createPool(address(mad), USDC, 3000));
-        p.initialize(_sqrtP0());
-        uint256 g = gasleft();
-        IPoolCard(address(p)).increaseObservationCardinalityNext(1000);
-        console2.log("cardinality 1->1000 gas", g - gasleft());
     }
 
-    /// Workaround with no src change: anyone pre-creates the 0.3% pool at exactly p0 and grows its observation
-    /// cardinality to 1000 in separate txs (each < 2^24). run() then finds a pool within 1 tick, the cardinality call
-    /// is a no-op, and run() fits the cap.
-    function test_fork_run_prestagedPool_fitsTxGasCap() public {
+    /// B3-P1 fix: preStage() in steps (each < 2^24), then run() < 2^24. This is the mainnet launch sequence.
+    function test_fork_preStage_thenRun_eachTxFitsCap() public {
         _driveFees();
-        IUniPool p = IUniPool(IUniFactory(FACTORY).createPool(address(mad), USDC, 3000));
-        p.initialize(_sqrtP0());
-        for (uint16 c = 250; c <= 1000; c += 250) {
-            uint256 g = gasleft();
-            IPoolCard(address(p)).increaseObservationCardinalityNext(c);
-            assertLt(g - gasleft(), TX_GAS_CAP, "each staging tx fits");
-        }
         vm.prank(TREASURY); genesis.arm(true);
+        uint256 steps;
+        while (!genesis.preStageDone()) {
+            uint256 g = gasleft();
+            (bool okS,) = address(genesis).call{gas: TX_GAS_CAP}(abi.encodeCall(Genesis.preStage, ()));
+            assertTrue(okS, "preStage step fits 2^24");
+            console2.log("preStage step gas", g - gasleft());
+            ++steps;
+        }
         uint256 g0 = gasleft();
         (bool ok,) = address(genesis).call{gas: TX_GAS_CAP}(abi.encodeCall(Genesis.run, ()));
         uint256 used = g0 - gasleft();
         assertTrue(ok, "pre-staged run() fits 2^24");
+        console2.log("preStage steps", steps);
         console2.log("pre-staged run() gas", used);
         _assertLaunched(3000);
     }

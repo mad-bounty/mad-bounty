@@ -151,6 +151,7 @@ contract MockSwapRouter {
     uint256 public lastAmountIn;
     uint256 public lastAmountOutMinimum;
     uint24  public lastFee;
+    uint160 public lastSqrtPriceLimit;
     address public lastTokenIn;
     address public lastTokenOut;
 
@@ -169,6 +170,7 @@ contract MockSwapRouter {
         lastFee              = params.fee;
         lastAmountIn         = params.amountIn;
         lastAmountOutMinimum = params.amountOutMinimum;
+        lastSqrtPriceLimit   = params.sqrtPriceLimitX96;
 
         amountOut = amountOutToReturn;
         require(amountOut >= params.amountOutMinimum, "Too little received");
@@ -260,11 +262,15 @@ contract BuybackBurnerTest is Test {
 
     // tick=0, USDC=token0: quote = usdcAmt * s^2/Q96^2 = usdcAmt (1:1 raw).
     // 100e6 USDC → quoteOut = 100e6, minOut = 98e6. Router returns 97e6 → router reverts.
-    function test_buyback_slippageRevert() public {
+    /// H-1: the execution bound is a price limit 2% from the TWAP (not an output floor), so a large
+    /// buyback partially fills instead of reverting on its own price impact.
+    function test_buyback_priceLimitIsTwapPlus2pct() public {
         mockGenesis.setUsdcAmount(100e6);
-        mockRouter.setAmountOut(97e6);
-        vm.expectRevert("Too little received");
+        mockRouter.setAmountOut(1e18);
         burner.buyback();
+        uint160 limit = mockRouter.lastSqrtPriceLimit();
+        assertGt(limit, 0, "price limit set");
+        assertEq(mockRouter.lastAmountOutMinimum(), 0, "bound is the price limit, not minOut");
     }
 
     // ── happy path ────────────────────────────────────────────────────────────

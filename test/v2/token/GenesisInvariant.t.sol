@@ -142,7 +142,8 @@ contract GenesisInvariantTest is StdInvariant, Test {
             router.setAllocation(users[i], allocs[i]);
         }
 
-        // Invariant 5 (retryable run): a front-run on every tier makes run() revert with no state change.
+        // Invariant 5 (retryable run): a run() that reverts leaves no state. Gate closed first -> revert, no state.
+        // C-1: a front-run on every tier no longer blocks launch; the 0.3% pool is realigned to p0 and used.
         uint24[3] memory tiers = [uint24(3000), uint24(500), uint24(10000)];
         address[3] memory pools;
         for (uint256 i; i < 3; ++i) {
@@ -150,17 +151,18 @@ contract GenesisInvariantTest is StdInvariant, Test {
             MockPool(pools[i]).initialize(uint160(1 << 96));
         }
         vm.prank(TREASURY);
-        g.arm(true);
-        vm.expectRevert(Genesis.PoolHostile.selector);
+        g.arm(false);
+        router.setGate(0, 0);
+        vm.expectRevert(Genesis.GateClosed.selector);
         g.run();
         assertFalse(g.executed());
         assertEq(g.genesisAt(), 0);
         assertEq(g.pool(), address(0));
         assertEq(mad.balanceOf(address(g)), 100_000_000e18);
         assertEq(usdc.balanceOf(address(router)), RESERVE);
-        MockPool(pools[2]).forcePrice(address(mad) < address(usdc) ? g.SQRT_P0_MAD0() : g.SQRT_P0_USDC0());
+        router.setGate(3, 0);
         g.run();
-        assertEq(g.pool(), pools[2]);
+        assertEq(g.pool(), pools[0], "0.3% tier realigned and used");
 
         coreId = g.coreTokenId();
         ladderId = g.ladderTokenId();
