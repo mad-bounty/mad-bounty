@@ -1,11 +1,11 @@
 # MAD Bounty v2 — canonical specification
 
-**Status: BUILT AND AUDITED (12-04, commit 8ec1a0e). Base Sepolia live; mainnet pending Stephen's sign-off.**
+**Status: FROZEN. Canonical protocol specification for MAD Bounty v2, published as the v2 manual.**
 This file is the single source of truth for v2. Where any other document disagrees, this one wins.
 Supporting evidence lives in `docs/proposals/` (tokenomics, verifier, research); superseded drafts are in
 `docs/proposals/archive/`.
 
-Built and tested: all v2 contracts (core, FeeRouter, 5 periphery) — root 287 + periphery 210 passing, fuzzed, IMD-audited (job 998c1b48, fixes in 8ec1a0e), deployed to Base Sepolia with 9/9 Sourcify exact_match. Token design: `docs/TOKENOMICS.md`.
+Token design: `docs/TOKENOMICS.md`.
 
 ---
 
@@ -189,5 +189,3 @@ asset, funder, referrer). Frozen `site/manual/v2.txt`, sha256 pinned as `manualH
 v1 core + adapters stay live forever (immutable); nothing migrates. SDK/MCP/explorer/app read both cores, show the
 core version on every bounty, and **post to v2 by default** once it is on mainnet. Docs keep v1 REFUND text only in
 a "v1 (legacy)" section.
-
-**Spec status: COMPLETE AND DEPLOYED.** Sepolia live at commit 8ec1a0e. Remaining before mainnet: Stephen's deploy signature and manual freeze (token contracts — Task 1 of the mainnet sprint).
