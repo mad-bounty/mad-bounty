@@ -1,8 +1,8 @@
 # MAD token — canonical design
 
-**Status: decided, not built (token contracts are spec only; they deploy when the launch condition fires).**
+**Status: CURRENT — token contracts now being built (mainnet sprint, 12-04).**
 Single source of truth for the token. The full R&D record (red teams, rejected options, every sim) is
-`docs/proposals/archive/TOKENOMICS-v3-RND.md`; numbers come from `docs/proposals/token-sim/sim_v3.py`.
+`docs/proposals/archive/TOKENOMICS-v3-RND.md`; numbers come from `docs/proposals/token-sim/sim_v3.py` (note: sim still carries p₀=$0.001 from rev 2 — the canonical p₀ is **$0.002** as fixed in rev 3 §18 and in `FeeRouter.P0`).
 Protocol spec: `docs/V2-SPEC.md`.
 
 ## 1. Principles
@@ -71,7 +71,7 @@ burn-to-boost (parked until ~200+ open bounties), emission/β/EpochMinter design
 
 | contract | status |
 |---|---|
-| `src/v2/FeeRouter.sol` | written, 20/20 tests (conservation, reserve-backs-allocation, self-dealer break-even, sunset refunds, sink fixed at construction) |
-| `MADToken` (ERC-20 + permit + burn, no mint/owner) | spec |
-| `Genesis` (one-shot: pulls reserve, creates pool + ladder, locks LP, retro claims, vesting) | spec |
-| `BuybackBurner` (permissionless weekly, slippage-bounded, burns) | spec; build when the gate is in sight |
+| `src/v2/FeeRouter.sol` | written, 287 root + 210 periphery tests passing (incl. FeeRouter 20/20), IMD-audited, Sepolia-deployed |
+| `MADToken` (ERC-20 + permit + burn, no mint/owner) | **being built — mainnet sprint 12-04** |
+| `Genesis` (one-shot: pulls reserve, creates pool + ladder, locks LP, claims, vesting) | **being built — mainnet sprint 12-04** |
+| `BuybackBurner` (permissionless weekly, slippage-bounded, burns) | **being built — mainnet sprint 12-04** |

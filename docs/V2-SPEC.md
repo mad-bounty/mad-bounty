@@ -1,11 +1,11 @@
 # MAD Bounty v2 — canonical specification
 
-**Status: SPEC COMPLETE (12-03). Build on Stephen's go.**
+**Status: BUILT AND AUDITED (12-04, commit 8ec1a0e). Base Sepolia live; mainnet pending Stephen's sign-off.**
 This file is the single source of truth for v2. Where any other document disagrees, this one wins.
 Supporting evidence lives in `docs/proposals/` (tokenomics, verifier, research); superseded drafts are in
 `docs/proposals/archive/`.
 
-Built and tested so far: `src/v2/FeeRouter.sol` (15/15) and `test/v2/GameTheory.t.sol` (4/4 on the live v1 core). Token design: `docs/TOKENOMICS.md`.
+Built and tested: all v2 contracts (core, FeeRouter, 5 periphery) — root 287 + periphery 210 passing, fuzzed, IMD-audited (job 998c1b48, fixes in 8ec1a0e), deployed to Base Sepolia with 9/9 Sourcify exact_match. Token design: `docs/TOKENOMICS.md`.
 
 ---
 
@@ -95,8 +95,7 @@ No. Checked against the code and the game-theory tests:
   the bounty or off-chain).
 - What we lose: an incentive for third-party reviewers to exist. At today's ticket sizes the subsidy was
   1.5¢ per $1 bounty, so the practical loss is nil. Revisit with a verifier registry.
-- Code impact: `SUB_BPS`/`SUB_CAP`/`claimSubsidy` can be removed from FeeRouter before deploy (or left at 0);
-  decide at build time.
+- Code impact: `SUB_BPS`/`SUB_CAP`/`claimSubsidy` removed from FeeRouter (decided: deleted, 20/20 tests).
 
 ## 8. Agent-era safety tooling (v1-compatible, ship before or with v2)
 
@@ -115,7 +114,7 @@ No. Checked against the code and the game-theory tests:
 4. FeeRouter final (drop subsidy; `setCore` once).
 5. Tests: v1 suite ported, conservation invariant per asset, every PoC from research/RT2 and the 12-02/12-03
    reviews as regressions, fork test against Base USDC.
-6. Sepolia deploy + e2e sweep → 3 external AI audits on the final code → mainnet.
+6. ✓ Sepolia deploy (block 67373617, 9/9 Sourcify exact_match) + e2e sweep (187 pass) → IMD external audit (job 998c1b48, 1 Medium + 5 Low, 4 fixed, 2 accepted by design) → mainnet pending Stephen's sign-off.
 7. SDK/MCP/ai-sdk/app/docs/manual sweep (REFUND is referenced in ~60 files; v1 docs keep it for history).
 
 ## 10. Open decisions
@@ -191,5 +190,4 @@ v1 core + adapters stay live forever (immutable); nothing migrates. SDK/MCP/expl
 core version on every bounty, and **post to v2 by default** once it is on mainnet. Docs keep v1 REFUND text only in
 a "v1 (legacy)" section.
 
-**Spec status: COMPLETE.** Remaining before mainnet (not before build): external AI audits (~$350–400) and
-Stephen's deploy signature.
+**Spec status: COMPLETE AND DEPLOYED.** Sepolia live at commit 8ec1a0e. Remaining before mainnet: Stephen's deploy signature and manual freeze (token contracts — Task 1 of the mainnet sprint).
