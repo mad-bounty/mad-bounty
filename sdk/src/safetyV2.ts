@@ -24,6 +24,9 @@ export interface VerifierProbeV2 {
   reportedCore?: Address;
   /** verifier looks like an ERC-1271 wallet (isValidSignature answered, or reverted with data). */
   erc1271?: boolean;
+  /** How erc1271 was inferred: 'word' = isValidSignature returned a word; 'revertData' = it reverted with data
+   *  (Safe does this on an unsigned digest, but so does any fallback that reverts with a reason: IMD-5). */
+  erc1271Via?: 'word' | 'revertData';
 }
 
 export interface VerifierClassV2 { kind: VerifierKindV2; warnings: SafetyWarning[] }
@@ -43,7 +46,14 @@ export function classifyVerifierV2(p: VerifierProbeV2): VerifierClassV2 {
       `Verifier is an adapter of a different core (${p.reportedCore}). It can never settle a bounty on ${p.core}.`);
     return { kind: 'foreignAdapter', warnings: w };
   }
-  if (p.erc1271) return { kind: 'wallet1271', warnings: w };
+  if (p.erc1271) {
+    if (p.erc1271Via === 'revertData')
+      add('WARN', 'UNPROVEN_1271_VERIFIER',
+        'Verifier is a contract that reverted (with data) on an unsigned ERC-1271 probe. Safe wallets do this, but so ' +
+        'does any contract whose fallback reverts with a reason, and such a contract can never settle (IMD-5). ' +
+        'Confirm the verifier is a real wallet whose owners will sign before relying on review.');
+    return { kind: 'wallet1271', warnings: w };
+  }
   add('DANGER', 'INERT_CONTRACT_VERIFIER',
     'Verifier is a contract with neither core() nor ERC-1271. Nobody can accept, reject or request a revision. ' +
     'The bounty only ends by verifier silence (payOnTimeout) or expiry, so treat any spec promise of review as void.');
@@ -78,12 +88,15 @@ export async function probeVerifierV2(
   } catch { /* no core(): fall through */ }
   if (reportedCore) return { core, hasCode, code, reportedCore };
   let erc1271 = false;
+  let erc1271Via: VerifierProbeV2['erc1271Via'];
   try {
     const r = await pc.readContract({ address: verifier, abi: ERC1271_ABI, functionName: 'isValidSignature', args: [PROBE_DIGEST, PROBE_SIG] });
     erc1271 = typeof r === 'string' && r.length === 10;
+    if (erc1271) erc1271Via = 'word';
   } catch (e) {
     const d = revertData(e);
     erc1271 = !!d && d !== '0x';
+    if (erc1271) erc1271Via = 'revertData';
   }
-  return { core, hasCode, code, erc1271 };
+  return { core, hasCode, code, erc1271, erc1271Via };
 }

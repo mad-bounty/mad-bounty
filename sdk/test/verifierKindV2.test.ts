@@ -37,7 +37,11 @@ describe('classifyVerifierV2 (AUD-2)', () => {
       },
     };
     const p = await probeVerifierV2(pc as never, CORE, OTHER);
-    expect(classifyVerifierV2(p).kind).toBe('wallet1271');
+    expect(p.erc1271Via).toBe('revertData');
+    const c = classifyVerifierV2(p);
+    expect(c.kind).toBe('wallet1271');
+    expect(c.warnings.map((x) => x.code)).toEqual(['UNPROVEN_1271_VERIFIER']);   // WARN, not DANGER (IMD-5)
+    expect(c.warnings[0].severity).toBe('WARN');
   });
   it('probe: an empty revert (no isValidSignature) stays inert', async () => {
     const pc = {

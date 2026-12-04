@@ -40,6 +40,7 @@ From `audit/v2-internal/REPORT.md` (internal pass, 0 open Critical/High/Medium):
 | ID | Sev | Summary | Status |
 |---|---|---|---|
 | AUD-2 | Low | C8 was fail-open: a contract verifier with no `core()` was accepted, leaving a bounty only timeout/expiry could end | **Fixed**: `_checkVerifierCore` now refuses any contract that is neither an adapter of this core nor ERC-1271-shaped; EIP-7702 accounts pass. Tests: `test/v2/audit/AUD2FixV2.t.sol` |
+| IMD-1..6 | Med/Low | First external AI audit (IMD job 998c1b48, at 7d43eae) | 4 fixed, IMD-4/5 accepted with reasons: `audit/external/v2-imd/DISPOSITION.md` |
 | AUD-9 | Info | After any submission the funder can never recover R, even if the worker abandons (griefer cost: D = 10% of R, gain 0) | **Accepted by design**: posting commits R |
 | AUD-1/3/4/8 | Info | batch gas ceiling; batch `onPost` sees an unfunded vault; `hardDeadline` bounds revisions not total life; `silent` stats are poster-asserted | Docs |
 | O-1 | Obs | `_postBatch` does not check the received delta (`_pull` does) | Accepted: `mad` is deployer-gated to the Genesis token |
