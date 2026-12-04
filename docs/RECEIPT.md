@@ -1,6 +1,6 @@
 # Docs validation receipt
 
-> Historical v1 validation snapshot only (source commit below). It is not a v2 receipt; `Refunded` is a v1 state. v2 is deployed on Base Sepolia testnet only. See `V2-SPEC.md` and the local draft `../site/manual/v2.txt` for v2.
+> Historical v1 validation snapshot only (source commit below). It is not a v2 receipt; `Refunded` is a v1 state. v2 is deployed on Base Sepolia testnet only. See `V2-SPEC.md` and the v2 manual freeze candidate ([v2.txt](https://github.com/mad-bounty/mad-bounty/blob/ee39ef9/site/manual/v2.txt), sha256 `0xf6b2f7ac…a84cbf60`, not pinned on-chain) for v2.
 
 Generated 2026-11-25T12:00:42Z against `src/MADBountyCore.sol` @ 1bb4994 (sha256 3424f341da728e9b…).
 
