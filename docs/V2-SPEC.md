@@ -89,7 +89,7 @@ periphery adapter: rubric of checkable facts, fixed prompt template, temperature
 
 No. Checked against the code and the game-theory tests:
 - Settlement paths (accept / reject / reverse / timeout / abandon / cancel / expire) never touch the subsidy or
-  an appeal. `FeeRouter.onFee` is called with `subPayee = 0`, which is already a tested path.
+  an appeal. `FeeRouter.onFee(id, funder, fee, reward, referrer)` has no subsidy parameter (removed with the subsidy).
 - The fee split simply has one fewer line; the unpaid share stays in the reserve/buyback.
 - Panel verifiers still work exactly as in v1: they're just unpaid by the protocol (posters can pay them inside
   the bounty or off-chain).

@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """MAD tokenomics v3 rev 2: verification sim (2026-12-03).
 
-Every number in docs/TOKENOMICS.md and docs/proposals/archive/TOKENOMICS-v3-RND.md comes from here. Re-run: python3 sim_v3.py
+Every number in docs/proposals/archive/TOKENOMICS-v3-RND.md sections 1-17 comes from here.
+NOTE: T1-T9 model rev 2 (fee credit, global P0=$0.001, 10M/40M LP split) and are historical.
+T11 models rev 3 (CURRENT, section 18): no credit, p0=$0.002, claims = reserve/p0 (5M at $10k), 45M ladder.
+Canonical rev-3 constants live in FeeRouter.sol: P0=2000, ALLOC_CAP=10M, LP_TARGET=$10k.
+Use T10-T13 for current numbers. Re-run: python3 sim_v3.py
 
 Rev 1 of this file had two defects that rev 2 fixes (TOKENOMICS-v3 §14, C-1/C-2):
   - T1 credited 100% of the fee and spent it on the SAME bounty that earned it, so net fee was $0 and the

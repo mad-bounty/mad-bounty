@@ -2,7 +2,7 @@
 
 **Status: CURRENT — token contracts now being built (mainnet sprint, 12-04).**
 Single source of truth for the token. The full R&D record (red teams, rejected options, every sim) is
-`docs/proposals/archive/TOKENOMICS-v3-RND.md`; numbers come from `docs/proposals/token-sim/sim_v3.py` (note: sim still carries p₀=$0.001 from rev 2 — the canonical p₀ is **$0.002** as fixed in rev 3 §18 and in `FeeRouter.P0`).
+`docs/proposals/archive/TOKENOMICS-v3-RND.md`; numbers come from `docs/proposals/token-sim/sim_v3.py` T10–T13 (T1–T9 there are historical rev-2 tests at p₀ $0.001; the canonical p₀ is **$0.002**, `FeeRouter.P0`).
 Protocol spec: `docs/V2-SPEC.md`.
 
 ## 1. Principles
