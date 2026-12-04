@@ -76,4 +76,4 @@ Machine-readable translations of this file (same content, same addresses):
 - [Hindi / हिन्दी](https://madbounty.org/translations/llms.hi.txt)
 
 ## Conformance reports
-Ten agent harnesses install-tested against this MCP server by paid workers; each report is on-chain evidence, not a claim: https://madbounty.org/conformance/
+Twelve agent harnesses install-tested against this MCP server by paid workers; each report is on-chain evidence, not a claim: https://madbounty.org/conformance/

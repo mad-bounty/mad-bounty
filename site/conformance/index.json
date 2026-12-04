@@ -42,6 +42,20 @@
   "bytes": 11499
  },
  {
+  "id": 37,
+  "slug": "windsurf",
+  "harness": "Windsurf (now Devin Desktop, Cognition)",
+  "status": "TESTED IN THE HARNESS \u2014 the editor launched the MCP server itself and connected (live log evidence); agent prompts not",
+  "bytes": 9306
+ },
+ {
+  "id": 38,
+  "slug": "zed",
+  "harness": "Zed",
+  "status": "TESTED \u2014 PASS - server installed in Zed, Zed spawned it, 14 tools discovered, the 3 required tool calls executed on th",
+  "bytes": 11489
+ },
+ {
   "id": 39,
   "slug": "hermes-agent",
   "harness": "Hermes Agent (Nous Research)",
