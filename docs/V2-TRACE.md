@@ -58,8 +58,7 @@ no test. Every test name below was confirmed twice: it exists exactly once in th
 - **§12.8 — self-description: contract side done, manual pin missing.** `NAME`/`VERSION`/`TERMS`/`manualURI`
   are tested and the deploy script asserts them. What §12.8 also requires — "frozen `site/manual/v2.txt`,
   sha256 pinned as `manualHash`" — is **not** in place: `site/manual/v2.txt` is not committed (it appeared untracked mid-session and was gone again
-  at the end — another agent is working on it), `docs/llms.txt` describes it as a freeze candidate whose sha256 (`0xf6b2f7ac…4cbf60`) is
-  not pinned on-chain, and `script/DeployV2.s.sol` pins `docs/V2-SPEC.md`@`43bd730`
+  at the end — another agent is working on it), the old staging freeze candidate (`0xf6b2f7ac…4cbf60`, built from a pre-audit spec) was discarded 12-04, and `script/DeployV2.s.sol` pins `docs/V2-SPEC.md`@`43bd730`
   (`0x66fe71c2…976bba`) with an explicit "MAINNET MUST re-pin" comment. `test_selfDescription_and_constants`
   compares against the harness constant `MANUAL_HASH = keccak256("manual-v2")`, so it proves the plumbing,
   not the pin. To close: freeze the manual, pin its sha256 in the deploy, re-run.

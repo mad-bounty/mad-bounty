@@ -1,6 +1,6 @@
 # MAD Bounty v1: terms of use
 
-> These terms describe the v1 core (live). v2 is deployed on Base Sepolia testnet only (core 0xaC380f82D8adB26271C50E37e5271da4602eE099), not on mainnet; its on-chain TERMS() is the text quoted below (rejects always burn, 10% deposit, revisions, USDC or MAD asset). See docs/V2-SPEC.md.
+> These terms describe the v1 core (live). v2 is deployed on Base Sepolia testnet only (core 0xc03662004763e3b3Beaf2592aA679141C0aD566B), not on mainnet; its on-chain TERMS() is the text quoted below (rejects always burn, 10% deposit, revisions, USDC or MAD asset). See docs/V2-SPEC.md.
 
 Applies to every `MADBountyCore` deployment (Base Sepolia testnet: `0xee475BEd2B635e2CFD998db8a42C1B5C115A935F`; Base mainnet: `0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850`), and to any interface, SDK, MCP server or indexer that refers to it. Testnet tokens have no value.
 On-chain summary: `TERMS()`. Version: `VERSION()` = "1".

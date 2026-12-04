@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { classifyVerifierV2, probeVerifierV2 } from '../src/safetyV2.js';
 
-const CORE = '0xaC380f82D8adB26271C50E37e5271da4602eE099' as const;
+const CORE = '0xc03662004763e3b3Beaf2592aA679141C0aD566B' as const;
 const OTHER = '0x0000000000000000000000000000000000000c02' as const;
 
 describe('classifyVerifierV2 (AUD-2)', () => {
