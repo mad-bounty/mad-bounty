@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """MAD Bounty explorer: static HTML generator over MADBountyCore events. Stdlib only.
 
-    python3 explorer/build.py [--net mainnet|sepolia] [--out site/explorer] [--cache PATH]
+    python3 explorer/build.py [--net mainnet|sepolia] [--out|--output site/explorer] [--cache PATH]
 
+--net defaults to $MADB_NET (else mainnet). Reads deployments/base-<net>.json (v1 core) and, when present,
+deployments/base-<net>-v2.json (v2 core: rendered as v2 bounty cards; absent -> warning, v1 only).
 Reads deployments/base-<net>.json, scans core events incrementally (cache-<net>.json keeps the
 last scanned block, raw logs and block timestamps), reads live state with eth_call, and writes
 plain HTML (no JS, no cookies) + data.json + sitemap.xml. Prints one line:
@@ -520,6 +522,10 @@ EXTRA_CSS = """<style>
 .xt a.mono, .feed a.mono { white-space:nowrap; }
 .xt .lbl { display:block; color:var(--ink-3); font-size:.76rem; white-space:nowrap; }
 .xt th[scope=row] { width:1%; }
+.bcards { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.bcard .bhead { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+.bcard dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:.86rem; }
+.bcard dt { color:var(--ink-3); }
 </style>"""
 
 
@@ -744,6 +750,149 @@ def load_deployment_configs(net, deployments_dir=None):
 
 ASSETS_V2 = ["USDC", "MAD"]
 RESOLVED_BY_V2 = ["None", "Verdict", "Timeout", "Reverse"]
+ASSET_DECIMALS = {"USDC": 6, "MAD": 18}
+
+
+def load_v2_deployment(net, deployments_dir=None, warn=lambda m: print(m, file=sys.stderr)):
+    """The network's v2 deployment JSON (deployments/base-<net>-v2.json), or None with a warning."""
+    if deployments_dir is None:
+        deployments_dir = os.path.join(REPO, "deployments")
+    name = NETS[net]["json"].replace(".json", "-v2.json").split("/")[-1]
+    path = os.path.join(deployments_dir, name)
+    if not os.path.exists(path):
+        warn(f"warning: {name} not found; no v2 core for {net}, showing v1 bounties only")
+        return None
+    try:
+        with open(path) as f:
+            dep = json.load(f)
+        if not dep.get("contracts", {}).get("MADBountyCoreV2"):
+            raise ValueError("no contracts.MADBountyCoreV2")
+        if int(dep["chainId"]) != NETS[net]["chainId"]:
+            raise ValueError(f"chainId {dep['chainId']} != {NETS[net]['chainId']}")
+    except (ValueError, KeyError, OSError) as e:
+        warn(f"warning: {name} unusable ({e}); showing v1 bounties only")
+        return None
+    return dep
+
+
+def core_version(b):
+    """1 or 2 for a bounty dict (accepts coreVersion or version, int or 'v1'/'v2')."""
+    v = b.get("coreVersion", b.get("version", 1))
+    if isinstance(v, str):
+        v = v.lower().lstrip("v")
+    return 2 if str(v) == "2" else 1
+
+
+def bounty_asset(b):
+    """'USDC' or 'MAD'. v1 is always USDC; v2 carries Asset enum (int) or its name."""
+    if core_version(b) == 1:
+        return "USDC"
+    a = b.get("asset", 0)
+    if isinstance(a, int):
+        return ASSETS_V2[a] if a < len(ASSETS_V2) else str(a)
+    return str(a)
+
+
+def state_name(b):
+    """State name from the version's own enum (v1 has Refunded at 7; v2 has Cancelled at 7)."""
+    s = b["state"]
+    if isinstance(s, int):
+        names = STATES_V2 if core_version(b) == 2 else STATES
+        return names[s] if s < len(names) else str(s)
+    return str(s)
+
+
+def amount(n, asset="USDC", unit=True):
+    """Format base units of USDC (6 dp) or MAD (18 dp)."""
+    if asset == "USDC":
+        return usdc(int(n), unit)
+    d = ASSET_DECIMALS.get(asset, 18)
+    n = int(n)
+    whole, frac = divmod(n, 10 ** d)
+    f = f"{frac:0{d}d}"[:6].rstrip("0")
+    s = f"{whole:,}" + ("." + f if f else "")
+    return s + (f" {asset}" if unit else "")
+
+
+def version_badge(b):
+    v = core_version(b)
+    return f'<span class="pill {"gold ver" if v == 2 else "ver"}">v{v}</span>'
+
+
+def asset_badge(b):
+    return f'<span class="pill asset">{esc(bounty_asset(b))}</span>'
+
+
+def bounty_href(b):
+    return f'/explorer/v2/bounty/{b["id"]}/' if core_version(b) == 2 else f'/explorer/bounty/{b["id"]}/'
+
+
+def bounty_card(ctx, b):
+    """One bounty card: core version badge, asset, state (per-version enum name), amounts, parties."""
+    v, asset, st = core_version(b), bounty_asset(b), state_name(b)
+    worker = b.get("worker") or ZERO
+    return (f'<div class="card bcard" data-core-version="v{v}" data-asset="{esc(asset)}" data-state="{esc(st)}">\n'
+            f'  <div class="bhead"><a href="{bounty_href(b)}">#{b["id"]}</a> {version_badge(b)} {asset_badge(b)} '
+            f'{pill(st)}</div>\n'
+            f'  <dl>\n'
+            f'    <dt>Reward</dt><dd>{amount(b.get("reward", 0), asset)}</dd>\n'
+            f'    <dt>Deposit</dt><dd>{amount(b.get("deposit", 0), asset)}</dd>\n'
+            f'    <dt>Agent</dt><dd>{ctx.addr(b.get("agent") or ZERO)}</dd>\n'
+            f'    <dt>Worker</dt><dd>{ctx.addr(worker) if worker != ZERO else "—"}</dd>\n'
+            f'    <dt>Verifier</dt><dd>{ctx.addr(b.get("verifier") or ZERO, label=False)}</dd>\n'
+            f'  </dl>\n'
+            f'</div>')
+
+
+def v2_cards(ctx, bounties):
+    if not bounties:
+        return '<p>No v2 bounties yet.</p>'
+    return ('<div class="bcards">\n' + "\n".join(bounty_card(ctx, b) for b in sorted(bounties, key=lambda x: -x["id"]))
+            + "\n</div>")
+
+
+def v2_bounty_page_body(ctx, b, dep2):
+    asset = bounty_asset(b)
+    core2 = dep2["contracts"]["MADBountyCoreV2"]
+    rows = [
+        ("Core", f'v2 · {ctx.scanaddr(core2)}'),
+        ("Asset", esc(asset)),
+        ("State", pill(state_name(b))),
+        ("Reward", amount(b["reward"], asset)),
+        ("Worker deposit", amount(b["deposit"], asset)),
+        ("Fee rate (locked at post)", f'{b["feeBps"] / 100:g}% ({b["feeBps"]} bps)'),
+        ("Fee paid", amount(b["feePaid"], asset)),
+        ("Agent", ctx.addr(b["agent"])),
+        ("Funder", ctx.addr(b["funder"])),
+        ("Worker", ctx.addr(b["worker"]) if b["worker"] != ZERO else "— (unclaimed)"),
+        ("Verifier", ctx.addr(b["verifier"], label=False)),
+        ("Referrer", ctx.addr(b["referrer"]) if b["referrer"] != ZERO else "—"),
+        ("Revision round", str(b["round"])),
+        ("Resolved by", esc(b["resolvedBy"])),
+        ("Reject", "reward + deposit burn on a final reject (v2 has no REFUND mode)"),
+        ("Work window", dur(b["workWindow"])),
+        ("Review window", dur(b["reviewWindow"]) + (" (extended once)" if b["extended"] else "")),
+        ("Open until", ts(b["openUntil"])),
+        ("Current deadline", ts(b["deadline"]) if b["deadline"] else "—"),
+        ("Evidence hash", f'<span class="hash">{esc(b["evidenceHash"])}</span>' if b["evidenceHash"] != ZERO32 else "—"),
+        ("Vault", ctx.scanaddr(b["vault"])),
+    ]
+    if b.get("parentId"):
+        rows.append(("Parent", str(b["parentId"])))
+    table = "\n".join(f'<tr><th scope="row">{esc(k)}</th><td>{v}</td></tr>' for k, v in rows)
+    tl = "\n".join(f'<li><span class="when">block {e["block"]:,}</span><span><strong>{esc(e["event"])}</strong> · '
+                    f'{ctx.tx(e["tx"])}</span></li>' for e in b.get("events", []))
+    return f"""    <div class="eyebrow"><span class="dot"></span> Bounty #{b["id"]} · core v2 · {esc(ctx.cfg["label"])}</div>
+    <h1>Bounty #{b["id"]} {version_badge(b)} {asset_badge(b)} {pill(state_name(b))}</h1>
+    <p class="lead">{amount(b["reward"], asset)} reward · {amount(b["deposit"], asset)} deposit</p>
+    <div class="scroll"><table class="xt">
+{table}
+</table></div>
+    <h2 style="margin-top:36px">Timeline</h2>
+    <ul class="feed">
+{tl or "<li>No events found.</li>"}
+    </ul>
+    <p><a href="/explorer/">← All bounties</a></p>"""
 
 
 def build_v2_data(rpc, dep, log=lambda m: None):
@@ -782,29 +931,33 @@ def build_v2_data(rpc, dep, log=lambda m: None):
 
 
 def bounty_page_body(ctx, bounty, updated):
-    """Generate bounty page HTML body (stub for tests)."""
-    version_badge = f'<span class="pill">v{bounty.get("version", 1)}</span>' if bounty.get("version") == 2 else ""
-    return f'<h1>Bounty #{bounty["id"]} {version_badge}</h1>'
+    """Bounty heading + card (version badge, asset, state) for either core version."""
+    return (f'<h1>Bounty #{bounty["id"]} {version_badge(bounty)} {asset_badge(bounty)}</h1>\n'
+            + bounty_card(ctx, bounty))
 
 
 def bounty_to_json(bounty):
     """Convert bounty dict to JSON object for data.json."""
     return {
         "id": bounty["id"],
-        "coreVersion": bounty.get("version", 1),
-        "state": bounty["state"],
+        "coreVersion": core_version(bounty),
+        "asset": bounty_asset(bounty),
+        "state": state_name(bounty),
     }
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--net", choices=list(NETS), default="mainnet")
-    ap.add_argument("--out", default=os.path.join(REPO, "site", "explorer"))
+    ap.add_argument("--net", choices=list(NETS), default=os.environ.get("MADB_NET") or "mainnet",
+                    help="network (default: $MADB_NET, else mainnet)")
+    ap.add_argument("--out", "--output", dest="out", default=os.path.join(REPO, "site", "explorer"))
     ap.add_argument("--cache", default=None)
     ap.add_argument("-v", "--verbose", action="store_true")
     ap.add_argument("--v2-json", default=None,
                     help="read the network's v2 core (deployments/<net>-v2.json) and write its data JSON here, then exit")
     a = ap.parse_args()
+    if a.net not in NETS:
+        sys.exit(f"MADB_NET/--net must be one of {', '.join(NETS)}, got {a.net!r}")
 
     def log(m):
         if a.verbose:
@@ -966,6 +1119,22 @@ def main():
 
     ctx = Ctx(a.net, dep)
     ctx.known = agents | workers | verifiers
+
+    # ---- v2 core (deployments/base-<net>-v2.json); absent or unreadable -> v1 only
+    dep2, v2 = load_v2_deployment(a.net), None
+    if dep2:
+        try:
+            v2 = build_v2_data(rpc, dep2, log)
+        except RpcError as e:
+            print(f"warning: v2 core read failed ({e}); showing v1 bounties only", file=sys.stderr)
+    v2_bounties = []
+    if v2:
+        for k, v in dep2["contracts"].items():
+            if isinstance(v, str) and v.startswith("0x"):
+                ctx.labels.setdefault(v.lower(), k)
+        for b in v2["bounties"]:
+            b["reward"], b["deposit"], b["feePaid"] = int(b["reward"]), int(b["deposit"]), int(b["feePaid"])
+            v2_bounties.append(b)
     updated = f"{ts(now)}, block {head:,}"
     outputs = {}
 
@@ -976,14 +1145,14 @@ def main():
             vlabel = ctx.labels.get(b["verifier"])
             vl = '<span class="lbl">' + esc(vlabel) + "</span>" if vlabel else ""
             rows.append(
-                f'<tr><td><a href="/explorer/bounty/{b["id"]}/">#{b["id"]}</a>'
+                f'<tr><td><a href="/explorer/bounty/{b["id"]}/">#{b["id"]}</a> {version_badge(b)}'
                 + (f'<br><span class="lbl">{esc(b["spec"]["title"][:90])}</span>' if b.get("spec") and isinstance(b["spec"].get("title"), str) else "")
-                + f'</td><td>{pill(b["state"])}</td>'
+                + f'</td><td>{asset_badge(b)}</td><td>{pill(b["state"])}</td>'
                 f'<td class="n">{usdc(b["reward"], False)}</td><td>{ctx.addr(b["agent"])}</td>'
                 f'<td>{ctx.addr(b["worker"]) if b["worker"] != ZERO else "—"}</td>'
                 f'<td>{ctx.addr(b["verifier"], label=False)}{vl}</td>'
                 f'<td class="n t">{esc(ts(b["postedAt"]))}</td></tr>')
-        return ("<div class=\"scroll\"><table class=\"xt\">\n<tr><th>ID</th><th>State</th><th class=\"n\">Reward (USDC)</th>"
+        return ("<div class=\"scroll\"><table class=\"xt\">\n<tr><th>ID</th><th>Asset</th><th>State</th><th class=\"n\">Reward</th>"
                 "<th>Agent</th><th>Worker</th><th>Verifier</th><th class=\"n\">Posted</th></tr>\n" + "\n".join(rows)
                 + "\n</table></div>")
 
@@ -1024,6 +1193,12 @@ def main():
                  'tools: the <a href="https://github.com/mad-bounty/mad-bounty/tree/main/mcp">MCP server</a>).</p>'
                  '</div>')
         feed = '<p>No contract events yet.</p>'
+    v2_section = ""
+    if v2 is not None:
+        v2_section = (f'    <h2 style="margin-top:40px">v2 core bounties</h2>\n'
+                      f'    <p>Core v2 {ctx.scanaddr(dep2["contracts"]["MADBountyCoreV2"])}: rewards in USDC or MAD, a '
+                      f'final reject burns reward and deposit. {len(v2_bounties)} bounties.</p>\n'
+                      + v2_cards(ctx, v2_bounties))
     clist = []
     for k, v in list(dep["contracts"].items()) + [(k, v) for k, v in (dep.get("reputation") or {}).items()
                                                    if isinstance(v, str) and v.startswith("0x") and len(v) == 42]:
@@ -1037,6 +1212,7 @@ def main():
 {statgrid}
     <h2 style="margin-top:40px">Latest bounties</h2>
 {table}
+{v2_section}
     <h2 style="margin-top:40px">Recent activity</h2>
 {feed}
     <h2 style="margin-top:40px">Contracts</h2>
@@ -1111,6 +1287,12 @@ def main():
         outputs[f"bounty/{b['id']}/index.html"] = page(
             ctx, f"Bounty #{b['id']}" + (f": {b['spec']['title'][:80]}" if b.get("spec") and isinstance(b["spec"].get("title"), str) else ""), f"MAD Bounty #{b['id']}: {b['state']}, reward {usdc(b['reward'])}.",
             f"/explorer/bounty/{b['id']}/", bbody, updated)
+
+    for b in v2_bounties:
+        outputs[f"v2/bounty/{b['id']}/index.html"] = page(
+            ctx, f"Bounty #{b['id']} (v2)", f"MAD Bounty v2 #{b['id']}: {state_name(b)}, reward "
+            f"{amount(b['reward'], bounty_asset(b))}.", f"/explorer/v2/bounty/{b['id']}/",
+            v2_bounty_page_body(ctx, b, dep2), updated)
 
     # ---- address pages
     addr_data = {}
@@ -1187,7 +1369,7 @@ def main():
     # ---- data.json
     def jb(b):
         return {
-            "id": b["id"], "state": b["state"], "reward": str(b["reward"]), "deposit": str(b["deposit"]),
+            "id": b["id"], "coreVersion": 1, "asset": "USDC", "state": b["state"], "reward": str(b["reward"]), "deposit": str(b["deposit"]),
             "feeBps": b["feeBps"], "agent": to_checksum(b["agent"]), "verifier": to_checksum(b["verifier"]),
             "verifierLabel": ctx.labels.get(b["verifier"]),
             "claimAuthorizer": None if b["claimAuthorizer"] == ZERO else to_checksum(b["claimAuthorizer"]),
@@ -1214,6 +1396,19 @@ def main():
         "bounties": [jb(b) for b in sorted(bounties.values(), key=lambda x: x["id"])],
         "addresses": addr_data,
     }
+    if v2 is not None:
+        data["v2"] = {"core": to_checksum(dep2["contracts"]["MADBountyCoreV2"]), "deployBlock": int(dep2["deployBlock"]),
+                      "note": "coreVersion 2. Amounts are base units as strings; asset USDC (6 dp) or MAD (18 dp). "
+                              "States: " + ", ".join(STATES_V2[1:]) + ".",
+                      "bounties": [{"id": b["id"], "coreVersion": 2, "asset": bounty_asset(b), "state": state_name(b),
+                                    "reward": str(b["reward"]), "deposit": str(b["deposit"]),
+                                    "feePaid": str(b["feePaid"]), "feeBps": b["feeBps"],
+                                    "agent": to_checksum(b["agent"]), "funder": to_checksum(b["funder"]),
+                                    "verifier": to_checksum(b["verifier"]),
+                                    "worker": None if b["worker"] == ZERO else to_checksum(b["worker"]),
+                                    "round": b["round"], "resolvedBy": b["resolvedBy"], "parentId": b["parentId"],
+                                    "url": f"{SITE}/explorer/v2/bounty/{b['id']}/"}
+                                   for b in sorted(v2_bounties, key=lambda x: x["id"])]}
     outputs["data.json"] = json.dumps(data, indent=1) + "\n"
 
     pages = ["/explorer/"] + [f"/explorer/{p[:-len('index.html')]}" for p in sorted(outputs)
@@ -1260,7 +1455,7 @@ def main():
         json.dump(cache, f, separators=(",", ":"))
     os.replace(tmp, cache_path)
     log(f"rpc calls: {rpc.calls}")
-    print(f"{len(bounties)} bounties, {len(events)} events, changed={'yes' if changed else 'no'}")
+    print(f"{len(bounties)} bounties, {len(events)} events, v2 bounties={len(v2_bounties) if v2 else 'n/a'}, changed={'yes' if changed else 'no'}")
 
 
 if __name__ == "__main__":
