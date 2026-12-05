@@ -1,0 +1,56 @@
+{
+  "network": "base-mainnet",
+  "chainId": 8453,
+  "deployedAt": "2026-12-05",
+  "commitHash": "973c6cf0ece8ced0ac6c326627e1c1a84f00f1a3",
+  "block": "0x3f409f0",
+  "contracts": {
+    "FeeRouter": {
+      "address": "0x0b7c13C7678DB27221299697b1b3102867006430",
+      "tx": "0x0ce1c86a9d8e6b36bd3c9f5f62ec5288d05e10649401173cbf7bd4b6ea831ff2"
+    },
+    "MADBountyCoreV2": {
+      "address": "0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b",
+      "tx": "0x2e14ce7e414a50c31be483fd6d38a1bda40709281ef57f6be0d03f2ae0c25abd"
+    },
+    "BountyVaultV2": {
+      "address": "0xa5F092535D006ab834c0c18002c841615A3CB5af",
+      "note": "vault implementation (clone target)",
+      "tx": null
+    },
+    "Genesis": {
+      "address": "0x817e7bE3cB7D48D96Ad7044f8504BBc8DA1BBF7a",
+      "tx": "0x75ada6a3451dd0d1bf9424c530b97b837b04913f6d4bbb5cb31650d7b94e5b56",
+      "deployType": "CREATE2"
+    },
+    "MADToken": {
+      "address": "0x11d59b0ea3e078B5A1e8A07A9bD265a383B70Aac",
+      "tx": null,
+      "note": "deployed inside Genesis CREATE2"
+    },
+    "BuybackBurner": {
+      "address": "0xdCdBC920c6A84eFa774E285B3d6e5FF35dF779FD",
+      "tx": null
+    },
+    "PanelVerifierV2": {
+      "address": "0xAB132ED224dea155959a9b057Fae88d658f02493",
+      "tx": "0x692eccab7bd5dc76f0e1940bc1e85594b0d98a089d9cd363705b75aa93a14968"
+    },
+    "OnchainCheckVerifierV2": {
+      "address": "0xC1EFf85C6b05a8d7ED77333FF9CcA75831f1C69f",
+      "tx": "0xbb9a811e6aab953c17038bb0118ea3dc65da691ed57fc1dfef17ad5d538d25b6"
+    },
+    "HashRevealVerifierV2": {
+      "address": "0xF736F27742389ECFE219A46009680394Cfc5e2A1",
+      "tx": "0x118bffc92726d9e7f315be73aa6423bfa33c8bf07a7000a4f8c10651d7c4a7fc"
+    },
+    "MADReceiptsV2": {
+      "address": "0xBC80e43F5B1EC3b14072Ba1018B6b0e7dcdB1Dd4",
+      "tx": "0xbc4675e7f2d26e7d156f6b55f5ed1eb80244ccf0fbd7af84412dc666a31d0f89"
+    }
+  },
+  "deployer": "0xe29bcf26f87912ebd9A98ed7cFc8eFEd513F153F",
+  "treasury": "0xF5eD3C441e0F9C17A5b0b39e910e939Be3c45409",
+  "manualHash": "0x8be631b4a3931ca19a2100eff20d01bb8c45ee40d5023b88fb4ffc5b32603464",
+  "manualURI": "https://madbounty.org/manual/v2.txt"
+}
