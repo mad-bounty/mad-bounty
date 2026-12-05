@@ -62,7 +62,7 @@ export function defaultForm(): PostFormState {
     verifier: { kind: 'self' },
     rejectMode: 'Burn',
     claimAuthorizer: '',
-    coreVersion: 1,
+    coreVersion: 2,
     asset: 'USDC',
     funder: '',
     referrer: '',
