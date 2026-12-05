@@ -66,7 +66,19 @@ export interface V2Deployment {
  * v2 cores per chain. EMPTY until Phase 6 deploys to Base Sepolia (deployments/base-sepolia-v2.json): never put a
  * guessed address here. While a chain has no entry the app posts to v1 only and hides every v2 control.
  */
-export const V2_DEPLOYMENTS: Partial<Record<ChainId, V2Deployment>> = {};
+export const V2_DEPLOYMENTS: Partial<Record<ChainId, V2Deployment>> = {
+  8453: {
+    core: '0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b',
+    router: '0x0b7c13C7678DB27221299697b1b3102867006430',
+    deployBlock: 66068528n,
+    usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+    adapters: {
+      panel: '0xAB132ED224dea155959a9b057Fae88d658f02493',
+      onchainCheck: '0xC1EFf85C6b05a8d7ED77333FF9CcA75831f1C69f',
+      hashReveal: '0xF736F27742389ECFE219A46009680394Cfc5e2A1',
+    },
+  },
+};
 export function v2Of(id: ChainId): V2Deployment | undefined {
   return V2_DEPLOYMENTS[id];
 }
