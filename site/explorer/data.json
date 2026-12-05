@@ -5,39 +5,41 @@
  "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
  "usdcDecimals": 6,
  "deployBlock": 62801963,
- "generatedAt": "2026-12-03 19:13 UTC",
- "block": 65674296,
+ "generatedAt": "2026-12-05 06:41 UTC",
+ "block": 66312695,
  "note": "Amounts are USDC base units (6 decimals) as strings. States: Open, Claimed, Submitted, Rejected, Paid, Burned, Refunded, Cancelled.",
  "stats": {
   "bountiesPosted": 46,
   "byState": {
-   "Open": 2,
+   "Open": 0,
    "Claimed": 0,
    "Submitted": 0,
    "Rejected": 0,
-   "Paid": 36,
+   "Paid": 38,
    "Burned": 2,
    "Refunded": 1,
    "Cancelled": 5
   },
-  "openNow": 2,
-  "activeNow": 2,
+  "openNow": 0,
+  "activeNow": 0,
   "inProgressNow": 0,
-  "escrowedNow": "2000000",
-  "escrowedActive": "2000000",
-  "paidToWorkers": "70200000",
+  "escrowedNow": "0",
+  "escrowedActive": "0",
+  "paidToWorkers": "74100000",
   "burned": "6000000",
   "returnedToAgents": "6000000",
-  "feesCollected": "1800000",
+  "feesCollected": "1900000",
   "feeBps": 500,
   "distinctAgents": 1,
   "distinctWorkers": 2,
   "distinctVerifiers": 5,
-  "events": 184
+  "events": 190
  },
  "bounties": [
   {
    "id": 1,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Cancelled",
    "reward": "1000000",
    "deposit": "1000000",
@@ -93,6 +95,8 @@
   },
   {
    "id": 2,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Cancelled",
    "reward": "1000000",
    "deposit": "1000000",
@@ -148,6 +152,8 @@
   },
   {
    "id": 3,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Cancelled",
    "reward": "1000000",
    "deposit": "1000000",
@@ -203,6 +209,8 @@
   },
   {
    "id": 4,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -280,6 +288,8 @@
   },
   {
    "id": 5,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Cancelled",
    "reward": "1000000",
    "deposit": "1000000",
@@ -353,6 +363,8 @@
   },
   {
    "id": 6,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -445,6 +457,8 @@
   },
   {
    "id": 7,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -537,6 +551,8 @@
   },
   {
    "id": 8,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -622,6 +638,8 @@
   },
   {
    "id": 9,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Refunded",
    "reward": "1000000",
    "deposit": "1000000",
@@ -705,6 +723,8 @@
   },
   {
    "id": 10,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Burned",
    "reward": "1000000",
    "deposit": "1000000",
@@ -787,6 +807,8 @@
   },
   {
    "id": 11,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -864,6 +886,8 @@
   },
   {
    "id": 12,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -956,6 +980,8 @@
   },
   {
    "id": 13,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -1033,6 +1059,8 @@
   },
   {
    "id": 14,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -1110,6 +1138,8 @@
   },
   {
    "id": 15,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -1187,6 +1217,8 @@
   },
   {
    "id": 16,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -1279,6 +1311,8 @@
   },
   {
    "id": 17,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -1356,6 +1390,8 @@
   },
   {
    "id": 18,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Burned",
    "reward": "1000000",
    "deposit": "1000000",
@@ -1438,6 +1474,8 @@
   },
   {
    "id": 19,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -1579,6 +1617,8 @@
   },
   {
    "id": 20,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -1720,6 +1760,8 @@
   },
   {
    "id": 21,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -1861,6 +1903,8 @@
   },
   {
    "id": 22,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -2002,6 +2046,8 @@
   },
   {
    "id": 23,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -2143,6 +2189,8 @@
   },
   {
    "id": 24,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -2284,6 +2332,8 @@
   },
   {
    "id": 25,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -2425,6 +2475,8 @@
   },
   {
    "id": 26,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -2566,6 +2618,8 @@
   },
   {
    "id": 27,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -2707,6 +2761,8 @@
   },
   {
    "id": 28,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -2848,6 +2904,8 @@
   },
   {
    "id": 29,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -2989,6 +3047,8 @@
   },
   {
    "id": 30,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -3130,6 +3190,8 @@
   },
   {
    "id": 31,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -3271,6 +3333,8 @@
   },
   {
    "id": 32,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -3412,6 +3476,8 @@
   },
   {
    "id": 33,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -3553,6 +3619,8 @@
   },
   {
    "id": 34,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -3694,6 +3762,8 @@
   },
   {
    "id": 35,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -3835,6 +3905,8 @@
   },
   {
    "id": 36,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -3991,7 +4063,9 @@
   },
   {
    "id": 37,
-   "state": "Open",
+   "coreVersion": 1,
+   "asset": "USDC",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -3999,17 +4073,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0x1150A33C53566D4BCe7660cc0CE437838B479Ae9",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796409108,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x9876ebcb5ec00abbfe9043854f1d621198d7d239f576ed9ee42e31dddf07cbfb",
-   "evidenceHash": null,
+   "evidenceHash": "0xb6b9cb0f733ea6017f13924b54289c84614331c7106bf85aeb57847720a30ace",
    "title": "Install-test the MAD Bounty MCP server in Windsurf",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -4098,12 +4172,43 @@
      "specHash": "0x9876ebcb5ec00abbfe9043854f1d621198d7d239f576ed9ee42e31dddf07cbfb",
      "encKey": "0x",
      "time": 1796030159
+    },
+    {
+     "event": "Claimed",
+     "block": 65877614,
+     "tx": "0x0beacdc8125c79424dc4fa7fbf0d970a40644b59f80860fbb504021c985848ea",
+     "logIndex": 70,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796387498,
+     "time": 1796365898
+    },
+    {
+     "event": "Submitted",
+     "block": 65877665,
+     "tx": "0xcf22de48b75df09679884f193e526f29a7a1113bc396a0935b3f7f096b890eff",
+     "logIndex": 55,
+     "evidenceHash": "0xb6b9cb0f733ea6017f13924b54289c84614331c7106bf85aeb57847720a30ace",
+     "reviewDeadline": 1796409108,
+     "time": 1796365908
+    },
+    {
+     "event": "Paid",
+     "block": 65882486,
+     "tx": "0x344013ae3db4f29b6473c99bea81e66e3048f8b4944dbc8ab569458b1671f15a",
+     "logIndex": 214,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796366872
     }
    ]
   },
   {
    "id": 38,
-   "state": "Open",
+   "coreVersion": 1,
+   "asset": "USDC",
+   "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
    "feeBps": 500,
@@ -4111,17 +4216,17 @@
    "verifier": "0xb8Eb4afe199261de91C47e643E3f96f9F7e6e1FE",
    "verifierLabel": null,
    "claimAuthorizer": null,
-   "worker": null,
+   "worker": "0xFc59E296478De6094D9b94C49272CDE0E0634920",
    "vault": "0xe6Bd8db9aa7A9Cf1E8527cb9aA80A2A148Cab7f3",
-   "vaultBalance": "1000000",
+   "vaultBalance": "0",
    "workWindow": 21600,
    "reviewWindow": 43200,
    "openUntil": 1798622050,
-   "deadline": 0,
+   "deadline": 1796409204,
    "extended": false,
    "rejectMode": "BURN",
    "specHash": "0x5ce931bf1ae9a34565a5d864bf34008f2086aa240c3a6f3d161a2876aca29227",
-   "evidenceHash": null,
+   "evidenceHash": "0xa1adcf4143459565c73c8118f8d8775b504a3e5ebaa5129245f8374fecc01cea",
    "title": "Install-test the MAD Bounty MCP server in Zed",
    "spec": {
     "specVersion": "madb-spec/1",
@@ -4210,11 +4315,42 @@
      "specHash": "0x5ce931bf1ae9a34565a5d864bf34008f2086aa240c3a6f3d161a2876aca29227",
      "encKey": "0x",
      "time": 1796030165
+    },
+    {
+     "event": "Claimed",
+     "block": 65877415,
+     "tx": "0xad27789bf608790ecdf0c2eb90d5db6b653a5c9720941277bd6bdce8caaa0c0f",
+     "logIndex": 76,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "deadline": 1796387458,
+     "time": 1796365858
+    },
+    {
+     "event": "Submitted",
+     "block": 65878142,
+     "tx": "0x8e7e0f076c10df882de00ecda5220f5b7568c16c2875325dbd1ea7039cfa0ba1",
+     "logIndex": 60,
+     "evidenceHash": "0xa1adcf4143459565c73c8118f8d8775b504a3e5ebaa5129245f8374fecc01cea",
+     "reviewDeadline": 1796409204,
+     "time": 1796366004
+    },
+    {
+     "event": "Paid",
+     "block": 65882499,
+     "tx": "0x8fa430b35b98e1c6dd8a075e97180521b5d38cc8375d4f97d85c20a340398ca4",
+     "logIndex": 512,
+     "worker": "0xfc59e296478de6094d9b94c49272cde0e0634920",
+     "toWorker": 1950000,
+     "fee": 50000,
+     "byTimeout": false,
+     "time": 1796366875
     }
    ]
   },
   {
    "id": 39,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -4356,6 +4492,8 @@
   },
   {
    "id": 40,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -4497,6 +4635,8 @@
   },
   {
    "id": 41,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -4638,6 +4778,8 @@
   },
   {
    "id": 42,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -4779,6 +4921,8 @@
   },
   {
    "id": 43,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -4920,6 +5064,8 @@
   },
   {
    "id": 44,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Cancelled",
    "reward": "1000000",
    "deposit": "1000000",
@@ -5039,6 +5185,8 @@
   },
   {
    "id": 45,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -5180,6 +5328,8 @@
   },
   {
    "id": 46,
+   "coreVersion": 1,
+   "asset": "USDC",
    "state": "Paid",
    "reward": "1000000",
    "deposit": "1000000",
@@ -5432,15 +5582,15 @@
    },
    "asVerifier": {
     "bounties": 38,
-    "outcomes": "1 burned, 5 cancelled, 2 open, 29 paid, 1 refunded"
+    "outcomes": "1 burned, 5 cancelled, 31 paid, 1 refunded"
    }
   },
   "0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429": {
    "asAgent": {
     "bounties": 46,
     "rewardPosted": 46000000,
-    "paidOut": 70200000,
-    "outcomes": "2 burned, 5 cancelled, 2 open, 36 paid, 1 refunded"
+    "paidOut": 74100000,
+    "outcomes": "2 burned, 5 cancelled, 38 paid, 1 refunded"
    },
    "asWorker": {
     "bounties": 0,
@@ -5462,11 +5612,11 @@
     "outcomes": "\u2014"
    },
    "asWorker": {
-    "bounties": 25,
-    "earned": 48750000,
+    "bounties": 27,
+    "earned": 52650000,
     "abandoned": 0,
     "depositsBurned": 0,
-    "outcomes": "25 paid"
+    "outcomes": "27 paid"
    },
    "asVerifier": {
     "bounties": 0,

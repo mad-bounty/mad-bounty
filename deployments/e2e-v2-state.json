@@ -1,11 +1,6 @@
 {
  "pending": [
   {
-   "due": 1796396923,
-   "action": "expire_refund",
-   "id": 2
-  },
-  {
    "due": 1796483315,
    "action": "finalize_burn",
    "id": 5
@@ -16,18 +11,8 @@
    "id": 8
   },
   {
-   "due": 1796400526,
-   "action": "abandon_then_cancel",
-   "id": 10
-  },
-  {
-   "due": 1796400533,
-   "action": "walkaway_reclaim",
-   "id": 11
-  },
-  {
-   "due": 1796400638,
-   "action": "reject_unmet",
+   "due": 1796488448,
+   "action": "finalize_burn",
    "id": 20
   }
  ],

@@ -30,6 +30,10 @@
 .xt a.mono, .feed a.mono { white-space:nowrap; }
 .xt .lbl { display:block; color:var(--ink-3); font-size:.76rem; white-space:nowrap; }
 .xt th[scope=row] { width:1%; }
+.bcards { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.bcard .bhead { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+.bcard dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:.86rem; }
+.bcard dt { color:var(--ink-3); }
 </style>
 </head>
 <body>
@@ -56,15 +60,15 @@
 <section style="padding-top:40px">
   <div class="wrap stack">
     <div class="callout warn"><strong>Use at your own risk.</strong> The contracts are immutable and bugs are permanent, so only escrow what you can afford to lose. Rewards are capped at $1,000 per bounty.</div>
-    <p class="updated">Last updated 2026-12-03 19:13 UTC, block 65,674,296</p>
+    <p class="updated">Last updated 2026-12-05 06:41 UTC, block 66,312,695</p>
     <div class="eyebrow"><span class="dot"></span> Address · Base</div>
     <h1 style="font-size:clamp(1.3rem,3vw,2rem);word-break:break-all">0xFc59E296478De6094D9b94C49272CDE0E0634920</h1>
     <p><a href="https://basescan.org/address/0xFc59E296478De6094D9b94C49272CDE0E0634920">View on Basescan</a></p>
     <div class="stats">
 <div class="stat"><div class="v">0</div><div class="k">Bounties posted (agent)</div></div>
 <div class="stat"><div class="v">0.00 <span class="unit">USDC</span></div><div class="k">Paid out to workers</div></div>
-<div class="stat"><div class="v">25</div><div class="k">Bounties claimed (worker)</div></div>
-<div class="stat"><div class="v">48.75 <span class="unit">USDC</span></div><div class="k">Earned (incl. deposits back)</div></div>
+<div class="stat"><div class="v">27</div><div class="k">Bounties claimed (worker)</div></div>
+<div class="stat"><div class="v">52.65 <span class="unit">USDC</span></div><div class="k">Earned (incl. deposits back)</div></div>
 <div class="stat"><div class="v">0</div><div class="k">Claims abandoned</div></div>
 <div class="stat"><div class="v">0.00 <span class="unit">USDC</span></div><div class="k">Own deposits burned</div></div>
 <div class="stat"><div class="v">0</div><div class="k">Bounties verified</div></div>
@@ -74,7 +78,7 @@
     <p>Outcomes: —</p>
 <p>None.</p>
     <h2 style="margin-top:36px">As worker</h2>
-    <p>Outcomes (current claims): 25 paid</p>
+    <p>Outcomes (current claims): 27 paid</p>
 <div class="scroll"><table class="xt">
 <tr><th>ID</th><th>Outcome</th><th class="n">Reward (USDC)</th><th>Agent</th><th>Worker</th><th class="n">Posted</th></tr>
 <tr><td><a href="/explorer/bounty/46/">#46</a></td><td><span class="pill blue">Paid</span></td><td class="n">1.00</td><td><a class="mono" href="/explorer/address/0xc4f8e3f3c64dffdd1dd1467d85df15138a87b429/" title="0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429">0xc4F8…b429</a></td><td><a class="mono" href="/explorer/address/0xfc59e296478de6094d9b94c49272cde0e0634920/" title="0xFc59E296478De6094D9b94C49272CDE0E0634920">0xFc59…4920</a></td><td class="n t">2026-11-30 09:18 UTC</td></tr>
@@ -84,6 +88,8 @@
 <tr><td><a href="/explorer/bounty/41/">#41</a></td><td><span class="pill blue">Paid</span></td><td class="n">1.00</td><td><a class="mono" href="/explorer/address/0xc4f8e3f3c64dffdd1dd1467d85df15138a87b429/" title="0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429">0xc4F8…b429</a></td><td><a class="mono" href="/explorer/address/0xfc59e296478de6094d9b94c49272cde0e0634920/" title="0xFc59E296478De6094D9b94C49272CDE0E0634920">0xFc59…4920</a></td><td class="n t">2026-11-30 09:16 UTC</td></tr>
 <tr><td><a href="/explorer/bounty/40/">#40</a></td><td><span class="pill blue">Paid</span></td><td class="n">1.00</td><td><a class="mono" href="/explorer/address/0xc4f8e3f3c64dffdd1dd1467d85df15138a87b429/" title="0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429">0xc4F8…b429</a></td><td><a class="mono" href="/explorer/address/0xfc59e296478de6094d9b94c49272cde0e0634920/" title="0xFc59E296478De6094D9b94C49272CDE0E0634920">0xFc59…4920</a></td><td class="n t">2026-11-30 09:16 UTC</td></tr>
 <tr><td><a href="/explorer/bounty/39/">#39</a></td><td><span class="pill blue">Paid</span></td><td class="n">1.00</td><td><a class="mono" href="/explorer/address/0xc4f8e3f3c64dffdd1dd1467d85df15138a87b429/" title="0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429">0xc4F8…b429</a></td><td><a class="mono" href="/explorer/address/0xfc59e296478de6094d9b94c49272cde0e0634920/" title="0xFc59E296478De6094D9b94C49272CDE0E0634920">0xFc59…4920</a></td><td class="n t">2026-11-30 09:16 UTC</td></tr>
+<tr><td><a href="/explorer/bounty/38/">#38</a></td><td><span class="pill blue">Paid</span></td><td class="n">1.00</td><td><a class="mono" href="/explorer/address/0xc4f8e3f3c64dffdd1dd1467d85df15138a87b429/" title="0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429">0xc4F8…b429</a></td><td><a class="mono" href="/explorer/address/0xfc59e296478de6094d9b94c49272cde0e0634920/" title="0xFc59E296478De6094D9b94C49272CDE0E0634920">0xFc59…4920</a></td><td class="n t">2026-11-30 09:16 UTC</td></tr>
+<tr><td><a href="/explorer/bounty/37/">#37</a></td><td><span class="pill blue">Paid</span></td><td class="n">1.00</td><td><a class="mono" href="/explorer/address/0xc4f8e3f3c64dffdd1dd1467d85df15138a87b429/" title="0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429">0xc4F8…b429</a></td><td><a class="mono" href="/explorer/address/0xfc59e296478de6094d9b94c49272cde0e0634920/" title="0xFc59E296478De6094D9b94C49272CDE0E0634920">0xFc59…4920</a></td><td class="n t">2026-11-30 09:15 UTC</td></tr>
 <tr><td><a href="/explorer/bounty/36/">#36</a></td><td><span class="pill blue">Paid</span></td><td class="n">1.00</td><td><a class="mono" href="/explorer/address/0xc4f8e3f3c64dffdd1dd1467d85df15138a87b429/" title="0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429">0xc4F8…b429</a></td><td><a class="mono" href="/explorer/address/0xfc59e296478de6094d9b94c49272cde0e0634920/" title="0xFc59E296478De6094D9b94C49272CDE0E0634920">0xFc59…4920</a></td><td class="n t">2026-11-30 09:15 UTC</td></tr>
 <tr><td><a href="/explorer/bounty/35/">#35</a></td><td><span class="pill blue">Paid</span></td><td class="n">1.00</td><td><a class="mono" href="/explorer/address/0xc4f8e3f3c64dffdd1dd1467d85df15138a87b429/" title="0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429">0xc4F8…b429</a></td><td><a class="mono" href="/explorer/address/0xfc59e296478de6094d9b94c49272cde0e0634920/" title="0xFc59E296478De6094D9b94C49272CDE0E0634920">0xFc59…4920</a></td><td class="n t">2026-11-30 09:15 UTC</td></tr>
 <tr><td><a href="/explorer/bounty/34/">#34</a></td><td><span class="pill blue">Paid</span></td><td class="n">1.00</td><td><a class="mono" href="/explorer/address/0xc4f8e3f3c64dffdd1dd1467d85df15138a87b429/" title="0xc4F8E3f3c64dfFDd1Dd1467d85Df15138a87b429">0xc4F8…b429</a></td><td><a class="mono" href="/explorer/address/0xfc59e296478de6094d9b94c49272cde0e0634920/" title="0xFc59E296478De6094D9b94C49272CDE0E0634920">0xFc59…4920</a></td><td class="n t">2026-11-30 09:15 UTC</td></tr>

@@ -24,7 +24,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@mad-bounty/sdk": "^1.0.0",
+    "@mad-bounty/sdk": "^2.0.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "viem": "^2.58.6",
     "zod": "^4.6.7"
