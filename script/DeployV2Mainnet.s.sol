@@ -44,7 +44,7 @@ interface IERC20Supply {
 contract DeployV2Mainnet is Script {
     uint256 public constant CHAIN_ID = 8453; // Base mainnet
     address public constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913; // Circle USDC, Base
-    address public constant TREASURY = 0x4a1447FC0466cECFCa2966E1116204E7906B5aF7; // ops + feeAdmin + team (G-2)
+    address public constant TREASURY = 0xF5eD3C441e0F9C17A5b0b39e910e939Be3c45409; // Safe (1-of-1 now, second signer can be added post-deploy): ops + feeAdmin + team (G-2)
     address public constant DETERMINISTIC_FACTORY = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
     address public constant UNI_V3_FACTORY = 0x33128a8fC17869897dcE68Ed026d694621f6FDfD;
     address public constant UNI_V3_POSM = 0x03a520b32C04BF3bEEf7BEb72E919cf822Ed34f1; // NonfungiblePositionManager

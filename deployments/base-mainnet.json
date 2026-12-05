@@ -4,7 +4,7 @@
   "deployedAt": "2026-11-27",
   "commit": "3e6d152",
   "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-  "treasury": "0x4a1447FC0466cECFCa2966E1116204E7906B5aF7",
+  "treasury": "0xF5eD3C441e0F9C17A5b0b39e910e939Be3c45409",
   "manualURI": "https://madbounty.org/manual/v1.txt",
   "manualHash": "0xeb789fafc19538986bbb3bfed4c1a5b1395b5aea07687b0fe72b366bf2018651",
   "manualHashFn": "sha256",
