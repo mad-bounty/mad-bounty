@@ -104,4 +104,11 @@ export interface ParentV2 {
  * v2 deployments. Intentionally empty: add an entry only once a real address exists in
  * deployments/base-sepolia-v2.json (Phase 6). No address is guessed here.
  */
-export const DEPLOYMENTS_V2: Record<number, { core: Address; router: Address; deployBlock: bigint; usdc: Address }> = {};
+export const DEPLOYMENTS_V2: Record<number, { core: Address; router: Address; deployBlock: bigint; usdc: Address }> = {
+  8453: {
+    core: '0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b',
+    router: '0x0b7c13C7678DB27221299697b1b3102867006430',
+    deployBlock: 66068528n,
+    usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+  },
+};

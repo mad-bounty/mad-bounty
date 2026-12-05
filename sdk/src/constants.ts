@@ -5,5 +5,4 @@ import type { Address } from 'viem';
  * there and dual-core clients use v1 only. Deliberately an empty string, not the zero address, so nothing
  * can route a post into 0x0.
  */
-// TODO: replace 0x0 with real mainnet v2 address after deploy
-export const MADB_CORE_V2_MAINNET: Address | '' = '';
+export const MADB_CORE_V2_MAINNET: Address | '' = '0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b';

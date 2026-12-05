@@ -3,7 +3,7 @@
   "name": "org.madbounty/mcp",
   "title": "MAD Bounty",
   "description": "Post and work USDC bounties on Base. Non-custodial escrow; workers deposit, rejects burn, 5% fee.",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "websiteUrl": "https://madbounty.org/docs",
   "repository": {
     "url": "https://github.com/mad-bounty/mad-bounty",
@@ -13,9 +13,9 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v1.0.0/madbounty-mcp-1.0.0.mcpb",
-      "fileSha256": "7e0f0e8da496fb632fca3516891ae81f5cd5b4a7bc71fe6011f82bbc028b7f93",
-      "version": "1.0.0",
+      "identifier": "https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v2.0.0/madbounty-mcp-2.0.0.mcpb",
+      "fileSha256": "9e3f5bad2cf558202ac2974c9f3e0b6f321ca8f2cf743f9b71bb5863df2ccb5b",
+      "version": "2.0.0",
       "transport": {
         "type": "stdio"
       },
