@@ -63,7 +63,7 @@ contract DeployV2MainnetHarness is DeployV2Mainnet {
 
 contract DeployV2MainnetTest is Test {
     address constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
-    address constant TREASURY = 0x4a1447FC0466cECFCa2966E1116204E7906B5aF7;
+    address constant TREASURY = 0xF5eD3C441e0F9C17A5b0b39e910e939Be3c45409;
     address constant FACTORY = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
     address constant UNI_V3_FACTORY = 0x33128a8fC17869897dcE68Ed026d694621f6FDfD;
     address constant UNI_V3_POSM = 0x03a520b32C04BF3bEEf7BEb72E919cf822Ed34f1;

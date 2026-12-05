@@ -142,8 +142,8 @@ contract GenesisInvariantTest is StdInvariant, Test {
             router.setAllocation(users[i], allocs[i]);
         }
 
-        // Invariant 5 (retryable run): a run() that reverts leaves no state. Gate closed first -> revert, no state.
-        // C-1: a front-run on every tier no longer blocks launch; the 0.3% pool is realigned to p0 and used.
+        // IMD-2 fix: hostile pools must be realigned via realign() before run().
+        // The 0.3% pool at a wrong price is realigned here using the new step.
         uint24[3] memory tiers = [uint24(3000), uint24(500), uint24(10000)];
         address[3] memory pools;
         for (uint256 i; i < 3; ++i) {
@@ -160,6 +160,11 @@ contract GenesisInvariantTest is StdInvariant, Test {
         assertEq(g.pool(), address(0));
         assertEq(mad.balanceOf(address(g)), 100_000_000e18);
         assertEq(usdc.balanceOf(address(router)), RESERVE);
+        // realign the 0.3% pool before run() (IMD-2: run() no longer does in-tx realignment)
+        // Pick sqrtP0 based on token order: MAD=token0 uses SQRT_P0_MAD0, USDC=token0 uses SQRT_P0_USDC0.
+        uint160 sqrtP0 = address(mad) < address(usdc) ? g.SQRT_P0_MAD0() : g.SQRT_P0_USDC0();
+        g.realign(sqrtP0);
+        assertTrue(g.realignDone());
         router.setGate(3, 0);
         g.run();
         assertEq(g.pool(), pools[0], "0.3% tier realigned and used");

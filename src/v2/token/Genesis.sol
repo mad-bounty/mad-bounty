@@ -56,6 +56,15 @@ contract Genesis is ReentrancyGuardTransient {
     uint256 public constant TEAM_CLIFF = 365 days;
     uint256 public constant TEAM_VEST = 3 * 365 days;
     uint256 public constant ECO_VEST = 48 * 30 days;
+    /// @dev IMD-3: total LP-bucket MAD the chunked realign() may sell before run(). The old
+    ///      budget (45M) let a pre-placed ~p0 flat position absorb ~40M MAD at launch price,
+    ///      starving the core/ladder LP. 5M caps worst-case extraction; beyond this run() is
+    ///      intended to revert PoolHostile.
+    uint256 public constant REALIGN_MAX   = 5_000_000e18;
+    /// @dev Maximum MAD per realign() call. 1M MAD keeps each tx well under the 2^24 gas cap
+    ///      even with dense tick spacing (worst measured: ~500 dust positions = ~20M gas total,
+    ///      so 5 chunks of 1M + 5 preStage steps are sufficient).
+    uint256 public constant REALIGN_CHUNK = 1_000_000e18;
 
     // ------------------------------------------------------------------ immutables
     IFeeRouterToken public immutable router;
@@ -72,7 +81,9 @@ contract Genesis is ReentrancyGuardTransient {
     uint64 public armTimestamp;
     bool public executed;
     bool public preStageDone;            // cardinality reached CARDINALITY via preStage() steps
-    uint256 public realignMadSpent;      // LP-bucket MAD sold while realigning a front-run pool to p0
+    uint256 public realignMadSpent;      // LP-bucket MAD sold via realign() calls (capped at REALIGN_MAX)
+    uint256 public realignUsdc;          // USDC received via realign() calls (paired into core at run())
+    bool public realignDone;             // set true once pool is confirmed within +/-1 tick of p0
     address private _realignPool;        // only pool allowed to call uniswapV3SwapCallback, during realign
     bool public swept;
     uint64 public genesisAt;
@@ -89,6 +100,7 @@ contract Genesis is ReentrancyGuardTransient {
     // ------------------------------------------------------------------ events
     event Armed(bool legC, uint256 at);
     event PreStaged(address indexed pool);
+    event PoolRealigned(address indexed pool, uint256 madSpent, uint256 usdcReceived, bool done);
     event PoolSecured(address indexed pool, uint24 fee, bool token0IsMad);
     event Ran(address indexed pool, uint256 usdcIn, uint256 coreTokenId, uint256 ladderTokenId, uint256 madCore,
         uint256 madLadder, uint256 usdcToBurner, uint256 allocationBurned);
@@ -236,6 +248,69 @@ contract Genesis is ReentrancyGuardTransient {
         emit PreStaged(a);
     }
 
+    /// @notice Anyone, after arm, before run, repeatable. Moves a front-run 0.3% pool back toward p0 in
+    ///         bounded chunks so no single tx crosses too many initialised ticks (IMD-2: ~500 dust
+    ///         USDC-only positions made the old in-run() realignment swap exceed the 2^24 per-tx gas cap,
+    ///         permanently blocking the launch for $0.26). Each call sells at most REALIGN_CHUNK MAD with
+    ///         the price limit at the caller-chosen `limit`, which must move the price strictly toward p0
+    ///         and stay within the p0+/-1% band. Cumulative MAD sold is capped at REALIGN_MAX (IMD-3);
+    ///         proceeds (realignUsdc) are paired into the core LP at run(), not sent to the burner.
+    ///         Pre-launch only Genesis holds MAD, so any liquidity crossed is USDC-only: Genesis sells
+    ///         at >= p0 (gaining USDC) or crosses empty ticks for free.
+    function realign(uint160 limit) external nonReentrant {
+        if (!armed) revert NotArmed();
+        if (executed) revert AlreadyRun();
+        address m = address(_mad);
+        address u = address(usdc);
+        bool madIs0 = m < u;
+        uint160 sqrtP0 = madIs0 ? SQRT_P0_MAD0 : SQRT_P0_USDC0;
+        int24 t0 = madIs0 ? TICK_P0_MAD0 : TICK_P0_USDC0;
+        address a = uniV3Factory.getPool(m, u, 3000);
+        if (a == address(0)) revert BadParam();          // no pool: preStage() creates it at p0
+        (uint160 sp, int24 t,,,,,) = IUniswapV3Pool(a).slot0();
+        if (sp == 0) revert BadParam();                    // uninitialised: preStage() initialises at p0
+        if (t <= t0 + 1 && t >= t0 - 1) {
+            realignDone = true;
+            emit PoolRealigned(a, 0, 0, true);
+            return;
+        }
+        if (realignDone) {
+            // pool re-poisoned after realign — accept and re-realign
+            realignDone = false;
+        }
+        bool zeroForOne = t > t0;                          // higher tick: token0 price must fall
+        // Limit must move the price strictly toward p0.
+        if (zeroForOne) {
+            if (limit >= sp) revert BadParam();            // must be below current price
+        } else {
+            if (limit <= sp) revert BadParam();            // must be above current price
+        }
+        // Cross only ticks between spot and the limit; the caller picks how far per chunk.
+        uint256 chunk = REALIGN_MAX - realignMadSpent;
+        if (chunk > REALIGN_CHUNK) chunk = REALIGN_CHUNK;
+        if (chunk == 0) revert PoolHostile();              // IMD-3 cap exhausted while still off p0
+        uint256 usdcBefore = usdc.balanceOf(address(this));
+        uint256 madBefore = IERC20(m).balanceOf(address(this));
+        _realignPool = a;
+        IUniswapV3Pool(a).swap(address(this), zeroForOne, int256(chunk), limit, "");
+        _realignPool = address(0);
+        uint256 madAfter = IERC20(m).balanceOf(address(this));
+        uint256 usdcAfter = usdc.balanceOf(address(this));
+        // A zero-liquidity pool costs no MAD (price moves through empty ticks for free).
+        uint256 madDelta = madBefore > madAfter ? madBefore - madAfter : 0;
+        realignMadSpent += madDelta;
+        if (usdcAfter > usdcBefore) realignUsdc += usdcAfter - usdcBefore;
+        uint256 usdcDelta = usdcAfter > usdcBefore ? usdcAfter - usdcBefore : 0;
+        (, int24 tAfter,,,,,) = IUniswapV3Pool(a).slot0();
+        if (tAfter <= t0 + 1 && tAfter >= t0 - 1) {
+            realignDone = true;
+            emit PoolRealigned(a, madDelta, usdcDelta, true);
+            return;
+        }
+        if (realignMadSpent >= REALIGN_MAX) revert PoolHostile();
+        emit PoolRealigned(a, madDelta, usdcDelta, false);
+    }
+
     /// @notice Anyone, after arm, once on success. Requires gate leg A (>= 3 external funders), B (>= $1000 external
     ///         net fees) or C (armed). Pulls the router reserve, secures a MAD/USDC pool at p0, mints the core and
     ///         ladder positions, sends leftover USDC to the burner and burns the unallocated user bucket.
@@ -255,14 +330,16 @@ contract Genesis is ReentrancyGuardTransient {
         int24 t0 = madIs0 ? TICK_P0_MAD0 : TICK_P0_USDC0;
 
         // Core: whole reserve + reserve/p0 MAD over [p0/100, 100 p0], bounds snapped outward.
-        uint256 madCoreDesired = usdcIn * MAD_PER_USDC_UNIT;
+        // IMD-3: realign proceeds are paired into the core LP, not passed to the burner.
+        uint256 usdcForCore = usdcIn + realignUsdc;
+        uint256 madCoreDesired = usdcForCore * MAD_PER_USDC_UNIT;
         // H-2 fix: cap the core position so the ladder always gets at least MIN_LADDER MAD.
         // Excess USDC (if reserve > $100k) is routed to the burner by the leftover-USDC path below.
         uint256 lpLeft = LP_BUCKET - realignMadSpent;   // MAD sold while realigning came out of the LP bucket
         if (madCoreDesired + MIN_LADDER > lpLeft) madCoreDesired = lpLeft > MIN_LADDER ? lpLeft - MIN_LADDER : 0;
         uint256 madCore;
         (coreTokenId, madCore) = _mint(p, madIs0, _floor(t0 - TICKS_100X, s), _ceil(t0 + TICKS_100X, s),
-            madCoreDesired, usdcIn);
+            madCoreDesired, usdcForCore);
 
         // Ladder: rest of the 50M, MAD only. The range sits strictly on MAD's side of the current tick and ends at
         // 100 p0 (snapped inward). MAD = token0 -> range above the tick; USDC = token0 -> below it.
@@ -290,11 +367,9 @@ contract Genesis is ReentrancyGuardTransient {
         emit Ran(address(p), usdcIn, coreTokenId, ladderTokenId, madCore, madLadder, usdcLeft, unused);
     }
 
-    /// @dev C-1 fix: use the 0.3% tier exclusively and realign it if an attacker pre-initialised it at a
-    ///      hostile price. Genesis swaps its own MAD (selling into the attacker's USDC-only liquidity) to push
-    ///      the price back to p0. The attacker bought MAD above p0 and loses; Genesis recovers the USDC they
-    ///      paid, which is added to the launch accounting. The swap is bounded by sqrtP0 so Genesis never
-    ///      pays above p0. If the pool has no liquidity at all, initialize is called directly.
+    /// @dev IMD-2: realignment is now done via the permissionless realign() step before run().
+    ///      _securePool() only verifies the pool exists, is initialised, and is within 1 tick of p0.
+    ///      If realign() was not called on a hostile pool, run() reverts PoolHostile.
     function _securePool() internal returns (IUniswapV3Pool p, bool madIs0) {
         address m = address(_mad);
         address u = address(usdc);
@@ -311,27 +386,16 @@ contract Genesis is ReentrancyGuardTransient {
             if (sp == 0) {
                 IUniswapV3Pool(a).initialize(sqrtP0);
             } else if (t > t0 + 1 || t < t0 - 1) {
-                // Off p0: swap toward p0 with the price limit at exactly p0. A higher tick always needs
-                // zeroForOne = true (price of token0 in token1 must fall), for either token order. Pre-launch
-                // only Genesis holds MAD, so any liquidity in the way is USDC-only: Genesis sells MAD into it at
-                // prices >= p0 (gaining USDC) or moves through empty ticks for free. Budget: LP_BUCKET - MIN_LADDER.
-                bool zeroForOne = t > t0;
-                uint256 madBefore = IERC20(m).balanceOf(address(this));
-                _realignPool = a;
-                IUniswapV3Pool(a).swap(address(this), zeroForOne, int256(LP_BUCKET - MIN_LADDER), sqrtP0, "");
-                _realignPool = address(0);
-                uint256 madAfter = IERC20(m).balanceOf(address(this));
-                realignMadSpent = madBefore > madAfter ? madBefore - madAfter : 0;
-                (, int24 tAfter,,,,,) = IUniswapV3Pool(a).slot0();
-                if (tAfter > t0 + 1 || tAfter < t0 - 1) revert PoolHostile();
+                // IMD-2: a hostile pool must be realigned via realign() before run().
+                // The old in-run swap crossed all initialised ticks in one tx, which
+                // exceeds the 2^24 per-tx gas cap with ~500 dust positions ($0.26).
+                revert PoolHostile();
             }
         }
         emit PoolSecured(a, 3000, madIs0);
         return (IUniswapV3Pool(a), madIs0);
     }
-
-    /// @dev Uniswap V3 swap callback for the C-1 realignment swap only. `_realignPool` is set just before
-    ///      that swap and cleared right after, so no other caller (or later call) can make Genesis pay.
+    /// @dev Uniswap V3 swap callback for the realign() swap only.
     function uniswapV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
         if (msg.sender != _realignPool || _realignPool == address(0)) revert NotAllowed();
         IUniswapV3Pool p = IUniswapV3Pool(msg.sender);

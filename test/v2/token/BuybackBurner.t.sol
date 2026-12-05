@@ -185,6 +185,7 @@ contract MockGenesis {
     address public pool;
     MockUSDC internal _usdc;
     uint256  internal _usdcAmt;
+    uint64  internal _genesisAt;
 
     constructor(address pool_, address usdc_) {
         pool  = pool_;
@@ -192,6 +193,8 @@ contract MockGenesis {
     }
 
     function setUsdcAmount(uint256 amt) external { _usdcAmt = amt; }
+    function setGenesisAt(uint64 t) external { _genesisAt = t; }
+    function genesisAt() external view returns (uint64) { return _genesisAt; }
 
     function forwardBuyback() external returns (uint256) {
         if (_usdcAmt == 0) return 0;
@@ -231,7 +234,9 @@ contract BuybackBurnerTest is Test {
 
         // tick=0 → tickCumulatives both 0 → tickAvg = 0 → sqrtPriceX96 = Q96 (1:1 price)
         mockPool.setObserve(0, 0);
-        // Default happy-path values
+        // Default happy-path values. genesisAt set 31 min in the past so the TwapWindow
+        // check (whole 30-min averaging window post-launch) passes.
+        mockGenesis.setGenesisAt(uint64(block.timestamp - 1801));
         mockGenesis.setUsdcAmount(10_000e6);
         mockRouter.setAmountOut(5_000_000e18);
     }

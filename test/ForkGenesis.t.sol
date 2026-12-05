@@ -355,7 +355,8 @@ abstract contract ForkGenesisBase is Test {
         assertEq(ISwapRouter02.exactInputSingle.selector, bytes4(0x04e45aaf));
         BuybackBurner bb = BuybackBurner(genesis.burner());
         vm.warp(t + 10 minutes);
-        vm.expectRevert(BuybackBurner.TwapNotReady.selector);
+        // IMD-1: before the full 30-min post-launch window elapses, TwapWindow fires first.
+        vm.expectRevert(BuybackBurner.TwapWindow.selector);
         bb.buyback();
         vm.warp(t + 31 minutes);
         uint256 s0 = mad.totalSupply();
@@ -372,14 +373,21 @@ abstract contract ForkGenesisBase is Test {
 
     // ------------------------------------------------------------------ front-runs
 
-    /// M-1 regression (was: hostile 0.3% pushed launch onto 0.05%). run() realigns the 0.3% pool and uses it.
+    /// M-1 / IMD-2 regression: hostile 0.3% pool must be realigned via realign() before run().
     function test_fork_frontrun_hostile03_realigned() public {
         _driveFees();
         vm.startPrank(attacker);
         address p3 = IUniFactory(FACTORY).createPool(address(mad), USDC, 3000);
         IUniPool(p3).initialize(TickMath.getSqrtRatioAtTick(_t0() + 23027));
         vm.stopPrank();
-        _armAndRun();
+        vm.prank(TREASURY); genesis.arm(true);
+        // run() without prior realign() must revert PoolHostile (IMD-2)
+        vm.expectRevert(Genesis.PoolHostile.selector);
+        genesis.run();
+        // realign() moves the pool back to p0, then run() succeeds
+        genesis.realign(_sqrtP0());
+        assertTrue(genesis.realignDone());
+        genesis.run();
         _assertLaunched(3000);
     }
 
@@ -391,7 +399,7 @@ abstract contract ForkGenesisBase is Test {
         _assertLaunched(3000);
     }
 
-    /// C-1 regression (was: all tiers hostile -> PoolHostile, permanent DoS). run() realigns the 0.3% pool itself.
+    /// C-1 / IMD-2 regression: all tiers hostile — realign() the 0.3% pool, then run() uses it.
     function test_fork_frontrun_allHostile_runRealigns() public {
         _driveFees();
         uint24[3] memory tiers = [uint24(3000), uint24(500), uint24(10000)];
@@ -401,7 +409,12 @@ abstract contract ForkGenesisBase is Test {
             IUniPool(a).initialize(TickMath.getSqrtRatioAtTick(_t0() + (i == 1 ? -23027 : int24(23027))));
         }
         vm.stopPrank();
-        _armAndRun();
+        vm.prank(TREASURY); genesis.arm(true);
+        vm.expectRevert(Genesis.PoolHostile.selector);
+        genesis.run();
+        genesis.realign(_sqrtP0());
+        assertTrue(genesis.realignDone());
+        genesis.run();
         _assertLaunched(3000);
     }
 

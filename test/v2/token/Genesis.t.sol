@@ -406,7 +406,7 @@ contract GenesisTest is GenesisBase {
         assertFalse(g.executed());
     }
 
-    /// C-1: every tier front-run at a wrong price -> run() realigns the 0.3% pool to p0 and launches.
+    /// C-1 / IMD-2: hostile pool must be realigned via realign() before run().
     function test_run_realignsHostilePool() public {
         uint160 wrong = 3543191142285914205922 * 2;   // 4x price
         uint24[3] memory tiers = [uint24(3000), uint24(500), uint24(10000)];
@@ -416,7 +416,15 @@ contract GenesisTest is GenesisBase {
             MockPool(pa).initialize(wrong);
             if (i == 0) p3000 = pa;
         }
-        _armRun();
+        vm.prank(TREASURY);
+        g.arm(true);
+        // run() without realign() must revert PoolHostile (IMD-2)
+        vm.expectRevert(Genesis.PoolHostile.selector);
+        g.run();
+        // realign the 0.3% pool, then run() succeeds
+        g.realign(g.SQRT_P0_MAD0());
+        assertTrue(g.realignDone());
+        g.run();
         assertTrue(g.executed());
         assertEq(g.pool(), p3000, "always the 0.3% tier");
         assertEq(MockPool(p3000).tick(), g.TICK_P0_MAD0(), "realigned to p0");
@@ -433,11 +441,17 @@ contract GenesisTest is GenesisBase {
         g.uniswapV3SwapCallback(1e18, 0, "");
     }
 
-    /// M-1: a hostile 0.3% pool no longer pushes launch onto another fee tier.
+    /// M-1 / IMD-2: a hostile 0.3% pool must be realigned via realign() before run().
     function test_run_neverFallsBackToOtherTier() public {
         address p3000 = factory.createPool(address(mad), address(usdc), 3000);
         MockPool(p3000).initialize(1 << 96);
-        _armRun();
+        vm.prank(TREASURY);
+        g.arm(true);
+        vm.expectRevert(Genesis.PoolHostile.selector);
+        g.run();
+        g.realign(g.SQRT_P0_MAD0());
+        assertTrue(g.realignDone());
+        g.run();
         assertEq(MockPool(g.pool()).fee(), 3000);
         assertEq(MockPool(g.pool()).tick(), g.TICK_P0_MAD0());
     }
@@ -850,7 +864,13 @@ contract GenesisUsdcToken0Test is GenesisBase {
     function test_run_usdcToken0_realignsHostile() public {
         address p3000 = factory.createPool(address(mad), address(usdc), 3000);
         MockPool(p3000).initialize(g.SQRT_P0_USDC0() / 3);
-        _armRun();
+        vm.prank(TREASURY);
+        g.arm(true);
+        vm.expectRevert(Genesis.PoolHostile.selector);
+        g.run();
+        g.realign(g.SQRT_P0_USDC0());
+        assertTrue(g.realignDone());
+        g.run();
         assertEq(MockPool(g.pool()).fee(), 3000);
         assertEq(MockPool(g.pool()).tick(), g.TICK_P0_USDC0(), "realigned (USDC = token0 direction)");
     }

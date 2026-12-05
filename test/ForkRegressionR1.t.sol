@@ -81,7 +81,7 @@ contract ForkRegressionR1 is Test {
         mad = g.token();
     }
 
-    // ---------------------------------------------------------------- C-1: poison all 3 tiers, run() still launches
+    // ---------------------------------------------------------------- C-1: poison all 3 tiers, realign() then run() launches
     function test_F1_poolPoison_realigns() public {
         _deploy(10_000e6);
         Poisoner atk = new Poisoner(USDC);
@@ -99,7 +99,15 @@ contract ForkRegressionR1 is Test {
                 atk.poison(p, (300000 / s) * s, (400000 / s) * s, 1e9);
             }
         }
-        // THE FIX: instead of PoolHostile, run() realigns the 0.3% pool and launches.
+        // IMD-2: run() no longer realigns in-tx (exceeds 2^24 gas with dust positions).
+        // Chunk the realignment via realign() until the pool is back at p0, then run().
+        bool madIs0 = mad < USDC;
+        uint160 sqrtP0 = madIs0 ? Genesis(payable(address(g))).SQRT_P0_MAD0() : Genesis(payable(address(g))).SQRT_P0_USDC0();
+        vm.expectRevert(Genesis.PoolHostile.selector);
+        g.run();
+        while (!g.realignDone()) {
+            g.realign(sqrtP0);
+        }
         g.run();
         assertTrue(g.executed());
         IUniswapV3Pool p = IUniswapV3Pool(g.pool());
@@ -107,7 +115,7 @@ contract ForkRegressionR1 is Test {
         assertApproxEqAbs(int256(t), (mad < USDC ? int256(-338474) : int256(338473)), 2, "realigned to p0");
     }
 
-    /// Mainnet sequence under attack: all tiers poisoned, then preStage() steps, then run().
+    /// Mainnet sequence under attack: all tiers poisoned, then realign() chunks, preStage() steps, then run().
     /// Every single call must fit Base's per-tx cap of 2^24 gas (EIP-7825).
     function test_F1_poisoned_preStage_run_eachTxUnderCap() public {
         _deploy(10_000e6);
@@ -128,6 +136,14 @@ contract ForkRegressionR1 is Test {
         }
         uint256 cap = 1 << 24;
         uint256 maxStep;
+        // IMD-2: chunk the realignment before preStage/run
+        uint160 sqrtP0 = madIs0 ? Genesis(payable(address(g))).SQRT_P0_MAD0() : Genesis(payable(address(g))).SQRT_P0_USDC0();
+        while (!g.realignDone()) {
+            uint256 g0 = gasleft();
+            g.realign(sqrtP0);
+            uint256 used = g0 - gasleft();
+            if (used > maxStep) maxStep = used;
+        }
         while (!g.preStageDone()) {
             uint256 g0 = gasleft();
             g.preStage();
@@ -137,10 +153,10 @@ contract ForkRegressionR1 is Test {
         uint256 r0 = gasleft();
         g.run();
         uint256 runGas = r0 - gasleft();
-        console2.log("max preStage step gas", maxStep);
+        console2.log("max step gas (realign/preStage)", maxStep);
         console2.log("run() gas (poisoned, realigned)", runGas);
         console2.log("MAD sold realigning", g.realignMadSpent());
-        assertLt(maxStep, cap, "each preStage step fits the Base tx cap");
+        assertLt(maxStep, cap, "each step fits the Base tx cap");
         assertLt(runGas, cap, "run() fits the Base tx cap");
         (, int24 t,,,,,) = IUniswapV3Pool(g.pool()).slot0();
         assertApproxEqAbs(int256(t), madIs0 ? int256(-338474) : int256(338473), 2, "at p0");
