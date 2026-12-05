@@ -53,5 +53,10 @@ listed below as accepted with its reason.
 ### Slither result after fixes
 40 findings (down from 42). All remaining items are false positives or informational — full triage in the R2 review message. No Critical, High, or Medium items remain.
 
-### Test result after fixes
-63/63 token-suite tests pass. 378/378 non-fork tests pass. Base-fork suite (33 tests) not run: mainnet.base.org returned HTTP 405 at review time (the same suite passed at commit e1fd07e). Rerun against a Base fork before broadcast.
+### Swarm audit (auditcode, 12-05)
+Scope: `src/v2/token/` (MADToken, Genesis, BuybackBurner, interfaces). Zero confirmed findings.
+
+One HIGH raised by the swarm: "TWAP tick passed to getSqrtRatioAtTick is wrong." **False positive.**
+`TickMath.getSqrtRatioAtTick(tick)` already computes `sqrt(1.0001^tick)·2^96` — the correct sqrtPriceX96 for a pool at that tick. At tickAvg=338473 (launch price) the contract produces 1.7716e36, matching `SQRT_P0_USDC0`. The 2% limit is 1.789e36, exactly 100995/100000 of the TWAP spot. The swarm's PoC compared the contract's correct output against `getSqrtRatioAtTick(169236)` (the sqrt price of a pool at *half* the tick, 4775× from true spot), declared the difference a bug, and produced three tests that PASS against the wrong baseline. The swarm's own fourth sanity test FAILS. Dismissed.
+
+All other findings in the engagement journal are from prior sessions (kuro.sol, MADBountyCore v1, INTEGRA); not in scope.
