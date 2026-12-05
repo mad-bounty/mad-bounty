@@ -292,12 +292,15 @@ contract BuybackBurnerTest is Test {
 
     // ── zero usdc ─────────────────────────────────────────────────────────────
 
-    // forwardBuyback returns 0 → early return; no swap, no state change, no revert.
+    // forwardBuyback returns 0 → early return; no swap, no MAD burned, no revert.
+    // CEI fix: cooldown is set BEFORE the external call, so even a zero-USDC run
+    // advances lastBuyback — repeated empty calls are spaced by the 7-day cooldown.
     function test_buyback_zeroDust() public {
         mockGenesis.setUsdcAmount(0);
         burner.buyback();
-        // lastBuyback must stay 0 — the early return skips the state update.
-        assertEq(burner.lastBuyback(), 0, "lastBuyback should not advance on zero-usdc early return");
+        assertEq(burner.lastBuyback(), block.timestamp, "cooldown must advance even on zero-USDC early return");
+        vm.expectRevert(bytes("Cooldown"));
+        burner.buyback();
     }
 
     // ── residual sweep ────────────────────────────────────────────────────────

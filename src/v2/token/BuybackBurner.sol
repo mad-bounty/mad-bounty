@@ -59,14 +59,13 @@ contract BuybackBurner {
 
     function buyback() external {
         require(block.timestamp >= lastBuyback + COOLDOWN, "Cooldown");
+        // CEI: lock cooldown before any external call so a zero-USDC run still sets the
+        // timer, preventing repeated empty calls, and so no reentry can bypass the guard.
+        lastBuyback = block.timestamp;
         IGenesisBurner(genesis).forwardBuyback();
         // Spend the whole balance (forwarded reserve + run() dust + any unfilled remainder): H-1, L-1.
         uint256 totalUsdc = IERC20(usdc).balanceOf(address(this));
         if (totalUsdc == 0) return;
-
-        // Lock cooldown before the swap (CEI). forwardBuyback cannot reenter because
-        // Genesis holds a transient reentrancy lock across that call.
-        lastBuyback = block.timestamp;
 
         IUniswapV3Pool pool_ = IUniswapV3Pool(IGenesisBurner(genesis).pool());
 
@@ -132,26 +131,4 @@ contract BuybackBurner {
         }
     }
 
-    /// @dev Quotes amountIn of USDC → MAD using the TWAP sqrt price.
-    ///      Direction depends on which token is token0 in the pool.
-    function _quote(
-        IUniswapV3Pool pool_,
-        uint160 sqrtPriceX96,
-        uint256 amountIn
-    ) internal view returns (uint256) {
-        uint256 s   = uint256(sqrtPriceX96);
-        uint256 Q96 = 1 << 96;
-
-        if (usdc == pool_.token0()) {
-            // USDC = token0, MAD = token1
-            // price (token1/token0) = s^2 / Q96^2
-            // amountOut = amountIn * s^2 / Q96^2 (two-step to avoid phantom overflow)
-            return FullMath.mulDiv(FullMath.mulDiv(amountIn, s, Q96), s, Q96);
-        } else {
-            // USDC = token1, MAD = token0
-            // price (token0/token1) = Q96^2 / s^2
-            // amountOut = amountIn * Q96^2 / s^2
-            return FullMath.mulDiv(FullMath.mulDiv(amountIn, Q96, s), Q96, s);
-        }
-    }
 }

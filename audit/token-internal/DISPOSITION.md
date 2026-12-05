@@ -35,6 +35,23 @@ listed below as accepted with its reason.
   Accepted.
 - **R3-I2 (checklist evidence fields).** Bookkeeping; filled as steps complete.
 
-## Open (none blocking after B6 merges)
+## Open (none blocking after R2 fixes)
 
 - External security review of `src/v2/token/` remains recommended before broadcast; declined by Stephen 12-04.
+
+---
+
+## R2 — Second review (12-05, Slither + manual read + 63-test regression)
+
+### Fixed
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| R2-B1 | `BuybackBurner.lastBuyback` written after `forwardBuyback()` — zero-USDC early return left cooldown unset, allowing repeated empty calls | Med-Low | Move `lastBuyback = block.timestamp` to before the external call (CEI). Test updated to assert cooldown advances on zero-USDC path and that an immediate retry reverts. |
+| R2-B2 | `BuybackBurner._quote()` dead code — no internal or external caller | Low | Deleted. |
+
+### Slither result after fixes
+40 findings (down from 42). All remaining items are false positives or informational — full triage in the R2 review message. No Critical, High, or Medium items remain.
+
+### Test result after fixes
+63/63 token-suite tests pass. 378/378 non-fork tests pass. Base-fork suite (33 tests) not run: mainnet.base.org returned HTTP 405 at review time (the same suite passed at commit e1fd07e). Rerun against a Base fork before broadcast.
