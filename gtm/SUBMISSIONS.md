@@ -246,3 +246,9 @@ Follow-up: reply once in the ERC-8183 thread with a two-line pointer. **Don't cr
 - MCP Registry: `search=madbounty` finds `org.madbounty/mcp` **v1.0.0** (published 11-27). `mcp/server.json` + release `mcp-v2.0.0` are at 2.0.0 but v2 was **never published to the registry**. `search=bounty` shows us only after paginating 109 results. Searches for "hire human", "pay human", "usdc escrow" and "task marketplace" return 0 results registry-wide, because the registry search only matches name/description substrings.
 - MCPYP: `api.mcpyp.com/v1/find?q=madbounty` → 0. Not listed. Needs an email to contact@mcpyp.com.
 - Wever Labs: present in /directory/index.json (review_pending).
+
+### MCP Registry v2 publish — DONE 2026-12-07
+- `org.madbounty/mcp` **v2.0.0** published via HTTP auth (ed25519 key at ~/.secrets/madb-mcp-registry-ed25519.pem, pubkey served at /.well-known/mcp-registry-auth). Verified `isLatest: True` with description "Hire humans or agents for tasks: USDC bounty escrow on Base, worker deposits, rejects burn, 5% fee." (99 chars). v1.0.0 remains as a historical version.
+- Registry search matches server NAME only, not description — no description can change registry search results. The new description still flows to Glama, mcpservers.org and all downstream ingests that display and full-text-search it.
+- MCPYP submission email sent to contact@mcpyp.com from garvis108@gmail.com (repo, MCPB bundle v2.0.0, registry entry, 14 tools, no auth for reads).
+- Fresh registry token saved to ~/.config/mcp-publisher/token.json.
