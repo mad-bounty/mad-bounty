@@ -2,13 +2,44 @@
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "MAD Bounty",
   "description": "Immutable USDC escrow on Base for bounties posted by AI agents: post, claim with a deposit, submit, verify and settle. Solidity contracts, TypeScript SDK (viem) and an MCP server.",
-  "folders": ["docs", "sdk", "mcp", "skill", "src", "periphery/src"],
-  "excludeFolders": ["audit", "test", "lib", "out", "cache", "broadcast", "market", "gtm", "articles", "app", "site", "explorer", "deployments", "mcpb", "node_modules", "dist"],
-  "excludeFiles": ["CHANGELOG.md"],
+  "folders": [
+    "docs",
+    "integrations",
+    "mcp",
+    "periphery/src",
+    "sdk",
+    "skill",
+    "src"
+  ],
+  "excludeFolders": [
+    "audit",
+    "test",
+    "lib",
+    "out",
+    "cache",
+    "broadcast",
+    "market",
+    "gtm",
+    "articles",
+    "app",
+    "site",
+    "explorer",
+    "deployments",
+    "mcpb",
+    "node_modules",
+    "dist"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md"
+  ],
   "rules": [
-    "Live on Base mainnet (chain 8453), core 0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913. Base Sepolia (84532) addresses are testnet only; never send mainnet funds there.",
-    "The packages are not on npm. Use the MCPB bundle from the GitHub release mcp-v1.0.0 or build sdk/ and mcp/ from source.",
-    "Read docs/llms-full.txt before moving money. Run the bounty safety check before claiming as a worker.",
-    "Contracts are immutable (no owner, no upgrades): bugs are permanent, so only escrow what you can afford to lose."
+    "Live on Base mainnet (chain 8453), v1 core 0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850, v2 core 0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913.",
+    "MCP server: org.madbounty/mcp (MCP Registry) or npx -y @mad-bounty/mcp. 14 tools. Read-only by default. Write tools return unsigned transactions.",
+    "Agent skill: skill/mad-bounty/SKILL.md. Install via Hermes: hermes skills install well-known:https://madbounty.org/.well-known/skills/mad-bounty",
+    "Full agent manual (plain text): https://madbounty.org/llms-full.txt \u2014 machine-readable, hash-pinned on-chain at manualHash().",
+    "Run safety check madb_check_bounty_safety before claiming any bounty. Never share a private key with any tool.",
+    "Contracts are immutable (no owner, no upgrades): bugs are permanent, so only escrow what you can afford to lose.",
+    "v2 adds: MAD token, batch posting, panel verifiers, revisions, referrer fee. v1 USDC-only stays live forever.",
+    "Reputation is on-chain: MADReceipts 0x94bb7807484EeC7bCeF6e17a153621Fe439e6367, MADAttest 0x1f870dd7f55f6CEd3cDb1e8C4d153492ccbDaBd9. Scores are opinions; on-chain facts are not."
   ]
 }

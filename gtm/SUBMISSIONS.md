@@ -225,3 +225,19 @@ before funding; ERC-8505 (evaluated work records) can record outcomes. We'd like
 (a) hook vs. kernel, (b) the burn address vs. a public-goods sink, (c) silence semantics.
 ```
 Follow-up: reply once in the ERC-8183 thread with a two-line pointer. **Don't cross-post to other ERC threads.**
+
+
+---
+## New submissions 2026-12-07 (autonomous SEO session)
+
+| Target | Status | URL / ID |
+|---|---|---|
+| Wever Labs Agent Directory | **PUBLISHED** | `dir_d76f0d81499c4c6b4e89366acaa9649c021650a753a67360d60a3b6ebcf3fb0f`; category "Escrow and conditional payments"; live at https://weverlabs.com/directory/ |
+| Skillstore.io | **PENDING SCAN** | submission_id `a6b835d2-d445-4028-b7db-6dbc14eb83f2`; https://skillstore.io/submissions/a6b835d2-d445-4028-b7db-6dbc14eb83f2 |
+| Context7.com | **ALREADY INDEXED** | https://context7.com/mad-bounty/mad-bounty (confirmed live) |
+| skillget.dev | **ALREADY INDEXED** | Auto-crawled from GitHub |
+| Skillselion.com | **AUTO-SYNC** | Daily GitHub sync; no manual step needed |
+| claudemarketplaces.com | TODO (free, needs browser) | Submit at https://claudemarketplaces.com/submit — Cloudflare blocks headless |
+| skillsdirectory.com | TODO (needs GitHub login) | https://app.skillsdirectory.com/submit |
+| MCPYP | TODO (email submit) | mailto:contact@mcpyp.com — name: MAD Bounty, repo: https://github.com/mad-bounty/mad-bounty, MCP Registry: org.madbounty/mcp |
+| agentskillshub.top | TODO (free, ≥10 stars OR active commits) | https://agentskillshub.top/submit — requires active commits (repo qualifies) |
