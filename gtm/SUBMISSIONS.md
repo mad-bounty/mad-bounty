@@ -13,7 +13,7 @@ Values: core `0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850` (Base 8453), domain `m
 | 3b | mcpservers.org (feeds wong2/awesome-mcp-servers) | **DONE.** Approved 2026-11-30: https://mcpservers.org/servers/mad-bounty/mad-bounty (badge in README) |
 | 4 | skills.sh | **DONE.** `skills.sh.json` in the repo root; `npx skills add mad-bounty/mad-bounty` |
 | 4 | Claude Code plugin marketplace | **DONE.** `.claude-plugin/marketplace.json` in the repo |
-| 4 | ClawHub | TODO (manual, needs a GitHub login). Copy: `articles/clawhub-submission.md` |
+| 4 | ClawHub | **SUBMITTED 2026-12-07.** `mad-bounty@1.0.1` submitted via CLI (`~/.local/bin/clawhub skill publish --workdir ~/projects/mad-bounty skill/mad-bounty`); pending security scan before public listing. |
 | 4 | Hermes tap | **DONE.** `hermes skills install well-known:https://madbounty.org/.well-known/skills/mad-bounty` confirmed install (2026-12-07) |
 | 5 | ERC-8004 registration | File live at `/.well-known/agent-registration.json` (`registrations: []`). On-chain `register()` TODO, from the long-lived agent wallet |
 | 6 | Anthropic directory | TODO |
