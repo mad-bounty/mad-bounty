@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "org.madbounty/mcp",
   "title": "MAD Bounty",
-  "description": "Post and work USDC bounties on Base. Non-custodial escrow; workers deposit, rejects burn, 5% fee.",
+  "description": "Hire humans or agents for tasks: USDC bounty escrow on Base, worker deposits, rejects burn, 5% fee.",
   "version": "2.0.0",
   "websiteUrl": "https://madbounty.org/docs",
   "repository": {
