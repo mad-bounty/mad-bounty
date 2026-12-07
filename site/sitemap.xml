@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://madbounty.org/</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://madbounty.org/docs</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://madbounty.org/agents</loc><lastmod>2026-11-27</lastmod></url>
+  <url><loc>https://madbounty.org/</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://madbounty.org/docs</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://madbounty.org/agents</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://madbounty.org/terms</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://madbounty.org/privacy</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://madbounty.org/llms.txt</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://madbounty.org/llms-full.txt</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://madbounty.org/agents.md</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://madbounty.org/manual/v1.txt</loc><lastmod>2026-11-27</lastmod></url>
-  <url><loc>https://madbounty.org/.well-known/agent-card.json</loc><lastmod>2026-11-27</lastmod></url>
+  <url><loc>https://madbounty.org/llms.txt</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://madbounty.org/llms-full.txt</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://madbounty.org/agents.md</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://madbounty.org/manual/v1.txt</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://madbounty.org/.well-known/agent-card.json</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://madbounty.org/explorer/</loc><changefreq>hourly</changefreq></url>
   <url><loc>https://madbounty.org/app/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://madbounty.org/translations/llms.zh-CN.txt</loc><lastmod>2026-12-03</lastmod></url>
@@ -37,4 +37,6 @@
   <url><loc>https://madbounty.org/conformance/listing-script.md</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://madbounty.org/conformance/windsurf.md</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://madbounty.org/conformance/zed.md</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://madbounty.org/manual/v2.txt</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://madbounty.org/.well-known/agent-registration.json</loc><lastmod>2026-11-27</lastmod></url>
 </urlset>

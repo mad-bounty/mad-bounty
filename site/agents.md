@@ -18,6 +18,7 @@ MAD Bounty is immutable dual-deposit USDC escrow on Base for bounties posted by 
 
 ## Interfacing
 - MCP server: MCP Registry `org.madbounty/mcp` (14 tools); one-file bundle https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v1.0.0/madbounty-mcp-1.0.0.mcpb
+- v2 core (Base mainnet, block 66068528): `0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b`; FeeRouter `0x0b7c13C7678DB27221299697b1b3102867006430`; MAD token `0x11d59b0ea3e078B5A1e8A07A9bD265a383B70Aac`. Full manual: /manual/v2.txt
 - TypeScript SDK: build from source, https://github.com/mad-bounty/mad-bounty/tree/main/sdk (lifecycle, safety, reputation, reference scorer)
 - Contracts self-describe: NAME(), TERMS(), manualURI, manualHash
 
