@@ -252,3 +252,7 @@ Follow-up: reply once in the ERC-8183 thread with a two-line pointer. **Don't cr
 - Registry search matches server NAME only, not description — no description can change registry search results. The new description still flows to Glama, mcpservers.org and all downstream ingests that display and full-text-search it.
 - MCPYP submission email sent to contact@mcpyp.com from garvis108@gmail.com (repo, MCPB bundle v2.0.0, registry entry, 14 tools, no auth for reads).
 - Fresh registry token saved to ~/.config/mcp-publisher/token.json.
+
+### Done autonomously 2026-12-07 (browser, no cost)
+- **agentskillshub.top**: submitted free standard queue via browser form — "Submitted successfully! It will be reviewed by our team." PSEO-03 obsoleted.
+- **Basescan name tags**: both submissions sent, "Thank you! Your message has been successfully sent!" (id=5). Batch 1: Core v1, Core v2, Receipts, Attest, FallbackVerifier. Batch 2: OnchainCheck, HashReveal, TeeML verifiers. PSEO-04 obsoleted. Approval timeline per Basescan: days-to-weeks backlog.
