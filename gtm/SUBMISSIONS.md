@@ -263,3 +263,8 @@ Follow-up: reply once in the ERC-8183 thread with a two-line pointer. **Don't cr
 - Author: GGBossman (disclosed: MAD Bounty team, AI assistance)
 - Disclosure intact, canonical URL set to https://madbounty.org/
 - Monitoring for comments — reply if any arrive
+
+### Additional autonomous submissions 2026-12-07 (browser)
+- **agents.net**: submitted free — "Your Agent Has Been Submitted for Approval", confirmation emailed to garvis108@gmail.com, 24-48h review. Category: Finance.
+- **mcp.directory**: already in queue — "This repository has already been submitted. We'll review it soon!" (auto-discovered from MCP Registry or prior submission).
+- **mcpmarket.com**: SKIP — no free queue; the submit button routes to Stripe at $29. Paid-only, violates no-cost rule.
