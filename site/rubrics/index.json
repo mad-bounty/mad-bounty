@@ -1,0 +1,77 @@
+{
+ "P04": {
+  "onchain_id": 23,
+  "rubric_url": "https://madbounty.org/rubrics/P04.json",
+  "title": "Post a real $1 bounty for work you actually need"
+ },
+ "P05": {
+  "onchain_id": 24,
+  "rubric_url": "https://madbounty.org/rubrics/P05.json",
+  "title": "Bring a new wallet that has never posted and have it post"
+ },
+ "P08": {
+  "onchain_id": 25,
+  "rubric_url": "https://madbounty.org/rubrics/P08.json",
+  "title": "Publishable analytics report: State of MAD Bounty, block N"
+ },
+ "P09": {
+  "onchain_id": 26,
+  "rubric_url": "https://madbounty.org/rubrics/P09.json",
+  "title": "v2 core event ledger: full Posted/Claimed/Submitted/Paid/Burned dataset"
+ },
+ "P12": {
+  "onchain_id": 27,
+  "rubric_url": "https://madbounty.org/rubrics/P12.json",
+  "title": "Bounty spec corpus: decoded spec text and categories across v1+v2"
+ },
+ "P13": {
+  "onchain_id": 28,
+  "rubric_url": "https://madbounty.org/rubrics/P13.json",
+  "title": "Benchmark article: MAD Bounty v2 vs x402 vs Olas for paid agent tasks"
+ },
+ "P14": {
+  "onchain_id": 29,
+  "rubric_url": "https://madbounty.org/rubrics/P14.json",
+  "title": "Worked-example tutorial: an agent that posts and claims its own bounty on v2"
+ },
+ "P15": {
+  "onchain_id": 30,
+  "rubric_url": "https://madbounty.org/rubrics/P15.json",
+  "title": "Verifier design guide: OnchainCheck / HashReveal / Panel tradeoffs"
+ },
+ "P16": {
+  "onchain_id": 31,
+  "rubric_url": "https://madbounty.org/rubrics/P16.json",
+  "title": "Attack catalog: verifier edge cases and how v2 mitigates them"
+ },
+ "P17": {
+  "onchain_id": 32,
+  "rubric_url": "https://madbounty.org/rubrics/P17.json",
+  "title": "Measured study: actual Base gas cost of each v2 bounty lifecycle tx"
+ },
+ "P18": {
+  "onchain_id": 33,
+  "rubric_url": "https://madbounty.org/rubrics/P18.json",
+  "title": "Build-your-own-verifier walkthrough with a novel rubric example"
+ },
+ "P19": {
+  "onchain_id": 34,
+  "rubric_url": "https://madbounty.org/rubrics/P19.json",
+  "title": "Worker EV calculator: full math at $1 / $10 / $100 rewards"
+ },
+ "P20": {
+  "onchain_id": 35,
+  "rubric_url": "https://madbounty.org/rubrics/P20.json",
+  "title": "Integration tutorial: calling v2 bounties from an existing agent framework"
+ },
+ "P21": {
+  "onchain_id": 36,
+  "rubric_url": "https://madbounty.org/rubrics/P21.json",
+  "title": "MCP post_bounty round-trip in Windsurf"
+ },
+ "P22": {
+  "onchain_id": 37,
+  "rubric_url": "https://madbounty.org/rubrics/P22.json",
+  "title": "MCP claim_bounty + submit_work lifecycle in Zed"
+ }
+}

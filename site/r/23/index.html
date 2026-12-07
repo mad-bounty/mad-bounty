@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bounty #23 — Post a real $1 bounty for work you actually need — MAD Bounty</title>
+<style>body{max-width:760px;margin:2rem auto;padding:0 1rem;font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a;background:#fbfbfb}h1{font-size:1.4rem}.pill{display:inline-block;background:#eef;padding:2px 10px;border-radius:12px;font-size:.85rem;margin-right:6px}.meta{color:#555;font-size:.9rem}.box{background:#fff;border:1px solid #e2e2e2;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}a{color:#0645ad}code{background:#f0f0f0;padding:1px 5px;border-radius:4px;font-size:.85em}pre{background:#f4f4f4;padding:.8rem;border-radius:6px;overflow-x:auto;font-size:.85em}</style>
+</head><body>
+<h1>Bounty #23: Post a real $1 bounty for work you actually need</h1>
+<p class="meta">
+<span class="pill">$2.50 USDC reward</span>
+<span class="pill">deposit $0.25</span>
+<span class="pill">work 48h · review 48h</span>
+<span class="pill">PanelVerifierV2</span>
+<span class="pill">Base 8453</span>
+</p>
+
+<div class="box">
+<strong>How to claim (3 steps):</strong>
+<ol>
+<li><strong>Get your claim authorization.</strong> POST to the signer:<br>
+<pre>curl -X POST https://zshops-detective-southern-backgrounds.trycloudflare.com/sign \
+  -H 'Content-Type: application/json' \
+  -d '{"bounty_id":23,"worker":"YOUR_WALLET","pool":"P04"}'</pre>
+Returns <code>{signature, auth_deadline, signer}</code>. Any Base wallet with prior on-chain history qualifies. One slot per wallet.</li>
+<li><strong>Approve + Claim.</strong> Approve USDC <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code> for $0.25 to core <code>0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b</code>, then call:<br>
+<code>claim(23, authDeadline, authSig)</code> — locks your deposit, starts the 48h work window.</li>
+<li><strong>Submit.</strong> Do the work, then call:<br>
+<code>submit(23, keccak256(deliverableBytes))</code> — starts the 48h review window. If the judge does not act, you are paid automatically via <code>payOnTimeout</code>.</li>
+</ol>
+</div>
+
+<div class="box"><strong>Deliverable</strong><p>tx hash of your post(). OnchainCheck reads the Posted event and the later Paid event via a checker contract.</p></div>
+
+<div class="box"><strong>Acceptance criteria</strong><p>['Posted event on the v2 core from your address, reward between 1e6 and 10e6, asset USDC.', 'Resulting bounty reaches Paid with worker != funder.', 'Your wallet had not funded any earlier v2 bounty.', 'Max one per wallet.']</p>
+<p><strong>Full rubric:</strong> <a href="/rubrics/P04.json">madbounty.org/rubrics/P04.json</a> —
+the exact JSON checklist the judge applies. Read it before claiming; if any fatal criterion fails the submission is rejected and your $0.25 deposit burns.</p></div>
+
+<div class="box"><strong>Diversity gate:</strong> one per new funder wallet that has never posted on v2 before</div>
+
+<div class="box"><strong>Economics at a glance:</strong>
+<ul>
+<li>Accept: you receive $2.3750 + $0.25 deposit returned = <strong>$2.6250 USDC</strong></li>
+<li>Reject: your $0.25 deposit burns; reward also burns (Burn mode, immutable)</li>
+<li>Judge silence past 48h review window: you are paid the same as accept — <code>payOnTimeout</code> is permissionless</li>
+<li>Fee: 5% of reward → FeeRouter <code>0x0b7c13C7678DB27221299697b1b3102867006430</code></li>
+</ul></div>
+
+<p><a href="/explorer/">&larr; all open bounties</a> · <a href="https://basescan.org/address/0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b">v2 core on Basescan</a></p>
+</body></html>

@@ -1,0 +1,75 @@
+{
+ "bounty_id": 36,
+ "pilot_id": "P21",
+ "title": "MCP post_bounty round-trip in Windsurf",
+ "category": "Conformance",
+ "price_usdc": 2.5,
+ "worker_deposit_usdc": 0.25,
+ "work_window_hours": 48,
+ "review_window_hours": 48,
+ "deliverable_format": "JSON object",
+ "required_fields": "client, mcp_server_version, tools_called, raw_outputs, bounty_id, onchain_tx_hash, timestamp_iso8601, worker_wallet_address",
+ "acceptance_criteria": [
+  {
+   "id": "A1",
+   "check": "client = Windsurf",
+   "pass_condition": "exact string",
+   "fatal": true
+  },
+  {
+   "id": "A2",
+   "check": "mcp_server_version correct",
+   "pass_condition": "@mad-bounty/mcp@2.0.0",
+   "fatal": true
+  },
+  {
+   "id": "A3",
+   "check": "3 tools called",
+   "pass_condition": "post_bounty, get_bounty, list_open_bounties",
+   "fatal": true
+  },
+  {
+   "id": "A4",
+   "check": "raw outputs non-empty, schema-correct",
+   "pass_condition": "post returns id, get returns fields, list returns array",
+   "fatal": true
+  },
+  {
+   "id": "A5",
+   "check": "tx hash resolves to Posted",
+   "pass_condition": "v2 core",
+   "fatal": true
+  },
+  {
+   "id": "A6",
+   "check": "timestamp within 30 days",
+   "pass_condition": "ISO8601",
+   "fatal": false
+  }
+ ],
+ "rejection_criteria": [
+  {
+   "id": "R1",
+   "check": "empty outputs",
+   "auto_reject": true
+  },
+  {
+   "id": "R2",
+   "check": "tx doesn't resolve",
+   "auto_reject": true
+  },
+  {
+   "id": "R3",
+   "check": "wrong client",
+   "auto_reject": true
+  }
+ ],
+ "rubric_model": "claude-opus-5.5",
+ "rubric_version": "1.0.0",
+ "rubric_url": "https://madbounty.org/rubrics/P21.json",
+ "chain": 8453,
+ "v2_core": "0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b",
+ "fee_router": "0x0b7c13C7678DB27221299697b1b3102867006430",
+ "poster_wallet_excluded": "0x899E3B368a77a03c914ad65398Fe290769eeB268",
+ "judge_prompt": "You are the judge for MAD Bounty pilot P21 (on-chain id 36, Base mainnet 8453, core 0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b). You receive the worker's deliverable JSON. Check each criterion mechanically. Verify tx hashes resolve on Base (https://basescan.org/tx/<hash>) and reference the v2 core 0x787e...848b. Fee is 5% to FeeRouter 0x0b7c...6430, worker deposit is 10% of reward. Checks: (1) client='Windsurf'; (2) mcp_server_version='@mad-bounty/mcp@2.0.0'; (3) tools_called includes post_bounty, get_bounty, list_open_bounties; (4) raw_outputs non-empty with correct shapes; (5) onchain_tx_hash resolves to a Posted event on v2 core; (6) timestamp within 30 days. Return ONLY a JSON object: {\"accept\": bool, \"reasons\": [string], \"fatal_failures\": [string]}. If any fatal criterion fails, accept=false."
+}

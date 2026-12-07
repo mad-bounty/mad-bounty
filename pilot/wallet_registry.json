@@ -1,0 +1,36 @@
+{
+ "_note": "MAD Bounty wallet registry \u2014 update whenever a wallet is created or used",
+ "wallets": {
+  "deployer-v2": {
+   "address": "0xe29bcf26f87912ebd9A98ed7cFc8eFEd513F153F",
+   "eth": 0.000735405004724566,
+   "usdc": 0.0,
+   "txs": 25,
+   "purpose": "v2 deploy + preStage. All txs are contract deployments \u2192 Genesis. No bounty posts.",
+   "key_on_disk": "unknown \u2014 not found under ~/.mad-bounty or ~/projects/mad-bounty; likely with Stephen",
+   "verdict": "KEEP but not for bounty posting",
+   "key": "with Stephen; not on this machine"
+  },
+  "pilot-poster": {
+   "address": "0x899E3B368a77a03c914ad65398Fe290769eeB268",
+   "eth": 0.0,
+   "usdc": 0.0,
+   "txs": 0,
+   "purpose": "New wallet for $50 bounty pilot. 0 txs, completely empty.",
+   "key_on_disk": "~/.mad-bounty/poster.json (Fernet-encrypted)",
+   "verdict": "USE for pilot \u2014 fresh, correct purpose"
+  },
+  "claim-signer": {
+   "address": "0xe56367955919b120FaCBe5dC94EE62D2D1764E88",
+   "eth": 0.0,
+   "usdc": 0.0,
+   "txs": 0,
+   "purpose": "claimAuthorizer EIP-712 Claim signer (never funds, only signs)",
+   "key_on_disk": "~/.mad-bounty/claims_signer.json (Fernet)",
+   "verdict": "ACTIVE \u2014 set as claimAuthorizer on all pilot posts"
+  }
+ },
+ "contracts": {
+  "MADFactChecker": "0xacb54172d1eddc0b03e935b66d32691bfe0550ef"
+ }
+}

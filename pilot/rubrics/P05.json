@@ -1,0 +1,63 @@
+{
+ "bounty_id": 24,
+ "pilot_id": "P05",
+ "title": "Bring a new wallet that has never posted and have it post",
+ "category": "Economic",
+ "price_usdc": 2.5,
+ "worker_deposit_usdc": 0.25,
+ "work_window_hours": 48,
+ "review_window_hours": 48,
+ "deliverable_format": "JSON object",
+ "required_fields": "bounty_tx_hash, bounty_id, wallet_first_post_proof, settled_tx_hash",
+ "acceptance_criteria": [
+  {
+   "id": "A1",
+   "check": "bounty_tx_hash resolves to Posted event",
+   "pass_condition": "tx exists on core",
+   "fatal": true
+  },
+  {
+   "id": "A2",
+   "check": "posting wallet had ZERO prior v2 Posted events",
+   "pass_condition": "no earlier Posted event from this address before this tx",
+   "fatal": true
+  },
+  {
+   "id": "A3",
+   "check": "reward >= $1",
+   "pass_condition": "Posted.reward >= 1e6",
+   "fatal": true
+  },
+  {
+   "id": "A4",
+   "check": "bounty reached Paid with worker != poster",
+   "pass_condition": "Paid event present",
+   "fatal": true
+  }
+ ],
+ "rejection_criteria": [
+  {
+   "id": "R1",
+   "check": "wallet had prior posts",
+   "auto_reject": true
+  },
+  {
+   "id": "R2",
+   "check": "faked hashes",
+   "auto_reject": true
+  },
+  {
+   "id": "R3",
+   "check": "unpaid bounty",
+   "auto_reject": true
+  }
+ ],
+ "rubric_model": "claude-opus-5.5",
+ "rubric_version": "1.0.0",
+ "rubric_url": "https://madbounty.org/rubrics/P05.json",
+ "chain": 8453,
+ "v2_core": "0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b",
+ "fee_router": "0x0b7c13C7678DB27221299697b1b3102867006430",
+ "poster_wallet_excluded": "0x899E3B368a77a03c914ad65398Fe290769eeB268",
+ "judge_prompt": "You are the judge for MAD Bounty pilot P05 (on-chain id 24, Base mainnet 8453, core 0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b). You receive the worker's deliverable JSON. Check each criterion mechanically. Verify tx hashes resolve on Base (https://basescan.org/tx/<hash>) and reference the v2 core 0x787e...848b. Fee is 5% to FeeRouter 0x0b7c...6430, worker deposit is 10% of reward. Checks: (1) bounty_tx_hash resolves to a Posted event; (2) the posting address has NO earlier Posted event on v2 core (check event history); (3) reward>=1e6; (4) the bounty reached Paid. A prior-post wallet is a fatal reject. Return ONLY a JSON object: {\"accept\": bool, \"reasons\": [string], \"fatal_failures\": [string]}. If any fatal criterion fails, accept=false."
+}

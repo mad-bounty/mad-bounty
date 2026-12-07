@@ -1,0 +1,75 @@
+{
+ "bounty_id": 37,
+ "pilot_id": "P22",
+ "title": "MCP claim_bounty + submit_work lifecycle in Zed",
+ "category": "Conformance",
+ "price_usdc": 2.5,
+ "worker_deposit_usdc": 0.25,
+ "work_window_hours": 48,
+ "review_window_hours": 48,
+ "deliverable_format": "JSON object",
+ "required_fields": "client, tools_called, raw_outputs, deposit_tx_hash, accept_tx_hash, fee_router_credit_evidence, timestamp_iso8601, worker_wallet_address",
+ "acceptance_criteria": [
+  {
+   "id": "A1",
+   "check": "client = Zed",
+   "pass_condition": "exact string",
+   "fatal": true
+  },
+  {
+   "id": "A2",
+   "check": "3 tools called",
+   "pass_condition": "claim_bounty, submit_work, get_bounty",
+   "fatal": true
+  },
+  {
+   "id": "A3",
+   "check": "deposit tx resolves to Claimed",
+   "pass_condition": "deposit = 10% of reward",
+   "fatal": true
+  },
+  {
+   "id": "A4",
+   "check": "accept tx resolves to Paid",
+   "pass_condition": "Paid event",
+   "fatal": true
+  },
+  {
+   "id": "A5",
+   "check": "fee evidence shows 5% to router",
+   "pass_condition": "FeeRouted event or reserve delta",
+   "fatal": true
+  },
+  {
+   "id": "A6",
+   "check": "timestamp within 30 days",
+   "pass_condition": "ISO8601",
+   "fatal": false
+  }
+ ],
+ "rejection_criteria": [
+  {
+   "id": "R1",
+   "check": "missing tx hashes",
+   "auto_reject": true
+  },
+  {
+   "id": "R2",
+   "check": "wrong client",
+   "auto_reject": true
+  },
+  {
+   "id": "R3",
+   "check": "fee not credited",
+   "auto_reject": true
+  }
+ ],
+ "rubric_model": "claude-opus-5.5",
+ "rubric_version": "1.0.0",
+ "rubric_url": "https://madbounty.org/rubrics/P22.json",
+ "chain": 8453,
+ "v2_core": "0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b",
+ "fee_router": "0x0b7c13C7678DB27221299697b1b3102867006430",
+ "poster_wallet_excluded": "0x899E3B368a77a03c914ad65398Fe290769eeB268",
+ "judge_prompt": "You are the judge for MAD Bounty pilot P22 (on-chain id 37, Base mainnet 8453, core 0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b). You receive the worker's deliverable JSON. Check each criterion mechanically. Verify tx hashes resolve on Base (https://basescan.org/tx/<hash>) and reference the v2 core 0x787e...848b. Fee is 5% to FeeRouter 0x0b7c...6430, worker deposit is 10% of reward. Checks: (1) client='Zed'; (2) tools_called includes claim_bounty, submit_work, get_bounty; (3) deposit_tx_hash resolves to a Claimed event with deposit=10% of reward; (4) accept_tx_hash resolves to a Paid event; (5) fee_router_credit_evidence shows 5% of reward credited to 0x0b7c13C7678DB27221299697b1b3102867006430. Return ONLY a JSON object: {\"accept\": bool, \"reasons\": [string], \"fatal_failures\": [string]}. If any fatal criterion fails, accept=false."
+}

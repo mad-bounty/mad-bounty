@@ -1,0 +1,75 @@
+{
+ "bounty_id": 32,
+ "pilot_id": "P17",
+ "title": "Measured study: actual Base gas cost of each v2 bounty lifecycle tx",
+ "category": "Content",
+ "price_usdc": 2.5,
+ "worker_deposit_usdc": 0.25,
+ "work_window_hours": 48,
+ "review_window_hours": 48,
+ "deliverable_format": "JSON object",
+ "required_fields": "article_url, word_count, transactions_measured, gas_data, block_height, eth_price_usd",
+ "acceptance_criteria": [
+  {
+   "id": "A1",
+   "check": "article live",
+   "pass_condition": "200",
+   "fatal": true
+  },
+  {
+   "id": "A2",
+   "check": "all 5 lifecycle steps measured",
+   "pass_condition": "post, approve, claim, submit, settle",
+   "fatal": true
+  },
+  {
+   "id": "A3",
+   "check": "gasUsed values real",
+   "pass_condition": "non-zero, non-round numbers",
+   "fatal": true
+  },
+  {
+   "id": "A4",
+   "check": "tx hashes resolve",
+   "pass_condition": "transactions_measured entries on Basescan",
+   "fatal": true
+  },
+  {
+   "id": "A5",
+   "check": "cost math plausible",
+   "pass_condition": "gasUsed \u00d7 price \u00d7 ETH within 20%",
+   "fatal": false
+  },
+  {
+   "id": "A6",
+   "check": "AI disclosed",
+   "pass_condition": "statement",
+   "fatal": true
+  }
+ ],
+ "rejection_criteria": [
+  {
+   "id": "R1",
+   "check": "round/fake gas numbers",
+   "auto_reject": true
+  },
+  {
+   "id": "R2",
+   "check": "missing lifecycle steps",
+   "auto_reject": true
+  },
+  {
+   "id": "R3",
+   "check": "no tx hashes",
+   "auto_reject": true
+  }
+ ],
+ "rubric_model": "claude-opus-5.5",
+ "rubric_version": "1.0.0",
+ "rubric_url": "https://madbounty.org/rubrics/P17.json",
+ "chain": 8453,
+ "v2_core": "0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b",
+ "fee_router": "0x0b7c13C7678DB27221299697b1b3102867006430",
+ "poster_wallet_excluded": "0x899E3B368a77a03c914ad65398Fe290769eeB268",
+ "judge_prompt": "You are the judge for MAD Bounty pilot P17 (on-chain id 32, Base mainnet 8453, core 0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b). You receive the worker's deliverable JSON. Check each criterion mechanically. Verify tx hashes resolve on Base (https://basescan.org/tx/<hash>) and reference the v2 core 0x787e...848b. Fee is 5% to FeeRouter 0x0b7c...6430, worker deposit is 10% of reward. Checks: (1) article_url 200; (2) gas_data covers post, approve, claim, submit, settle; (3) each gasUsed is a real non-round integer; (4) transactions_measured entries resolve on Basescan; (5) cost_usd = gasUsed*gasPrice*eth_price within 20%; (6) ai_disclosed=true. Return ONLY a JSON object: {\"accept\": bool, \"reasons\": [string], \"fatal_failures\": [string]}. If any fatal criterion fails, accept=false."
+}

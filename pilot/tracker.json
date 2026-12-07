@@ -1,0 +1,350 @@
+{
+ "pilot": {
+  "started": "2026-12-06",
+  "budget_usdc": 50.0,
+  "pool_posted_usdc": 37.5,
+  "poster_wallet": "0x899E3B368a77a03c914ad65398Fe290769eeB268",
+  "core": "0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b",
+  "router": "0x0b7c13C7678DB27221299697b1b3102867006430",
+  "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "v1_attempt": {
+   "note": "22 bounties posted then cancelled \u2014 OnchainCheck/HashReveal configs unsatisfiable, workWindow too short",
+   "cancelled_ids": "1-22"
+  },
+  "last_scanned_block": 67226499,
+  "last_scan_time": "2026-12-07 09:27:55 UTC"
+ },
+ "bounties": {
+  "P04": {
+   "title": "Post a real $1 bounty for work you actually need",
+   "category": "Economic",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0x4aa8ec6ffe1ed818b085bf5d88e66cc4ee25715338ec0469e3984fbdc7825b2d",
+   "onchain_id": 23,
+   "state": "Open",
+   "posted_at": 66918750,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    1.0,
+    2.5
+   ]
+  },
+  "P05": {
+   "title": "Bring a new wallet that has never posted and have it post",
+   "category": "Economic",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0xc82ed358e52b165fadc513fcb06673cac757439c0edf1f97bdd24b9320a5b7cd",
+   "onchain_id": 24,
+   "state": "Open",
+   "posted_at": 66918759,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    1.0,
+    2.5
+   ]
+  },
+  "P08": {
+   "title": "Publishable analytics report: State of MAD Bounty, block N",
+   "category": "Data",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0x863a13d24419c8b32eadfa148fbd73b193e45556f6c236546c39d3cc121c2495",
+   "onchain_id": 25,
+   "state": "Open",
+   "posted_at": 66918768,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    1.0,
+    2.5
+   ]
+  },
+  "P09": {
+   "title": "v2 core event ledger: full Posted/Claimed/Submitted/Paid/Burned dataset",
+   "category": "Data",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0xfab0cabaa7754ddd2fe953b139049eec24518cdfaeffd806ea6388c6f8da2017",
+   "onchain_id": 26,
+   "state": "Open",
+   "posted_at": 66918776,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    1.0,
+    2.5
+   ]
+  },
+  "P12": {
+   "title": "Bounty spec corpus: decoded spec text and categories across v1+v2",
+   "category": "Data",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0x1b4e08ffd38861258656a62c31e0c848accdcbc2ec387dcbc25b13ddcbf60bb8",
+   "onchain_id": 27,
+   "state": "Open",
+   "posted_at": 66918784,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    1.0,
+    2.5
+   ]
+  },
+  "P13": {
+   "title": "Benchmark article: MAD Bounty v2 vs x402 vs Olas for paid agent tasks",
+   "category": "AI SEO",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0x8946fbb94cbbb5ef31c69fceb6c07e36635440a7bb5746ee5576b27d10bf0216",
+   "onchain_id": 28,
+   "state": "Open",
+   "posted_at": 66918795,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    2.5,
+    2.5
+   ]
+  },
+  "P14": {
+   "title": "Worked-example tutorial: an agent that posts and claims its own bounty",
+   "category": "AI SEO",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0x38e51207a5e0b5b6a47a8b3e0c25923f27c1f869bc841515e07482c3a8b9dde1",
+   "onchain_id": 29,
+   "state": "Open",
+   "posted_at": 66918803,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    2.5,
+    2.5
+   ]
+  },
+  "P15": {
+   "title": "Verifier design guide: OnchainCheck / HashReveal / Panel tradeoffs",
+   "category": "Content",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0x8621d3e05556450e29691f7ec65388c4764b181c395cbe6ba66c7771908fe25a",
+   "onchain_id": 30,
+   "state": "Open",
+   "posted_at": 66918812,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    2.5,
+    2.5
+   ]
+  },
+  "P16": {
+   "title": "Attack catalog: verifier edge cases and how v2 mitigates them",
+   "category": "Content",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0x4e87cca6b957a6669175e10bdce9ddf870c0629b7e99ea3fa9054a1c40bb08a7",
+   "onchain_id": 31,
+   "state": "Open",
+   "posted_at": 66918821,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    2.5,
+    2.5
+   ]
+  },
+  "P17": {
+   "title": "Measured study: actual Base gas cost of each v2 bounty lifecycle tx",
+   "category": "Content",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0x7672a2d5cb7931863477d8daa3b3102ea747f1fc8d017f92d122b627595ed649",
+   "onchain_id": 32,
+   "state": "Open",
+   "posted_at": 66918832,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    2.5,
+    2.5
+   ]
+  },
+  "P18": {
+   "title": "Build-your-own-verifier walkthrough with a novel rubric example",
+   "category": "Content",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0x10c87b77d279391e11a8d4c3593ea59caa60c4200eec124dd4b163197cad2858",
+   "onchain_id": 33,
+   "state": "Open",
+   "posted_at": 66918842,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    2.5,
+    2.5
+   ]
+  },
+  "P19": {
+   "title": "Worker EV calculator: full math at $1 / $10 / $100 rewards",
+   "category": "Content",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0x5b328d349bc01facc5873daf0e42c2963a4cac10aee914bedf2dc1139c5548af",
+   "onchain_id": 34,
+   "state": "Open",
+   "posted_at": 66918852,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    2.5,
+    2.5
+   ]
+  },
+  "P20": {
+   "title": "Integration tutorial: calling v2 bounties from an existing agent framework",
+   "category": "Content",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0xcbd8fdd9d19471431e181feb9c4212094ede301e2a7a4dfdd17b8bf9015782d3",
+   "onchain_id": 35,
+   "state": "Open",
+   "posted_at": null,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    2.5,
+    2.5
+   ]
+  },
+  "P21": {
+   "title": "MCP post_bounty round-trip in Windsurf",
+   "category": "Conformance",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0xa80dc13e29ac5455a0c4836141fa782cee3f62c7448d7c36dcb49d3d82fdc854",
+   "onchain_id": 36,
+   "state": "Open",
+   "posted_at": 66918881,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    2.5,
+    2.5
+   ]
+  },
+  "P22": {
+   "title": "MCP claim_bounty + submit_work lifecycle in Zed",
+   "category": "Conformance",
+   "verifier": "Panel",
+   "price": 2.5,
+   "specHash": "0xb6b8f612271b47bd506dc541325fd162306ce72ed3ef52fc4b2fc3ea619ecdc9",
+   "onchain_id": 37,
+   "state": "Open",
+   "posted_at": 66918906,
+   "claimed_at": null,
+   "submitted_at": null,
+   "settled_at": null,
+   "time_to_first_claim_s": null,
+   "worker": null,
+   "outcome": null,
+   "sweep": 1,
+   "price_history": [
+    2.5,
+    2.5
+   ]
+  }
+ },
+ "sweeps": [
+  {
+   "n": 1,
+   "started": "2026-12-06",
+   "pool": 37.5,
+   "notes": "all-Panel re-post, $2.50 floor, workWindow 48h"
+  }
+ ],
+ "metrics": {
+  "claims_by_cat": {},
+  "median_ttr_by_cat": {},
+  "rejects": 0,
+  "burns": 0,
+  "total_claimed": 0,
+  "total_settled": 0
+ }
+}
