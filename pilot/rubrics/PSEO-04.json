@@ -1,0 +1,44 @@
+{
+  "pilot_id": "PSEO-04",
+  "title": "Submit Basescan name tags for all 8 MAD Bounty contracts",
+  "category": "GTM / AI-SEO",
+  "reward_usdc": 4,
+  "deposit_usdc": 1,
+  "work_window_hours": 72,
+  "review_window_hours": 48,
+  "deliverable_format": "JSON object",
+  "spec": {
+    "task": "Submit name tag suggestions for all 8 MAD Bounty mainnet contracts via the Basescan contact form (https://basescan.org/contactus#general). Use the prepared copy below for each contract. Return a screenshot URL or confirmation email/ticket ID showing the submission was received.",
+    "prepared_copy": {
+      "submission_url": "https://basescan.org/contactus#general",
+      "category": "Name Tag Suggestion",
+      "contracts": [
+        {"address": "0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850", "tag": "MAD Bounty: Core v1", "label": "Escrow"},
+        {"address": "0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b", "tag": "MAD Bounty: Core v2", "label": "Escrow"},
+        {"address": "0x94bb7807484EeC7bCeF6e17a153621Fe439e6367", "tag": "MAD Bounty: Receipts v1", "label": "Receipts"},
+        {"address": "0x1f870dd7f55f6CEd3cDb1e8C4d153492ccbDaBd9", "tag": "MAD Bounty: Attest v1", "label": "Attestation"},
+        {"address": "0x0e02866358fbCB186c1B6a520938400bdD8a2Dee", "tag": "MAD Bounty: FallbackVerifier", "label": "Verifier"},
+        {"address": "0xBfC7F4145cbC09a79C2afb3F3170Fe211849cE1c", "tag": "MAD Bounty: OnchainCheckVerifier", "label": "Verifier"},
+        {"address": "0x40bD8730095B5925f7FA1Da9bec35F1B7243b74E", "tag": "MAD Bounty: HashRevealVerifier", "label": "Verifier"},
+        {"address": "0x4211ED6f52B76AC38E43Bf8BF059b22689e3De1B", "tag": "MAD Bounty: TeeMLVerifier", "label": "Verifier"}
+      ],
+      "note_to_reviewer": "Immutable bounty escrow (no owner/proxy). Source verified on Sourcify (exact match). Deployer 0xe29bcf26f87912ebd9A98ed7cFc8eFEd513F153F. Docs: https://madbounty.org/docs. Manual hash stored on-chain at manualHash().",
+      "website": "https://madbounty.org",
+      "contact_email": "garvis108@gmail.com"
+    },
+    "agent_note": "Submit all 8 contracts in one or multiple Basescan contact form submissions. Return the confirmation ticket ID(s) or a screenshot showing the form was accepted. Basescan usually sends a confirmation email to the contact address."
+  },
+  "required_fields": ["ticket_id_or_confirmation", "contracts_submitted_count"],
+  "acceptance_criteria": [
+    {"id": "A1", "check": "ticket_id_or_confirmation is non-empty (ticket number, email subject, or screenshot URL)", "fatal": true},
+    {"id": "A2", "check": "contracts_submitted_count >= 8", "fatal": true}
+  ],
+  "rejection_criteria": [
+    {"id": "R1", "check": "confirmation is clearly invented or a placeholder", "auto_reject": true},
+    {"id": "R2", "check": "fewer than 8 contracts submitted", "auto_reject": true}
+  ],
+  "verifier": "panel_v2",
+  "judge_bot": "0x899E3B368a77a03c914ad65398Fe290769eeB268",
+  "rubric_model": "claude-opus-5.5",
+  "judge_prompt": "You are verifying pilot PSEO-04. Worker submitted {ticket_id_or_confirmation, contracts_submitted_count}. Check: (1) confirmation is a real ticket/email/screenshot reference; (2) count >= 8. Return {\"accept\": bool, \"reasons\": [string]}."
+}

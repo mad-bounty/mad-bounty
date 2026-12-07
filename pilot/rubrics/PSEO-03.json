@@ -1,0 +1,33 @@
+{
+  "pilot_id": "PSEO-03",
+  "title": "List MAD Bounty on agentskillshub.top",
+  "category": "GTM / AI-SEO",
+  "reward_usdc": 3,
+  "deposit_usdc": 1,
+  "work_window_hours": 72,
+  "review_window_hours": 48,
+  "deliverable_format": "JSON object",
+  "spec": {
+    "task": "Submit the MAD Bounty repo to agentskillshub.top using the free standard queue at https://agentskillshub.top/submit. Return the submission confirmation URL or ID.",
+    "prepared_copy": {
+      "submit_url": "https://agentskillshub.top/submit",
+      "github_url": "https://github.com/mad-bounty/mad-bounty",
+      "note": "Free standard queue — do NOT select the $19 Fast-Track option. The repo qualifies because it has active recent commits."
+    },
+    "agent_note": "Submit the GitHub URL in the free standard queue form. The form returns a confirmation or queued status. Return that as confirmation_url or confirmation_id."
+  },
+  "required_fields": ["confirmation_url_or_id", "submission_status"],
+  "acceptance_criteria": [
+    {"id": "A1", "check": "confirmation_url_or_id is non-empty and references mad-bounty or the submission", "fatal": true},
+    {"id": "A2", "check": "submission_status is 'queued', 'pending', or 'submitted'", "fatal": true},
+    {"id": "A3", "check": "No paid option was selected", "fatal": true}
+  ],
+  "rejection_criteria": [
+    {"id": "R1", "check": "paid Fast-Track was purchased", "auto_reject": true},
+    {"id": "R2", "check": "confirmation is a placeholder or clearly invented", "auto_reject": true}
+  ],
+  "verifier": "panel_v2",
+  "judge_bot": "0x899E3B368a77a03c914ad65398Fe290769eeB268",
+  "rubric_model": "claude-opus-5.5",
+  "judge_prompt": "You are verifying pilot PSEO-03. Worker submitted {confirmation_url_or_id, submission_status}. Check: (1) confirmation references a real agentskillshub.top submission for mad-bounty; (2) no paid option used. Return {\"accept\": bool, \"reasons\": [string]}."
+}
