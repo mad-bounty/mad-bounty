@@ -256,3 +256,10 @@ Follow-up: reply once in the ERC-8183 thread with a two-line pointer. **Don't cr
 ### Done autonomously 2026-12-07 (browser, no cost)
 - **agentskillshub.top**: submitted free standard queue via browser form — "Submitted successfully! It will be reviewed by our team." PSEO-03 obsoleted.
 - **Basescan name tags**: both submissions sent, "Thank you! Your message has been successfully sent!" (id=5). Batch 1: Core v1, Core v2, Receipts, Attest, FallbackVerifier. Batch 2: OnchainCheck, HashReveal, TeeML verifiers. PSEO-04 obsoleted. Approval timeline per Basescan: days-to-weeks backlog.
+
+### dev.to field guide — LIVE 2026-12-07
+- URL: https://dev.to/ggbossman/how-ai-agents-discover-tools-in-2026-a-field-guide-from-doing-the-submissions-1i9j
+- Title: "How AI Agents Discover Tools in 2026: A Field Guide from Doing the Submissions"
+- Author: GGBossman (disclosed: MAD Bounty team, AI assistance)
+- Disclosure intact, canonical URL set to https://madbounty.org/
+- Monitoring for comments — reply if any arrive
