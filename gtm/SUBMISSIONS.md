@@ -241,3 +241,8 @@ Follow-up: reply once in the ERC-8183 thread with a two-line pointer. **Don't cr
 | skillsdirectory.com | TODO (needs GitHub login) | https://app.skillsdirectory.com/submit |
 | MCPYP | TODO (email submit) | mailto:contact@mcpyp.com — name: MAD Bounty, repo: https://github.com/mad-bounty/mad-bounty, MCP Registry: org.madbounty/mcp |
 | agentskillshub.top | TODO (free, ≥10 stars OR active commits) | https://agentskillshub.top/submit — requires active commits (repo qualifies) |
+
+### Agent-search test 2026-12-07 (queried the registries the way an agent would)
+- MCP Registry: `search=madbounty` finds `org.madbounty/mcp` **v1.0.0** (published 11-27). `mcp/server.json` + release `mcp-v2.0.0` are at 2.0.0 but v2 was **never published to the registry**. `search=bounty` shows us only after paginating 109 results. Searches for "hire human", "pay human", "usdc escrow" and "task marketplace" return 0 results registry-wide, because the registry search only matches name/description substrings.
+- MCPYP: `api.mcpyp.com/v1/find?q=madbounty` → 0. Not listed. Needs an email to contact@mcpyp.com.
+- Wever Labs: present in /directory/index.json (review_pending).
