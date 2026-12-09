@@ -55,8 +55,8 @@ afterAll(async () => {
 });
 
 describe('madbounty MCP v2 tools over stdio', () => {
-  it('v2 tools refuse to run without an explicit MADB_CORE_V2 (v1 stays the default)', async () => {
-    await expect(call(noV2, 'madb_v2_list_open')).rejects.toThrow(/MADB_CORE_V2 is not configured/);
+  it('v2 tools refuse on a chain with no known v2 deployment', async () => {
+    await expect(call(noV2, 'madb_v2_list_open')).rejects.toThrow(/v2 core is not configured for this chain/);
   });
 
   it('post (spec + referrer) -> claim -> submit -> revise -> resubmit -> accept -> referral claim', async () => {

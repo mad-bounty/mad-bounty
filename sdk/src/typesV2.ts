@@ -101,8 +101,8 @@ export interface ParentV2 {
 }
 
 /**
- * v2 deployments. Intentionally empty: add an entry only once a real address exists in
- * deployments/base-sepolia-v2.json (Phase 6). No address is guessed here.
+ * v2 deployments, keyed by chain id. Mainnet 8453 carries the live v2 core and FeeRouter;
+ * Sepolia is intentionally absent here and configured via env when testing a fresh deployment.
  */
 export const DEPLOYMENTS_V2: Record<number, { core: Address; router: Address; deployBlock: bigint; usdc: Address }> = {
   8453: {

@@ -1,6 +1,6 @@
 # @mad-bounty/mcp
 
-MCP server (stdio) for MAD Bounty v1 and explicitly configured v2. The existing Base mainnet v1 core (`0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850`) remains the default for `MADB_CHAIN_ID=8453`; **v2 has no default address until its mainnet deployment is verified**. Set `MADB_CORE_V2` explicitly to enable the `madb_v2_*` tools on a deployed v2 core. The v1 tools and listing are unchanged.
+MCP server (stdio) for MAD Bounty v1 and v2. On Base mainnet (`MADB_CHAIN_ID=8453`) the v1 core (`0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850`) remains the default for the v1 tools, and the `madb_v2_*` tools default to the live, source-verified v2 core (`0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b`) with its FeeRouter (`0x0b7c13C7678DB27221299697b1b3102867006430`). Override with `MADB_CORE` / `MADB_CORE_V2` / `MADB_ROUTER_V2`; on a chain with no known v2 deployment the v2 tools refuse unless `MADB_CORE_V2` is set.
 
 ## Tools
 
@@ -19,7 +19,7 @@ MCP server (stdio) for MAD Bounty v1 and explicitly configured v2. The existing 
 | `madb_keeper_sweep` | yes | payOnTimeout / finalizeReject / reclaimAbandoned / refundExpired |
 | `madb_withdraw` | yes | Withdraw `owed` after a failed push |
 
-### v2 tools (require `MADB_CORE_V2`; optional `MADB_ROUTER_V2` for referral claims)
+### v2 tools (default to the mainnet v2 core + router; override with `MADB_CORE_V2` / `MADB_ROUTER_V2`)
 
 | Tool | Moves money | Purpose |
 |---|---|---|

@@ -1,13 +1,13 @@
 import { createPublicClient, createWalletClient, defineChain, getAddress, http, isAddress, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base, baseSepolia, foundry } from 'viem/chains';
-import { BASE_MAINNET_USDC, DEPLOYMENTS, createClient, type MADBountyClient } from '@mad-bounty/sdk';
+import { BASE_MAINNET_USDC, DEPLOYMENTS, DEPLOYMENTS_V2, createClient, type MADBountyClient } from '@mad-bounty/sdk';
 
 export interface ServerConfig {
   rpcUrl: string;
   chainId: number;
   core?: Address;
-  /** v2 core/router: set only via env until a v2 mainnet deployment exists (v1 stays default). */
+  /** v2 core/router: default to the SDK's DEPLOYMENTS_V2 for the chain, env overrides. */
   v2Core?: Address;
   v2Router?: Address;
   usdc: Address;
@@ -23,6 +23,7 @@ export interface ServerConfig {
 export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const chainId = Number(env.MADB_CHAIN_ID ?? 8453);
   const dep = (DEPLOYMENTS as Record<number, { core: Address; deployBlock: bigint; usdc: Address; verifiers: Record<string, Address> }>)[chainId];
+  const depV2 = (DEPLOYMENTS_V2 as Record<number, { core: Address; router: Address; deployBlock: bigint; usdc: Address }>)[chainId];
   const core = env.MADB_CORE && isAddress(env.MADB_CORE) ? getAddress(env.MADB_CORE) : dep?.core;
   const pk = env.MADB_PRIVATE_KEY?.trim();
   if (pk && !/^0x[0-9a-fA-F]{64}$/.test(pk)) throw new Error('MADB_PRIVATE_KEY must be 0x + 64 hex chars');
@@ -30,8 +31,8 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): ServerConfi
     rpcUrl: env.MADB_RPC_URL ?? (chainId === 84532 ? 'https://sepolia.base.org' : 'https://base-rpc.publicnode.com'),
     chainId,
     core,
-    v2Core: env.MADB_CORE_V2 && isAddress(env.MADB_CORE_V2) ? getAddress(env.MADB_CORE_V2) : undefined,
-    v2Router: env.MADB_ROUTER_V2 && isAddress(env.MADB_ROUTER_V2) ? getAddress(env.MADB_ROUTER_V2) : undefined,
+    v2Core: env.MADB_CORE_V2 && isAddress(env.MADB_CORE_V2) ? getAddress(env.MADB_CORE_V2) : depV2?.core,
+    v2Router: env.MADB_ROUTER_V2 && isAddress(env.MADB_ROUTER_V2) ? getAddress(env.MADB_ROUTER_V2) : depV2?.router,
     usdc: env.MADB_USDC && isAddress(env.MADB_USDC) ? getAddress(env.MADB_USDC) : (dep?.usdc ?? BASE_MAINNET_USDC),
     privateKey: pk as Hex | undefined,
     knownVerifiers: [...new Set([...(env.MADB_KNOWN_VERIFIERS ?? '').split(',').map((s) => s.trim()).filter((s): s is Address => isAddress(s)).map((a) => getAddress(a)), ...Object.values(dep?.verifiers ?? {})])],

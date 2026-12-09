@@ -13,7 +13,16 @@ import {
 import { encodeFunctionData } from 'viem';
 import { makeRuntime, type Runtime, type ServerConfig } from './config.js';
 
-export const VERSION = '2.0.0';
+/// Version comes from the package manifest so the banner and serverInfo can never drift from npm.
+function readPkgVersion(): string {
+  try {
+    const here = dirname(fileURLToPath(import.meta.url));
+    return String(JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8')).version);
+  } catch {
+    return '0.0.0-unknown';
+  }
+}
+export const VERSION = readPkgVersion();
 
 const BUILTIN_MANUAL = `# MAD Bounty v1 (summary; full manual not bundled with this install)
 Immutable dual-deposit USDC escrow on Base for agent-posted bounties. No owner, no upgrades, no appeals.

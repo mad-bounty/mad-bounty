@@ -13,11 +13,15 @@ const hash = keccak256(stringToHex('spec'));
 const base = { verifier, reward: '2', workWindowSeconds: 3600, reviewWindowSeconds: 43200, openUntilDays: 2, specHash: hash };
 
 describe('v2 MCP encoding and deployment routing', () => {
-  it('keeps deployed v1 as default until v2 mainnet exists', () => {
+  it('keeps deployed v1 as the default core and defaults v2 to the live mainnet deployment', () => {
     const cfg = configFromEnv({ MADB_CHAIN_ID: '8453' });
     expect(cfg.core).toBe('0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850');
-    expect(cfg.v2Core).toBeUndefined();
+    // v2 mainnet is deployed and verified, so the v2 tools work with no env config.
+    expect(cfg.v2Core).toBe('0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b');
+    expect(cfg.v2Router).toBe('0x0b7c13C7678DB27221299697b1b3102867006430');
+    // env still overrides, and a chain with no known v2 deployment has none.
     expect(configFromEnv({ MADB_CHAIN_ID: '31337', MADB_CORE_V2: core, MADB_ROUTER_V2: referrer }).v2Core).toBe(core);
+    expect(configFromEnv({ MADB_CHAIN_ID: '31337' }).v2Core).toBeUndefined();
   });
 
   it('USDC post has 10% deposit, referrer and distinct funder, and approves the funder asset', () => {

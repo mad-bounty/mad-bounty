@@ -40,7 +40,7 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
   const account = cfg.privateKey ? privateKeyToAccount(cfg.privateKey) : undefined;
   const wallet = account ? createWalletClient({ chain, transport: http(cfg.rpcUrl), account }) : undefined;
   const core = () => {
-    if (!cfg.v2Core) throw new Error('MADB_CORE_V2 is not configured; v2 is not deployed here. v1 stays the default until mainnet deployment.');
+    if (!cfg.v2Core) throw new Error('v2 core is not configured for this chain: set MADB_CORE_V2 (no v2 deployment is known here).');
     return cfg.v2Core;
   };
   async function read(functionName: string, args: readonly unknown[] = []) {
