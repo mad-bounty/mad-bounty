@@ -1,0 +1,5 @@
+{"label": "safe", "model": "bytedance/seedream-5.0-flash", "size": "1920x2400", "seconds": 14.6, "bytes": 499218, "cost_usd": null, "ts": 1796907989}
+{"label": "gap", "model": "bytedance/seedream-5.0-flash", "size": "1920x2400", "seconds": 18.7, "bytes": 582806, "cost_usd": null, "ts": 1796908004}
+{"label": "rail", "model": "bytedance/seedream-5.0-flash", "size": "1920x2400", "seconds": 16.1, "bytes": 526074, "cost_usd": null, "ts": 1796908023}
+{"label": "burn", "model": "bytedance/seedream-5.0-flash", "size": "1920x2400", "seconds": 14.3, "bytes": 480705, "cost_usd": null, "ts": 1796908040}
+{"label": "chip", "model": "qwen-image-3.0-pro", "size": "1200x1500", "seconds": 52.0, "bytes": 1914583, "cost_usd": null, "ts": 1796908054}
