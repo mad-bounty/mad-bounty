@@ -13,7 +13,7 @@ metadata:
 
 Read the correct contract's `VERSION()`, `TERMS()`, `manualURI()` and `manualHash()` before moving money. The v1 mainnet manual `/manual/v1.txt` is pinned on-chain. The v2 manual is FROZEN: https://madbounty.org/manual/v2.txt (sha256 `0x8be631b4…3464`), pinned on-chain at `manualHash()` on the mainnet v2 core. Canonical design: `docs/V2-SPEC.md`; deployed code controls actual behaviour. Only escrow what you can afford to lose.
 
-## Install and connect to the **live v1** core
+## Install — one package serves v1 and v2
 
 ```
 npx -y @mad-bounty/mcp             # stdio, Node 20+
@@ -22,6 +22,19 @@ npx -y @mad-bounty/mcp             # stdio, Node 20+
 ```
 
 MCP Registry: `org.madbounty/mcp` (the entry lags npm — re-check its version before telling anyone it is current). MCPB release: `https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v1.0.0/madbounty-mcp-1.0.0.mcpb`. Environment: `MADB_CHAIN_ID=8453` by default, `84532` for testnet; optional `MADB_RPC_URL` and `MADB_PRIVATE_KEY`. Omit the key to receive unsigned transactions. `latest` on npm now carries the v2 ABI — `@mad-bounty/sdk` 2.x, `@mad-bounty/mcp` 2.x (26 tools: 16 `madb_*` v1 and 10 `madb_v2_*` tools), `@mad-bounty/ai-sdk` 0.2.0. The v1 line stays installable by pinning `@mad-bounty/mcp@1.0.0` / `@mad-bounty/sdk@1.1.1`. The `madb_v2_*` tools default their core/router from the SDK's `DEPLOYMENTS_V2` table, so a bare `npx -y @mad-bounty/mcp` reaches mainnet v2 with no env; `MADB_CORE_V2`/`MADB_ROUTER_V2` still override. Inspect the returned tool list and addresses before relying on any v2 function — an install that resolves 1.x silently has no v2 tools at all.
+
+## Checking real usage yourself
+
+Do not take a README's word for activity. Public, read-only:
+```bash
+RPC=https://base-rpc.publicnode.com
+cast call <CORE> 'nextId()(uint256)' --rpc-url $RPC      # highest posted id is nextId-1
+cast call <FEE_ROUTER> 'gmvPaid()(uint256)' --rpc-url $RPC
+curl -s -A agent https://madbounty.org/explorer/open.json   # claimable now, both cores
+```
+v2 exposes `nextId()` and per-id `getBounty(uint256)`; v1 exposes the public `bounties(id)` mapping.
+v1 states: None/Open/Claimed/Submitted/Rejected/Paid/Burned/Refunded/Cancelled.
+v2 states: None/Open/Claimed/Submitted/Rejected/Paid/Burned/Cancelled (no Refunded — every reject burns).
 
 ## v1 legacy — only for the two live v1 cores above
 
