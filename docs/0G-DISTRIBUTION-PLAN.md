@@ -1,5 +1,10 @@
 # MAD Bounty on 0G Chain — distribution plan
 
+> **STATUS: DEFERRED (2026-12-10).** Stephen decided to wait on 0G deployment. Nothing below is
+> approved or scheduled. This file is kept as measured background so a future decision starts from
+> facts, not a fresh research round. Do not act on it, and do not mention MAD-on-0G publicly, until
+> Stephen reopens it.
+
 Written 2026-12-10 HKT. Every chain fact below was read live from 0G RPCs that day; the contract
 constraints were read from `src/v2/` in this repo, not from the docs. Blocker list at the end.
 
