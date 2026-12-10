@@ -49,6 +49,74 @@ NETS = {
     },
 }
 
+def build_open_feed(v1_bounties, v2_bounties, now_ts, labels=None, ts=None):
+    """The claimable-now feed (open.json) built from both cores.
+
+    A registry lets an agent install a tool; it does not let it see what is open, priced and
+    payable at this moment. Any agent that can fetch a URL can read this and act without running
+    an MCP server. Only Open, unexpired bounties; cheapest first; amounts as base-unit strings
+    with a human display string alongside.
+    """
+    labels = labels or {}
+    ts = ts or (lambda t: str(t))
+    SITE = "https://madbounty.org"
+
+    def entry(b, version):
+        asset = bounty_asset(b, version)
+        url = f"{SITE}/explorer/v2/bounty/{b['id']}/" if version == 2 else f"{SITE}/explorer/bounty/{b['id']}/"
+        e = {"id": b["id"], "coreVersion": version, "asset": asset,
+             "reward": str(b["reward"]), "rewardDisplay": amount(b["reward"], asset),
+             "deposit": str(b["deposit"]), "depositDisplay": amount(b["deposit"], asset),
+             "verifier": to_checksum(b["verifier"]),
+             "verifierLabel": labels.get(str(b["verifier"]).lower()),
+             "url": url, "claim": f"{SITE}/llms-full.txt"}
+        if b.get("openUntil"):
+            e["openUntil"] = int(b["openUntil"])
+            e["openUntilDisplay"] = ts(b["openUntil"])
+        if version == 2:
+            e["revisionsAllowed"] = 3
+            e["reject"] = "reward and deposit burn on a final reject; v2 has no refund mode"
+        else:
+            e["rejectMode"] = "BURN" if b["rejectMode"] == 0 else "REFUND"
+        return e
+
+    def live(b, state):
+        return state == "Open" and (not b.get("openUntil") or int(b["openUntil"]) > now_ts)
+
+    open_v1 = [entry(b, 1) for b in v1_bounties if live(b, b["state"])]
+    open_v2 = [entry(b, 2) for b in v2_bounties if live(b, state_name(b))]
+    every = sorted(open_v1 + open_v2, key=lambda e: (int(e["reward"]), e["coreVersion"]))
+    return {"count": len(every), "countBycore": {"v1": len(open_v1), "v2": len(open_v2)},
+            "bounties": every}
+
+
+def combined_stats(v1_bounties, v2_bounties):
+    """Headline counts across both cores.
+
+    The v1 stats block is the one the index page renders, so reading it alone said "Open for
+    claims 0" while the v2 core held open bounties — the site told every visiting agent there
+    was nothing to claim. Returns per-core counts plus a total; `v2` is None when no v2 core
+    was read, so the page can keep the single-core presentation in that case.
+    """
+    def core_counts(lst, state_key="state"):
+        states = [b.get(state_key) for b in lst]
+        return {
+            "posted": len(lst),
+            "open": sum(1 for s in states if s == "Open"),
+            "inProgress": sum(1 for s in states if s in ("Claimed", "Submitted", "Rejected")),
+            "escrowed": sum(int(b.get("vaultBalance") or 0) for b in lst),
+        }
+
+    v1 = core_counts(v1_bounties)
+    # None means no v2 core was read; [] means a v2 core was read and has no bounties.
+    v2 = core_counts(v2_bounties) if v2_bounties is not None else None
+    total = {"posted": v1["posted"] + (v2["posted"] if v2 else 0),
+             "open": v1["open"] + (v2["open"] if v2 else 0),
+             "inProgress": v1["inProgress"] + (v2["inProgress"] if v2 else 0),
+             "escrowed": v1["escrowed"] + (v2["escrowed"] if v2 else 0)}
+    return {"v1": v1, "v2": v2, "total": total}
+
+
 STATES = ["None", "Open", "Claimed", "Submitted", "Rejected", "Paid", "Burned", "Refunded", "Cancelled"]
 # MADBountyCoreV2.State has no Refunded (C1: no REFUND reject mode); Cancelled moves to index 7.
 STATES_V2 = ["None", "Open", "Claimed", "Submitted", "Rejected", "Paid", "Burned", "Cancelled"]
@@ -736,6 +804,8 @@ def load_deployment_configs(net, deployments_dir=None):
     if os.path.exists(v2_path):
         with open(v2_path) as f:
             dep = json.load(f)
+        # Same two manifest shapes as load_v2_deployment: flatten before reading addresses.
+        _normalize_deployment(dep)
         core = dep["contracts"]["MADBountyCoreV2"]
         configs.append({
             "version": 2,
@@ -744,13 +814,53 @@ def load_deployment_configs(net, deployments_dir=None):
             "deployBlock": int(dep["deployBlock"]),
             "deployment": dep,
         })
-    
+
     return configs
 
 
 ASSETS_V2 = ["USDC", "MAD"]
 RESOLVED_BY_V2 = ["None", "Verdict", "Timeout", "Reverse"]
 ASSET_DECIMALS = {"USDC": 6, "MAD": 18}
+
+
+def _normalize_deployment(dep, warn=lambda m: None):
+    """Flatten `contracts` entries to address strings and resolve `usdc`, in place.
+
+    Two manifest shapes exist in deployments/. The Base Sepolia files (written by the early
+    testnet scripts) are flat: `contracts: {"MADBountyCoreV2": "0x..."}` with `usdc` at the top
+    level. `base-mainnet-v2.json` (written by the v2 deploy script) stores every contract as
+    `{"address": ..., "tx": ...}` and keeps no top-level `usdc`.
+
+    The explorer passes `contracts[name]` straight into `eth_call` as `to` and treats every
+    entry as an address, so an un-flattened dict reaches the RPC as a JSON object and the node
+    answers `-32602 Invalid params ... did not match any variant of untagged enum Variadic`.
+    Normalising here means every consumer (pages, labels, data.json) sees one shape.
+    """
+    contracts = {}
+    for name, val in (dep.get("contracts") or {}).items():
+        if isinstance(val, str) and val.startswith("0x"):
+            contracts[name] = val
+        elif isinstance(val, dict) and isinstance(val.get("address"), str) and val["address"].startswith("0x"):
+            contracts[name] = val["address"]
+        else:
+            warn(f"warning: contracts.{name} has no address; skipped")
+    dep["contracts"] = contracts
+
+    if not isinstance(dep.get("usdc"), str) or not dep["usdc"].startswith("0x"):
+        # v2 keeps no top-level usdc. FeeRouter.usdc() returns the same token and the
+        # explorer already trusts the router address, so fall back to the known Base USDC
+        # only when the manifest names a FeeRouter on the expected chain.
+        router = contracts.get("FeeRouter")
+        fallback = USDC_BY_CHAIN.get(int(dep.get("chainId", 0)))
+        if router and fallback:
+            dep["usdc"] = fallback
+        else:
+            warn(f"warning: no usdc in {dep.get('network')} v2 manifest and no FeeRouter fallback")
+    return dep
+
+
+USDC_BY_CHAIN = {8453: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                 84532: "0x036CbD53842c5426634e7929541eC2318f3dCF7e"}
 
 
 def load_v2_deployment(net, deployments_dir=None, warn=lambda m: print(m, file=sys.stderr)):
@@ -769,6 +879,9 @@ def load_v2_deployment(net, deployments_dir=None, warn=lambda m: print(m, file=s
             raise ValueError("no contracts.MADBountyCoreV2")
         if int(dep["chainId"]) != NETS[net]["chainId"]:
             raise ValueError(f"chainId {dep['chainId']} != {NETS[net]['chainId']}")
+        _normalize_deployment(dep, warn)
+        if "MADBountyCoreV2" not in dep["contracts"]:
+            raise ValueError("contracts.MADBountyCoreV2 has no usable address")
     except (ValueError, KeyError, OSError) as e:
         warn(f"warning: {name} unusable ({e}); showing v1 bounties only")
         return None
@@ -783,9 +896,13 @@ def core_version(b):
     return 2 if str(v) == "2" else 1
 
 
-def bounty_asset(b):
-    """'USDC' or 'MAD'. v1 is always USDC; v2 carries Asset enum (int) or its name."""
-    if core_version(b) == 1:
+def bounty_asset(b, version=None):
+    """'USDC' or 'MAD'. v1 is always USDC; v2 carries Asset enum (int) or its name.
+
+    `version` overrides the verdict from the dict, for callers that already know which core a
+    bounty came from (the open feed does); without it the dict's own coreVersion decides.
+    """
+    if (version if version is not None else core_version(b)) == 1:
         return "USDC"
     a = b.get("asset", 0)
     if isinstance(a, int):
@@ -1126,7 +1243,13 @@ def main():
         try:
             v2 = build_v2_data(rpc, dep2, log)
         except RpcError as e:
-            print(f"warning: v2 core read failed ({e}); showing v1 bounties only", file=sys.stderr)
+            # A v2 core that is present but unreadable is a hard failure, not a fallback: the
+            # published site would silently show v1 only, and the refresh cron sees "changed=no"
+            # and exits silently. That is how the site reported 0 open bounties for a day while
+            # the v2 core held 16. Fail loudly so the cron's non-zero exit surfaces it.
+            print(f"error: v2 core {dep2['contracts']['MADBountyCoreV2']} read failed ({e}). "
+                  f"Refusing to publish a v1-only explorer.", file=sys.stderr)
+            sys.exit(2)
     v2_bounties = []
     if v2:
         for k, v in dep2["contracts"].items():
@@ -1160,12 +1283,16 @@ def main():
         return f'<div class="stat"><div class="v">{v}</div><div class="k">{esc(k)}</div></div>'
 
     st = stats
+    comb = combined_stats(list(bounties.values()), (v2_bounties if v2 is not None else None))
+    # With a v2 core present the headline must count both, or the page reports zero claimable
+    # bounties while the live core has open ones. Money totals stay v1-scoped (v2 can carry MAD).
+    both = "" if v2 is None else " (both cores)"
     statgrid = "\n".join([
         '<div class="stats">',
-        stat(st["bountiesPosted"], "Bounties posted"),
-        stat(st["openNow"], "Open for claims"),
-        stat(st["inProgressNow"], "In progress (claimed, submitted, rejected)"),
-        stat(f'{usdc(st["escrowedNow"], False)} <span class="unit">USDC</span>', "In escrow now (vault balances)"),
+        stat(f'{comb["total"]["posted"]}', f'Bounties posted{both}'),
+        stat(f'{comb["total"]["open"]}', f'Open for claims{both}'),
+        stat(f'{comb["total"]["inProgress"]}', f'In progress (claimed, submitted, rejected){both}'),
+        stat(f'{usdc(st["escrowedNow"], False)} <span class="unit">USDC</span>', "In escrow now (v1 vault balances)"),
         stat(f'{usdc(st["paidToWorkers"], False)} <span class="unit">USDC</span>', "Paid to workers (incl. deposits)"),
         stat(f'{usdc(st["burned"], False)} <span class="unit">USDC</span>', "Burned"),
         stat(f'{usdc(st["returnedToAgents"], False)} <span class="unit">USDC</span>', "Returned to agents"),
@@ -1411,12 +1538,25 @@ def main():
                                    for b in sorted(v2_bounties, key=lambda x: x["id"])]}
     outputs["data.json"] = json.dumps(data, indent=1) + "\n"
 
+    # ---- open.json: the claimable-with-one-fetch feed (see build_open_feed).
+    now_ts = int(now.timestamp()) if hasattr(now, "timestamp") else int(now)
+    feed = build_open_feed(list(bounties.values()), v2_bounties, now_ts, labels=ctx.labels, ts=lambda t: ts(t))
+    outputs["open.json"] = json.dumps({
+        "generatedAt": ts(now), "block": head, "chainId": cfg["chainId"],
+        "note": "Claimable bounties right now, both cores. Amounts are base units as strings: USDC has "
+                "6 decimals, MAD 18. Claiming requires a deposit, so read the manual before you claim.",
+        "manual": f"{SITE}/llms-full.txt",
+        **feed,
+    }, indent=1) + "\n"
+
     pages = ["/explorer/"] + [f"/explorer/{p[:-len('index.html')]}" for p in sorted(outputs)
                               if p.endswith("/index.html")]
     outputs["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                               + "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in pages)
-                              + '  <url><loc>https://madbounty.org/explorer/data.json</loc></url>\n</urlset>\n')
+                              + '  <url><loc>https://madbounty.org/explorer/data.json</loc></url>\n'
+                              + '  <url><loc>https://madbounty.org/explorer/open.json</loc><changefreq>hourly</changefreq></url>\n'
+                              '</urlset>\n')
 
     # ---- write + change detection
     def norm(name, s):
