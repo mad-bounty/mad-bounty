@@ -13,14 +13,27 @@ import {
 import { encodeFunctionData } from 'viem';
 import { makeRuntime, type Runtime, type ServerConfig } from './config.js';
 
-/// Version comes from the package manifest so the banner and serverInfo can never drift from npm.
+/// Version comes from a manifest so the banner and serverInfo can never drift from the artefact.
+/// Two layouts must work: an npm install (dist/index.js next to ../package.json) and the single
+/// file MCPB bundle (server/index.mjs with no package.json — only ../manifest.json). A hardcoded
+/// literal used to drift from package.json on every release.
 function readPkgVersion(): string {
-  try {
-    const here = dirname(fileURLToPath(import.meta.url));
-    return String(JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8')).version);
-  } catch {
-    return '0.0.0-unknown';
+  const here = dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    join(here, '..', 'package.json'),
+    join(here, '..', '..', 'package.json'),
+    join(here, 'manifest.json'),
+    join(here, '..', 'manifest.json'),
+  ];
+  for (const path of candidates) {
+    try {
+      const version = JSON.parse(readFileSync(path, 'utf8')).version;
+      if (typeof version === 'string' && /^\d+\.\d+\.\d+/.test(version)) return version;
+    } catch {
+      // try the next layout
+    }
   }
+  return '0.0.0-unknown';
 }
 export const VERSION = readPkgVersion();
 
