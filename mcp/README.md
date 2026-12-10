@@ -39,7 +39,7 @@ Without `MADB_PRIVATE_KEY`, write tools send nothing and return unsigned transac
 | Env | Default | Meaning |
 |---|---|---|
 | `MADB_CORE` | (required for v1 chain tools) | v1 MADBountyCore address |
-| `MADB_CORE_V2` | unset | v2 MADBountyCoreV2 address (required for `madb_v2_*` tools; no mainnet default until deployment) |
+| `MADB_CORE_V2` | unset | v2 MADBountyCoreV2 address; defaults to the live mainnet deployment from the SDK's `DEPLOYMENTS_V2` table, so it is only needed to override or on an undeployed chain |
 | `MADB_ROUTER_V2` | unset | FeeRouter address (optional; required for `madb_v2_claim_referral`) |
 | `MADB_RPC_URL` | `https://base-rpc.publicnode.com` | RPC endpoint |
 | `MADB_CHAIN_ID` | `8453` | Base mainnet; `84532` Base Sepolia |
