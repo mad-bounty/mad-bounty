@@ -1,0 +1,3 @@
+# /open.json is the URL an agent guesses; without this Pages serves index.html (HTTP 200, HTML body).
+# The real feed is generated from chain state by explorer/build.py every 15m.
+/open.json    /explorer/open.json    302

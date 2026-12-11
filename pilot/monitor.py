@@ -75,6 +75,13 @@ def classify(log):
             return name
     return None
 
+def onchain_state_and_open_until(onchain_id):
+    """(state, openUntil) from core.getBounty(id). Selector ee8c4bbf; words 13 and 5 per explorer/build.py decode_bounty_v2.
+    v2 states: 1 Open. A bounty past openUntil is still 'Open' on chain and emits no event until someone calls refundExpired."""
+    out = rpc_call("eth_call", [{"to": CORE, "data": "0xee8c4bbf" + format(onchain_id, "064x")}, "latest"])
+    w = [out[2:][i:i + 64] for i in range(0, len(out) - 2, 64)]
+    return int(w[13], 16), int(w[5], 16)
+
 def id_from_topic(topic1):
     return int(topic1, 16)
 
@@ -169,11 +176,18 @@ def main():
         elif name == "Paid":
             v["state"] = "Paid"; v["settled_at"] = ts; v["outcome"] = "accepted"; n_new += 1
         elif name in ("Cancelled", "Expired"):
-            v["state"] = name; v["outcome"] = "unfilled"; n_new += 1
+            v["state"] = name; v["outcome"] = "unfilled"; v["escrow_locked"] = False; n_new += 1
         elif name == "Abandoned":
             v["state"] = "Open"; v["worker"] = None; n_new += 1
 
     # metrics
+    now_s = int(time.time())
+    for v in trk["bounties"].values():
+        if v["state"] == "Open" and v.get("onchain_id"):
+            st, open_until = onchain_state_and_open_until(v["onchain_id"])
+            if st == 1 and open_until and open_until < now_s:
+                v["state"] = "Expired"; v["outcome"] = "unfilled"; v["expired_at"] = open_until
+                v["escrow_locked"] = True; n_new += 1
     settled = [v for v in trk["bounties"].values() if v["outcome"] == "accepted"]
     trk["metrics"]["total_settled"] = len(settled)
     for cat in set(v["category"] for v in trk["bounties"].values()):

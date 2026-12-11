@@ -42,4 +42,37 @@
   <url><loc>https://madbounty.org/explorer/open.json</loc><changefreq>hourly</changefreq><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://madbounty.org/explorer/data.json</loc><changefreq>hourly</changefreq><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://madbounty.org/.well-known/mcp-registry-auth</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://madbounty.org/r/23/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/24/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/25/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/26/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/27/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/28/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/29/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/30/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/31/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/32/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/33/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/34/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/35/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/36/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/37/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P04.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P05.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P08.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P09.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P12.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P13.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P14.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P15.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P16.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P17.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P18.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P19.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P20.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P21.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/P22.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/index.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/rubrics/index.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/.well-known/skills/index.json</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>

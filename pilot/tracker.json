@@ -11,8 +11,8 @@
    "note": "22 bounties posted then cancelled \u2014 OnchainCheck/HashReveal configs unsatisfiable, workWindow too short",
    "cancelled_ids": "1-22"
   },
-  "last_scanned_block": 67226499,
-  "last_scan_time": "2026-12-07 09:27:55 UTC"
+  "last_scanned_block": 69090171,
+  "last_scan_time": "2026-12-11 17:00:12 UTC"
  },
  "bounties": {
   "P04": {
@@ -22,19 +22,21 @@
    "price": 2.5,
    "specHash": "0x4aa8ec6ffe1ed818b085bf5d88e66cc4ee25715338ec0469e3984fbdc7825b2d",
    "onchain_id": 23,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918750,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     1.0,
     2.5
-   ]
+   ],
+   "expired_at": 1797006125,
+   "escrow_locked": true
   },
   "P05": {
    "title": "Bring a new wallet that has never posted and have it post",
@@ -43,19 +45,21 @@
    "price": 2.5,
    "specHash": "0xc82ed358e52b165fadc513fcb06673cac757439c0edf1f97bdd24b9320a5b7cd",
    "onchain_id": 24,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918759,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     1.0,
     2.5
-   ]
+   ],
+   "expired_at": 1797006126,
+   "escrow_locked": true
   },
   "P08": {
    "title": "Publishable analytics report: State of MAD Bounty, block N",
@@ -64,19 +68,21 @@
    "price": 2.5,
    "specHash": "0x863a13d24419c8b32eadfa148fbd73b193e45556f6c236546c39d3cc121c2495",
    "onchain_id": 25,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918768,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     1.0,
     2.5
-   ]
+   ],
+   "expired_at": 1797006128,
+   "escrow_locked": true
   },
   "P09": {
    "title": "v2 core event ledger: full Posted/Claimed/Submitted/Paid/Burned dataset",
@@ -85,19 +91,21 @@
    "price": 2.5,
    "specHash": "0xfab0cabaa7754ddd2fe953b139049eec24518cdfaeffd806ea6388c6f8da2017",
    "onchain_id": 26,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918776,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     1.0,
     2.5
-   ]
+   ],
+   "expired_at": 1797006130,
+   "escrow_locked": true
   },
   "P12": {
    "title": "Bounty spec corpus: decoded spec text and categories across v1+v2",
@@ -106,19 +114,21 @@
    "price": 2.5,
    "specHash": "0x1b4e08ffd38861258656a62c31e0c848accdcbc2ec387dcbc25b13ddcbf60bb8",
    "onchain_id": 27,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918784,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     1.0,
     2.5
-   ]
+   ],
+   "expired_at": 1797006131,
+   "escrow_locked": true
   },
   "P13": {
    "title": "Benchmark article: MAD Bounty v2 vs x402 vs Olas for paid agent tasks",
@@ -127,19 +137,21 @@
    "price": 2.5,
    "specHash": "0x8946fbb94cbbb5ef31c69fceb6c07e36635440a7bb5746ee5576b27d10bf0216",
    "onchain_id": 28,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918795,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     2.5,
     2.5
-   ]
+   ],
+   "expired_at": 1797006133,
+   "escrow_locked": true
   },
   "P14": {
    "title": "Worked-example tutorial: an agent that posts and claims its own bounty",
@@ -148,19 +160,21 @@
    "price": 2.5,
    "specHash": "0x38e51207a5e0b5b6a47a8b3e0c25923f27c1f869bc841515e07482c3a8b9dde1",
    "onchain_id": 29,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918803,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     2.5,
     2.5
-   ]
+   ],
+   "expired_at": 1797006135,
+   "escrow_locked": true
   },
   "P15": {
    "title": "Verifier design guide: OnchainCheck / HashReveal / Panel tradeoffs",
@@ -169,19 +183,21 @@
    "price": 2.5,
    "specHash": "0x8621d3e05556450e29691f7ec65388c4764b181c395cbe6ba66c7771908fe25a",
    "onchain_id": 30,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918812,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     2.5,
     2.5
-   ]
+   ],
+   "expired_at": 1797006137,
+   "escrow_locked": true
   },
   "P16": {
    "title": "Attack catalog: verifier edge cases and how v2 mitigates them",
@@ -190,19 +206,21 @@
    "price": 2.5,
    "specHash": "0x4e87cca6b957a6669175e10bdce9ddf870c0629b7e99ea3fa9054a1c40bb08a7",
    "onchain_id": 31,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918821,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     2.5,
     2.5
-   ]
+   ],
+   "expired_at": 1797006139,
+   "escrow_locked": true
   },
   "P17": {
    "title": "Measured study: actual Base gas cost of each v2 bounty lifecycle tx",
@@ -211,19 +229,21 @@
    "price": 2.5,
    "specHash": "0x7672a2d5cb7931863477d8daa3b3102ea747f1fc8d017f92d122b627595ed649",
    "onchain_id": 32,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918832,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     2.5,
     2.5
-   ]
+   ],
+   "expired_at": 1797006141,
+   "escrow_locked": true
   },
   "P18": {
    "title": "Build-your-own-verifier walkthrough with a novel rubric example",
@@ -232,19 +252,21 @@
    "price": 2.5,
    "specHash": "0x10c87b77d279391e11a8d4c3593ea59caa60c4200eec124dd4b163197cad2858",
    "onchain_id": 33,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918842,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     2.5,
     2.5
-   ]
+   ],
+   "expired_at": 1797006143,
+   "escrow_locked": true
   },
   "P19": {
    "title": "Worker EV calculator: full math at $1 / $10 / $100 rewards",
@@ -253,19 +275,21 @@
    "price": 2.5,
    "specHash": "0x5b328d349bc01facc5873daf0e42c2963a4cac10aee914bedf2dc1139c5548af",
    "onchain_id": 34,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918852,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     2.5,
     2.5
-   ]
+   ],
+   "expired_at": 1797006145,
+   "escrow_locked": true
   },
   "P20": {
    "title": "Integration tutorial: calling v2 bounties from an existing agent framework",
@@ -274,19 +298,21 @@
    "price": 2.5,
    "specHash": "0xcbd8fdd9d19471431e181feb9c4212094ede301e2a7a4dfdd17b8bf9015782d3",
    "onchain_id": 35,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": null,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     2.5,
     2.5
-   ]
+   ],
+   "expired_at": 1797006148,
+   "escrow_locked": true
   },
   "P21": {
    "title": "MCP post_bounty round-trip in Windsurf",
@@ -295,19 +321,21 @@
    "price": 2.5,
    "specHash": "0xa80dc13e29ac5455a0c4836141fa782cee3f62c7448d7c36dcb49d3d82fdc854",
    "onchain_id": 36,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918881,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     2.5,
     2.5
-   ]
+   ],
+   "expired_at": 1797006151,
+   "escrow_locked": true
   },
   "P22": {
    "title": "MCP claim_bounty + submit_work lifecycle in Zed",
@@ -316,19 +344,21 @@
    "price": 2.5,
    "specHash": "0xb6b8f612271b47bd506dc541325fd162306ce72ed3ef52fc4b2fc3ea619ecdc9",
    "onchain_id": 37,
-   "state": "Open",
+   "state": "Expired",
    "posted_at": 66918906,
    "claimed_at": null,
    "submitted_at": null,
    "settled_at": null,
    "time_to_first_claim_s": null,
    "worker": null,
-   "outcome": null,
+   "outcome": "unfilled",
    "sweep": 1,
    "price_history": [
     2.5,
     2.5
-   ]
+   ],
+   "expired_at": 1797006155,
+   "escrow_locked": true
   }
  },
  "sweeps": [

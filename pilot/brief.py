@@ -39,6 +39,9 @@ def main():
         "",
         "**Time-to-first-claim (median, by category):**",
     ]
+    locked = sum(v["price"] for v in all_b if v.get("escrow_locked"))
+    if locked:
+        lines.insert(4, f"**Escrow awaiting refund:** ${locked:.2f} USDC. openUntil passed with no claim; anyone can call refundExpired.")
     if ttr:
         for cat, s in sorted(ttr.items(), key=lambda x: x[1]):
             lines.append(f"  {cat}: {s//3600:.1f}h")

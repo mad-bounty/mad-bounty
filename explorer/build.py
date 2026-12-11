@@ -49,7 +49,7 @@ NETS = {
     },
 }
 
-def build_open_feed(v1_bounties, v2_bounties, now_ts, labels=None, ts=None):
+def build_open_feed(v1_bounties, v2_bounties, now_ts, labels=None, ts=None, core_v2=None):
     """The claimable-now feed (open.json) built from both cores.
 
     A registry lets an agent install a tool; it does not let it see what is open, priced and
@@ -64,11 +64,19 @@ def build_open_feed(v1_bounties, v2_bounties, now_ts, labels=None, ts=None):
     def entry(b, version):
         asset = bounty_asset(b, version)
         url = f"{SITE}/explorer/v2/bounty/{b['id']}/" if version == 2 else f"{SITE}/explorer/bounty/{b['id']}/"
+        auth = b.get("claimAuthorizer")
+        needs_sig = bool(auth) and str(auth) != ZERO
         e = {"id": b["id"], "coreVersion": version, "asset": asset,
              "reward": str(b["reward"]), "rewardDisplay": amount(b["reward"], asset),
              "deposit": str(b["deposit"]), "depositDisplay": amount(b["deposit"], asset),
              "verifier": to_checksum(b["verifier"]),
              "verifierLabel": labels.get(str(b["verifier"]).lower()),
+             # A feed that hides the claim gate sends every agent into BadSig. Publish it.
+             "claimAuthorizer": to_checksum(auth) if needs_sig else None,
+             "requiresClaimSignature": needs_sig,
+             "claimSignature": ("EIP-712 Claim(id,worker,deadline), domain (\"MADBounty\",\"2\",8453,"
+                                + to_checksum(core_v2 or ZERO) + "), signed by claimAuthorizer"
+                                ) if needs_sig else "none: claim(id,0,0x) directly",
              "url": url, "claim": f"{SITE}/llms-full.txt"}
         if b.get("openUntil"):
             e["openUntil"] = int(b["openUntil"])
@@ -1540,7 +1548,8 @@ def main():
 
     # ---- open.json: the claimable-with-one-fetch feed (see build_open_feed).
     now_ts = int(now.timestamp()) if hasattr(now, "timestamp") else int(now)
-    feed = build_open_feed(list(bounties.values()), v2_bounties, now_ts, labels=ctx.labels, ts=lambda t: ts(t))
+    feed = build_open_feed(list(bounties.values()), v2_bounties, now_ts, labels=ctx.labels, ts=lambda t: ts(t),
+                           core_v2=(dep2 or {}).get("contracts", {}).get("MADBountyCoreV2") if v2 is not None else None)
     outputs["open.json"] = json.dumps({
         "generatedAt": ts(now), "block": head, "chainId": cfg["chainId"],
         "note": "Claimable bounties right now, both cores. Amounts are base units as strings: USDC has "

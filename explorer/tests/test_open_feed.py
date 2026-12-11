@@ -59,6 +59,23 @@ class TestOpenFeed(unittest.TestCase):
         feed = self._feed([], [self._v2(asset="MAD", reward=15 * 10**17)])
         self.assertEqual(feed["bounties"][0]["rewardDisplay"], "1.5 MAD")
 
+    def test_feed_publishes_the_claim_gate(self):
+        """A bounty whose claimAuthorizer is set is unclaimable without a signature; the feed must say so."""
+        auth = "0x" + "e5" * 20
+        feed = build.build_open_feed([], [self._v2(id=7, claimAuthorizer=auth)], now_ts=self.NOW, labels={},
+                                     ts=lambda t: str(t), core_v2="0x" + "78" * 20)
+        b = feed["bounties"][0]
+        self.assertTrue(b["requiresClaimSignature"])
+        self.assertEqual(b["claimAuthorizer"].lower(), auth)
+        self.assertIn("MADBounty", b["claimSignature"])
+        self.assertIn("2", b["claimSignature"])
+
+    def test_open_bounty_has_no_signature_requirement(self):
+        feed = self._feed([self._v1(id=1)], [self._v2(id=2, claimAuthorizer=build.ZERO)])
+        for b in feed["bounties"]:
+            self.assertFalse(b["requiresClaimSignature"], b)
+            self.assertIsNone(b["claimAuthorizer"])
+
     def test_v1_carries_reject_mode_v2_carries_burn_warning(self):
         feed = self._feed([self._v1(id=1, rejectMode=1)], [self._v2(id=2)])
         v1 = next(b for b in feed["bounties"] if b["coreVersion"] == 1)
