@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-14 08:36 UTC",
- "block": 70234935,
+ "generatedAt": "2026-12-14 14:04 UTC",
+ "block": 70333396,
  "chainId": 8453,
  "note": "Claimable bounties right now, both cores. Amounts are base units as strings: USDC has 6 decimals, MAD 18. Each entry carries title/deliverable/category/rubricUrl joined from the published board by specHash; null means this bounty's spec is not on the board. Claiming requires a deposit, so read the manual before you claim.",
  "manual": "https://madbounty.org/llms-full.txt",

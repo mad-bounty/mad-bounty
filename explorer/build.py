@@ -598,6 +598,7 @@ def decode_bounty_v2(hexdata):
 
 ZERO = "0x" + "0" * 40
 ZERO32 = "0x" + "0" * 64
+BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 
 
 MAGIC = b"MADBSPEC1"
@@ -1157,6 +1158,40 @@ def v2_bounty_page_body(ctx, b, dep2):
     <p><a href="/explorer/">← All bounties</a></p>"""
 
 
+def read_vault_balances(rpc, bounties, tag, mad_token=None, usdc_token=None):
+    """Set b["vaultBalance"] on each v2 bounty by reading the bounty's OWN vault.
+
+    A v2 reward does not sit in the core: post() pulls the reward into a per-bounty BountyVault
+    clone, so the core's own token balance is 0 even with tens of USDC escrowed. Reading the core
+    balance (or skipping the read, which is what the explorer used to do) publishes 0 for money
+    that is really at stake.
+
+    The asset is per bounty, so a MAD bounty must be read from the MAD token and a USDC bounty
+    from USDC. One hardcoded token silently reports zero for every bounty in the other.
+    """
+    # USDC is the same address on every network we deploy to only because we pin Base's; callers
+    # pass the deployment's own token so a testnet or a re-denominated fork cannot silently read
+    # the wrong contract. Falls back to the Base mainnet constant.
+    usdc_token = usdc_token or BASE_USDC
+    tok = {"USDC": usdc_token, "MAD": mad_token or usdc_token}
+    live = [b for b in bounties if (b.get("vault") or "").lower() not in ("", ZERO.lower())]
+    if not live:
+        for b in bounties:
+            b["vaultBalance"] = 0
+        return bounties
+    reqs = []
+    for b in live:
+        asset = b.get("asset") if isinstance(b.get("asset"), str) else None
+        reqs.append(("eth_call", [{"to": tok.get(asset, usdc_token),
+                                   "data": SEL_BAL + "0" * 24 + b["vault"][2:].lower()}, tag]))
+    res = rpc.batch(reqs)
+    for b, r in zip(live, res):
+        b["vaultBalance"] = int(r, 16) if r and r != "0x" else 0
+    for b in bounties:
+        b.setdefault("vaultBalance", 0)
+    return bounties
+
+
 def build_v2_data(rpc, dep, log=lambda m: None):
     """Read a v2 core (MADBountyCoreV2) at head: every bounty via getBounty(), every event via
     decode_v2(), joined by id. Returns a JSON-ready dict. Opt-in (`--v2-json`); the v1 mainnet
@@ -1191,6 +1226,10 @@ def build_v2_data(rpc, dep, log=lambda m: None):
         b["specHash"] = posted["specHash"].lower() if posted and posted.get("specHash") else None
         b["postedTx"] = posted["tx"] if posted else None
         bounties.append(b)
+    # Rewards live in per-bounty vaults, not in the core: without this the escrow totals are 0.
+    mad = dep["contracts"].get("MADToken")
+    mad_addr = mad["address"] if isinstance(mad, dict) else mad
+    read_vault_balances(rpc, bounties, tag, mad_token=mad_addr, usdc_token=dep.get("usdc") or BASE_USDC)
     return {"coreVersion": 2, "chainId": int(dep["chainId"]), "core": core, "block": head,
             "note": "v2 core on " + str(dep.get("network")) + ". Amounts are base units as strings; asset USDC (6 dp) or MAD (18 dp).",
             "events": len(events), "unknownLogs": unknown,
@@ -1494,12 +1533,12 @@ def main():
         stat(f'{comb["total"]["posted"]}', f'Bounties posted{both}'),
         stat(f'{comb["total"]["open"]}', f'Open for claims{both}'),
         stat(f'{comb["total"]["inProgress"]}', f'In progress (claimed, submitted, rejected){both}'),
-        stat(f'{usdc(st["escrowedNow"], False)} <span class="unit">USDC</span>', "In escrow now (v1 vault balances)"),
-        stat(f'{usdc(st["paidToWorkers"], False)} <span class="unit">USDC</span>', "Paid to workers (incl. deposits)"),
-        stat(f'{usdc(st["burned"], False)} <span class="unit">USDC</span>', "Burned"),
-        stat(f'{usdc(st["returnedToAgents"], False)} <span class="unit">USDC</span>', "Returned to agents"),
-        stat(f'{usdc(st["feesCollected"], False)} <span class="unit">USDC</span>', "Protocol fees collected"),
-        stat(f'{st["feeBps"] / 100:g}%', f'Fee for new bounties ({st["feeBps"]} bps)'),
+        stat(f'{usdc(comb["total"]["escrowed"], False)} <span class="unit">USDC</span>', f'In escrow now, live vault balances{both}'),
+        stat(f'{usdc(st["paidToWorkers"], False)} <span class="unit">USDC</span>', "Paid to workers, v1 core (incl. deposits)"),
+        stat(f'{usdc(st["burned"], False)} <span class="unit">USDC</span>', "Burned, v1 core"),
+        stat(f'{usdc(st["returnedToAgents"], False)} <span class="unit">USDC</span>', "Returned to agents, v1 core"),
+        stat(f'{usdc(st["feesCollected"], False)} <span class="unit">USDC</span>', "Protocol fees collected, v1 core"),
+        stat(f'{st["feeBps"] / 100:g}%', f'Fee for new bounties ({st["feeBps"]} bps, locked per bounty at post)'),
         stat(st["distinctAgents"], "Distinct agents"),
         stat(st["distinctWorkers"], "Distinct workers"),
         stat(st["distinctVerifiers"], "Distinct verifiers"),
@@ -1737,6 +1776,8 @@ def main():
         card = card_for(b["id"], h, r_ids if isinstance(r_ids, dict) else {})
         return {"id": b["id"], "coreVersion": 2, "asset": bounty_asset(b), "state": state_name(b),
                 "reward": str(b["reward"]), "deposit": str(b["deposit"]),
+                "vault": to_checksum(b["vault"]) if b.get("vault") and b["vault"] != ZERO else None,
+                "vaultBalance": str(b.get("vaultBalance") or 0),
                 "feePaid": str(b["feePaid"]), "feeBps": b["feeBps"],
                 "agent": to_checksum(b["agent"]), "funder": to_checksum(b["funder"]),
                 "verifier": to_checksum(b["verifier"]),

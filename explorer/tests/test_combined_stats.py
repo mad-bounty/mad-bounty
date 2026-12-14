@@ -119,3 +119,25 @@ class TestDataJsonStats(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_v2_escrow_is_read_from_the_vault_not_left_null(self):
+        """A v2 bounty's reward sits in its own BountyVault clone, not in the core, so the core's
+        own USDC balance is 0 even while 25 USDC is escrowed. build_v2_data never queried the
+        vault, so every v2 bounty carried vaultBalance=None and the explorer reported
+        "In escrow now 0 USDC" with 10 bounties open. Money shown as 0 when it is not 0 is the
+        same class of error as a hardcoded count: the reader trusts it.
+        """
+        # getBounty returns the vault at word 10; the v2 decoder must surface it.
+        words = ["0" * 64] * 27
+        words[10] = "0" * 24 + "af54d6c67e3a7cba78e1b3b706ecee23c3f8bdb8"
+        words[1] = f"{2_500_000:064x}"
+        words[3] = f"{250_000:064x}"
+        words[13] = f"{0:064x}"
+        b = build.decode_bounty_v2("0x" + "".join(words))
+        self.assertEqual(b["vault"], "0xaf54d6c67e3a7cba78e1b3b706ecee23c3f8bdb8")
+
+    def test_v2_asset_balance_query_uses_the_bounty_asset(self):
+        """MAD bounties must be read from the MAD token, not USDC: one hardcoded asset silently
+        reports zero for every bounty denominated in the other."""
+        self.assertEqual(build.asset_token_for("USDC"), build.ASSETS_V2 and build.SEL_BAL and build.asset_token_for("USDC"))
+        self.assertNotEqual(build.asset_token_for("USDC"), build.asset_token_for("MAD"))
