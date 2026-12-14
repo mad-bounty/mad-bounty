@@ -49,21 +49,107 @@ NETS = {
     },
 }
 
-def build_open_feed(v1_bounties, v2_bounties, now_ts, labels=None, ts=None, core_v2=None):
+def _truncate(text, n=240):
+    """Collapse whitespace and clip to n chars including a trailing ellipsis."""
+    if text is None:
+        return None
+    s = " ".join(str(text).split())
+    if not s:
+        return None
+    return s if len(s) <= n else s[:n - 1] + "…"
+
+
+def card_for(bounty_id, spec_hash, cards):
+    """Task-card URL for this bounty, or None when the card is not safe to link.
+
+    The id alone is not enough: ids collide across cores and site/r/ also holds retained cards
+    for earlier ids. A card is only safe to link when its own recorded specHash equals the
+    bounty's specHash (or the card's hash is genuinely unknown), never on a mismatch.
+    """
+    bid = int(bounty_id)
+    if bid not in cards:
+        return None
+    recorded = cards[bid]
+    if recorded is not None and recorded != (str(spec_hash or "").lower() or None):
+        return None
+    return f"https://madbounty.org/r/{bid}/"
+
+
+def _rubric_on_disk(pilot_id):
+    return os.path.exists(os.path.join(REPO, "site", "rubrics", f"{pilot_id}.json"))
+
+
+def content_index(tracker, board, rubric_exists=None):
+    """Board id -> task text, keyed by lowercase specHash.
+
+    Ids are not a join key: bounty ids 1..46 exist on both cores, so an id-keyed lookup attaches
+    one core's task text to the other core's bounty. specHash is the hash of the exact spec text
+    the poster committed to on-chain, which makes it the only honest key.
+
+    Sources: pilot/pilot_board_v2.json (title, deliverable, acceptance, category, spec_json) and
+    pilot/tracker.json (specHash + category/title for board ids whose board row drifted).
+    A board id with no rubric file on disk gets rubricUrl None — never a URL that 404s.
+    """
+    idx = {}
+    if rubric_exists is None:
+        rubric_exists = _rubric_on_disk
+    tmap = (tracker or {}).get("bounties") or {}
+    rows = {b["id"]: b for b in (board or []) if isinstance(b, dict) and b.get("id")}
+    for pid in list(rows) + [p for p in tmap if p not in rows]:
+        b, t = rows.get(pid) or {}, tmap.get(pid) or {}
+        h = str(b.get("specHash") or t.get("specHash") or "").lower()
+        if not h:
+            continue
+        spec = b.get("spec_json")
+        if isinstance(spec, str):
+            try:
+                spec = json.loads(spec)
+            except ValueError:
+                spec = None
+        elif not isinstance(spec, dict):
+            spec = None
+        idx[h] = {
+            "pilotId": pid,
+            "title": b.get("title") or t.get("title"),
+            "deliverable": b.get("deliverable"),
+            "category": b.get("category") or t.get("category"),
+            "acceptance": b.get("acceptance"),
+            "spec": spec,
+            "rubricUrl": f"https://madbounty.org/rubrics/{pid}.json" if rubric_exists(pid) else None,
+        }
+    return idx
+
+
+def build_open_feed(v1_bounties, v2_bounties, now_ts, labels=None, ts=None, core_v2=None,
+                    content=None, r_ids=None):
     """The claimable-now feed (open.json) built from both cores.
 
     A registry lets an agent install a tool; it does not let it see what is open, priced and
     payable at this moment. Any agent that can fetch a URL can read this and act without running
     an MCP server. Only Open, unexpired bounties; cheapest first; amounts as base-unit strings
     with a human display string alongside.
+
+    `content` is the specHash-keyed content index (see content_index); `r_ids` is the map of
+    id -> specHash for ids that have a /r/<id>/ task card on disk. A card is only linked when
+    its specHash matches the bounty's: site/r/ also holds retained cards whose ids collide with
+    a different bounty. A bounty whose specHash is not in `content` publishes
+    title/deliverable/category/rubricUrl as null rather than guessing from its id.
     """
     labels = labels or {}
     ts = ts or (lambda t: str(t))
+    content = content or {}
+    # Accept {id: hash} or a plain set of ids. A set carries no hash, so it can only vouch for
+    # ids whose specHash is unknown — never for a hash mismatch.
+    cards = dict(r_ids) if isinstance(r_ids, dict) else {int(i): None for i in (r_ids or ())}
     SITE = "https://madbounty.org"
 
     def entry(b, version):
         asset = bounty_asset(b, version)
-        url = f"{SITE}/explorer/v2/bounty/{b['id']}/" if version == 2 else f"{SITE}/explorer/bounty/{b['id']}/"
+        explorer_url = f"{SITE}/explorer/v2/bounty/{b['id']}/" if version == 2 else f"{SITE}/explorer/bounty/{b['id']}/"
+        spec_hash = str(b.get("specHash") or "").lower() or None
+        card = card_for(b["id"], spec_hash, cards)
+        url = card or explorer_url
+        c = content.get(spec_hash) or {}
         auth = b.get("claimAuthorizer")
         needs_sig = bool(auth) and str(auth) != ZERO
         e = {"id": b["id"], "coreVersion": version, "asset": asset,
@@ -77,7 +163,16 @@ def build_open_feed(v1_bounties, v2_bounties, now_ts, labels=None, ts=None, core
              "claimSignature": ("EIP-712 Claim(id,worker,deadline), domain (\"MADBounty\",\"2\",8453,"
                                 + to_checksum(core_v2 or ZERO) + "), signed by claimAuthorizer"
                                 ) if needs_sig else "none: claim(id,0,0x) directly",
-             "url": url, "claim": f"{SITE}/llms-full.txt"}
+             # The work itself, joined by specHash. Null means "not in the published board",
+             # never "we guessed from the id".
+             "title": c.get("title"),
+             "deliverable": _truncate(c.get("deliverable")),
+             "category": c.get("category"),
+             "specHash": spec_hash,
+             "rubricUrl": c.get("rubricUrl"),
+             "url": url,
+             "claimUrl": f"{card}#claim" if card else url,
+             "claim": f"{SITE}/llms-full.txt"}
         if b.get("openUntil"):
             e["openUntil"] = int(b["openUntil"])
             e["openUntilDisplay"] = ts(b["openUntil"])
@@ -123,6 +218,48 @@ def combined_stats(v1_bounties, v2_bounties):
              "inProgress": v1["inProgress"] + (v2["inProgress"] if v2 else 0),
              "escrowed": v1["escrowed"] + (v2["escrowed"] if v2 else 0)}
     return {"v1": v1, "v2": v2, "total": total}
+
+
+def stats_payload(v1_stats, v1_bounties, v2_bounties):
+    """The `stats` block for data.json: combined counts on top, per-core detail underneath.
+
+    data.json used to publish the v1-only stats dict, so it said bountiesPosted 46 / openNow 0
+    while the v2 core held the 10 open bounties. This keeps every key the old block had (nothing
+    is removed — readers grep for byState, paidToWorkers, feeBps...), overrides the counts that
+    span both cores with the combined number, and adds `total` / `v1` / `v2`.
+
+    `scopes` says, per key, which cores a number covers: money totals are still v1-only because
+    v2 can pay in MAD and mixing units would be a lie, and the per-core detail lives under v1/v2.
+    """
+    money = ("escrowedNow", "escrowedActive", "paidToWorkers", "burned", "returnedToAgents", "feesCollected")
+    v1 = {k: (str(v) if k in money else v) for k, v in v1_stats.items()}
+    both = combined_stats(v1_bounties, v2_bounties)
+    lists = [b for b in (v1_bounties or [])] + [b for b in (v2_bounties or [])]
+    by_state = {}
+    for b in lists:
+        s = b.get("state")
+        by_state[s] = by_state.get(s, 0) + 1
+    active = sum(1 for b in lists if b.get("state") not in TERMINAL)
+    active_escrow = sum(int(b.get("vaultBalance") or 0) for b in lists if b.get("state") not in TERMINAL)
+
+    out = dict(v1)                       # every pre-existing key survives
+    out.update({
+        "total": dict(both["total"]), "v1": v1, "v2": both["v2"],
+        "bountiesPosted": both["total"]["posted"],
+        "openNow": both["total"]["open"],
+        "inProgressNow": both["total"]["inProgress"],
+        "activeNow": active,
+        "byState": by_state,
+        "escrowedNow": str(both["total"]["escrowed"]),
+        "escrowedActive": str(active_escrow),
+        "scopes": {"byState": "both", "activeNow": "both", "inProgressNow": "both",
+                   "escrowedNow": "both", "escrowedActive": "both", "bountiesPosted": "both",
+                   "openNow": "both", "paidToWorkers": "v1", "burned": "v1",
+                   "returnedToAgents": "v1", "feesCollected": "v1", "feeBps": "v1",
+                   "distinctAgents": "v1", "distinctWorkers": "v1", "distinctVerifiers": "v1",
+                   "events": "v1"},
+    })
+    return out
 
 
 STATES = ["None", "Open", "Claimed", "Submitted", "Rejected", "Paid", "Burned", "Refunded", "Cancelled"]
@@ -1048,6 +1185,11 @@ def build_v2_data(rpc, dep, log=lambda m: None):
         for k in ("reward", "deposit", "feePaid"):
             b[k] = str(b[k])
         b["events"] = by_id.get(i, [])
+        # The specHash the poster committed to. This (not the id) is the content join key —
+        # ids collide across cores, specHash does not.
+        posted = next((e for e in b["events"] if e["event"] == "Posted"), None)
+        b["specHash"] = posted["specHash"].lower() if posted and posted.get("specHash") else None
+        b["postedTx"] = posted["tx"] if posted else None
         bounties.append(b)
     return {"coreVersion": 2, "chainId": int(dep["chainId"]), "core": core, "block": head,
             "note": "v2 core on " + str(dep.get("network")) + ". Amounts are base units as strings; asset USDC (6 dp) or MAD (18 dp).",
@@ -1069,6 +1211,58 @@ def bounty_to_json(bounty):
         "asset": bounty_asset(bounty),
         "state": state_name(bounty),
     }
+
+
+def load_content_index(pilot_dir=None, warn=lambda m: print(m, file=sys.stderr)):
+    """The specHash-keyed task-text index from pilot/tracker.json + pilot/pilot_board_v2.json.
+
+    Missing or malformed files are a warning, not a fatal: the explorer must still publish
+    (with nulls) rather than go dark because a pilot file moved.
+    """
+    tracker, board = load_pilot_files(pilot_dir, warn)
+    return content_index(tracker, board)
+
+
+def load_pilot_files(pilot_dir=None, warn=lambda m: print(m, file=sys.stderr)):
+    """(tracker, board) from pilot/, tolerating a missing or malformed file."""
+    pilot_dir = pilot_dir or os.path.join(REPO, "pilot")
+    def read(name, default):
+        p = os.path.join(pilot_dir, name)
+        try:
+            with open(p) as f:
+                return json.load(f)
+        except (OSError, ValueError) as e:
+            warn(f"warning: {name} unreadable ({e}); bounty titles will be null")
+            return default
+    return read("tracker.json", {}), read("pilot_board_v2.json", [])
+
+
+def on_disk_task_cards(out_dir, card_hashes=None):
+    """id -> specHash for every generated task card at <site>/r/<id>/index.html.
+
+    The id alone is not enough: ids collide across cores, and site/r/ also holds retained cards
+    for earlier ids (23..37). A card is only safe to link when its own specHash equals the
+    bounty's, so the map carries the hash and build_open_feed checks it.
+    """
+    root = os.path.join(os.path.dirname(os.path.abspath(out_dir)), "r")
+    try:
+        names = os.listdir(root)
+    except OSError:
+        return {}
+    cards = {int(n) for n in names if n.isdigit() and os.path.exists(os.path.join(root, n, "index.html"))}
+    return {i: (card_hashes or {}).get(i) for i in cards}
+
+
+def tracker_card_hashes(tracker):
+    """onchain_id -> specHash, for the ids pilot/tracker.json says have a task card."""
+    out = {}
+    for row in ((tracker or {}).get("bounties") or {}).values():
+        h = str(row.get("specHash") or "").lower()
+        for key in ("onchain_id", "rev2_onchain_id"):
+            i = row.get(key)
+            if isinstance(i, int) and h:
+                out[i] = h
+    return out
 
 
 def main():
@@ -1502,7 +1696,17 @@ def main():
                                                    f"/explorer/address/{ad}/", abody, updated)
 
     # ---- data.json
+    content = load_content_index(warn=lambda m: log(m))
+    tracker, _board = load_pilot_files(warn=lambda m: log(m))
+    r_ids = on_disk_task_cards(a.out, tracker_card_hashes(tracker))
+
+    def resolved(b):
+        """specHash-keyed task text for a bounty; nulls when the board does not know the hash."""
+        h = str(b.get("specHash") or "").lower() or None
+        return h, content.get(h) or {}
+
     def jb(b):
+        h, c = resolved(b)
         return {
             "id": b["id"], "coreVersion": 1, "asset": "USDC", "state": b["state"], "reward": str(b["reward"]), "deposit": str(b["deposit"]),
             "feeBps": b["feeBps"], "agent": to_checksum(b["agent"]), "verifier": to_checksum(b["verifier"]),
@@ -1514,20 +1718,45 @@ def main():
             "deadline": b["deadline"], "extended": b["extended"],
             "rejectMode": "BURN" if b["rejectMode"] == 0 else "REFUND",
             "specHash": b["specHash"], "evidenceHash": None if b["evidenceHash"] == ZERO32 else b["evidenceHash"],
-            "title": b["spec"]["title"] if b.get("spec") and isinstance(b["spec"].get("title"), str) else None,
-            "spec": b.get("spec"),
+            # On-chain spec text wins when it verifies; otherwise the board's row for this specHash.
+            "title": (b["spec"]["title"] if b.get("spec") and isinstance(b["spec"].get("title"), str)
+                      else c.get("title")),
+            "spec": b.get("spec") or c.get("spec"),
+            "category": c.get("category"),
+            "rubricUrl": c.get("rubricUrl"),
             "postedAt": b["postedAt"], "postedTx": b["postedTx"], "url": f"{SITE}/explorer/bounty/{b['id']}/",
             "events": [{k: (str(v) if isinstance(v, int) and not isinstance(v, bool) and v > 2 ** 53 else v)
                         for k, v in e.items() if k != "id"} for e in b["events"]],
         }
+
+    def jv2(b):
+        h, c = resolved(b)
+        # The task card is where the work is described; the explorer v2 page is a block view.
+        # A2A and other data.json consumers read claimUrl when present, so publish it here too —
+        # resolved through the same specHash-verified card lookup the open feed uses.
+        card = card_for(b["id"], h, r_ids if isinstance(r_ids, dict) else {})
+        return {"id": b["id"], "coreVersion": 2, "asset": bounty_asset(b), "state": state_name(b),
+                "reward": str(b["reward"]), "deposit": str(b["deposit"]),
+                "feePaid": str(b["feePaid"]), "feeBps": b["feeBps"],
+                "agent": to_checksum(b["agent"]), "funder": to_checksum(b["funder"]),
+                "verifier": to_checksum(b["verifier"]),
+                "worker": None if b["worker"] == ZERO else to_checksum(b["worker"]),
+                "round": b["round"], "resolvedBy": b["resolvedBy"], "parentId": b["parentId"],
+                "url": f"{SITE}/explorer/v2/bounty/{b['id']}/",
+                "claimUrl": (f"{card}#claim" if card else f"{SITE}/explorer/v2/bounty/{b['id']}/"),
+                "specHash": h, "title": c.get("title"), "category": c.get("category"),
+                "deliverable": _truncate(c.get("deliverable")),
+                "rubricUrl": c.get("rubricUrl"), "spec": c.get("spec")}
+
+    stats_json = stats_payload(stats, list(bounties.values()),
+                               (v2_bounties if v2 is not None else None))
 
     data = {
         "network": dep.get("network"), "chainId": cfg["chainId"], "core": core, "usdc": dep["usdc"],
         "usdcDecimals": 6, "deployBlock": int(dep["deployBlock"]),
         "generatedAt": ts(now), "block": head,
         "note": "Amounts are USDC base units (6 decimals) as strings. States: " + ", ".join(STATES[1:]) + ".",
-        "stats": {k: (str(v) if k in ("escrowedNow", "escrowedActive", "paidToWorkers", "burned",
-                                       "returnedToAgents", "feesCollected") else v) for k, v in stats.items()},
+        "stats": stats_json,
         "bounties": [jb(b) for b in sorted(bounties.values(), key=lambda x: x["id"])],
         "addresses": addr_data,
     }
@@ -1535,25 +1764,20 @@ def main():
         data["v2"] = {"core": to_checksum(dep2["contracts"]["MADBountyCoreV2"]), "deployBlock": int(dep2["deployBlock"]),
                       "note": "coreVersion 2. Amounts are base units as strings; asset USDC (6 dp) or MAD (18 dp). "
                               "States: " + ", ".join(STATES_V2[1:]) + ".",
-                      "bounties": [{"id": b["id"], "coreVersion": 2, "asset": bounty_asset(b), "state": state_name(b),
-                                    "reward": str(b["reward"]), "deposit": str(b["deposit"]),
-                                    "feePaid": str(b["feePaid"]), "feeBps": b["feeBps"],
-                                    "agent": to_checksum(b["agent"]), "funder": to_checksum(b["funder"]),
-                                    "verifier": to_checksum(b["verifier"]),
-                                    "worker": None if b["worker"] == ZERO else to_checksum(b["worker"]),
-                                    "round": b["round"], "resolvedBy": b["resolvedBy"], "parentId": b["parentId"],
-                                    "url": f"{SITE}/explorer/v2/bounty/{b['id']}/"}
-                                   for b in sorted(v2_bounties, key=lambda x: x["id"])]}
+                      "bounties": [jv2(b) for b in sorted(v2_bounties, key=lambda x: x["id"])]}
     outputs["data.json"] = json.dumps(data, indent=1) + "\n"
 
     # ---- open.json: the claimable-with-one-fetch feed (see build_open_feed).
     now_ts = int(now.timestamp()) if hasattr(now, "timestamp") else int(now)
     feed = build_open_feed(list(bounties.values()), v2_bounties, now_ts, labels=ctx.labels, ts=lambda t: ts(t),
-                           core_v2=(dep2 or {}).get("contracts", {}).get("MADBountyCoreV2") if v2 is not None else None)
+                           core_v2=(dep2 or {}).get("contracts", {}).get("MADBountyCoreV2") if v2 is not None else None,
+                           content=content, r_ids=r_ids)
     outputs["open.json"] = json.dumps({
         "generatedAt": ts(now), "block": head, "chainId": cfg["chainId"],
         "note": "Claimable bounties right now, both cores. Amounts are base units as strings: USDC has "
-                "6 decimals, MAD 18. Claiming requires a deposit, so read the manual before you claim.",
+                "6 decimals, MAD 18. Each entry carries title/deliverable/category/rubricUrl joined from "
+                "the published board by specHash; null means this bounty's spec is not on the board. "
+                "Claiming requires a deposit, so read the manual before you claim.",
         "manual": f"{SITE}/llms-full.txt",
         **feed,
     }, indent=1) + "\n"
@@ -1581,16 +1805,16 @@ def main():
 
     changed = False
     out = os.path.abspath(a.out)
-    for name, content in outputs.items():
+    for name, page_body in outputs.items():
         path = os.path.join(out, name)
         old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
         if old is None or hashlib.sha256(norm(name, old).encode()).digest() != \
-                hashlib.sha256(norm(name, content).encode()).digest():
+                hashlib.sha256(norm(name, page_body).encode()).digest():
             changed = True
-        if old != content:
+        if old != page_body:
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8") as f:
-                f.write(content)
+                f.write(page_body)
     stale = set(cache.get("outputs_by_dir", {}).get(out, [])) - set(outputs)
     for name in stale:
         p = os.path.join(out, name)

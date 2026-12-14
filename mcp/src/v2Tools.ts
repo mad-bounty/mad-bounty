@@ -169,7 +169,7 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
   }));
 
   server.registerTool('madb_v2_claim', {
-    description: 'Claim an Open v2 bounty, locking the asset-matched worker deposit; a reject or missed work window burns it. Check the verifier and task spec first. Unsigned mode provides approval and claim for the worker wallet.',
+    description: 'Claim an Open v2 bounty, locking the asset-matched worker deposit; a reject or missed work window burns it. Check the verifier and task spec first. Before claiming, run madb_check_bounty_safety with coreVersion: 2 (v1 and v2 bounty ids collide, so the core must be named) and refuse if safe=false. Unsigned mode provides approval and claim for the worker wallet.',
     inputSchema: { id, authDeadline: id.optional(), authSig: hex.optional() }, annotations: { destructiveHint: true },
   }, guard(async ({ id, authDeadline, authSig }) => {
     const b = await bounty(BigInt(id));

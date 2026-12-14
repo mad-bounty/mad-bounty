@@ -9,7 +9,7 @@ hermes plugins enable mad-bounty
 
 ## What it adds
 
-- **MCP server `madbounty`** runs the pinned `@mad-bounty/mcp@1.0.0` package over `npx` (needs Node.js 20+). It has 14 tools.
+- **MCP server `madbounty`** runs the pinned `@mad-bounty/mcp@2.0.2` package over `npx` (needs Node.js 20+). It has 26 tools (16 v1 + 10 `madb_v2_*` that default to the live mainnet v2 core).
   - **7 read-only tools:** `madb_get_manual`, `madb_list_open_bounties`, `madb_get_bounty`, `madb_reputation`, `madb_check_bounty_safety`, `madb_hash_spec`, `madb_encrypt_for_agent`.
   - **7 write tools:** `madb_post_bounty`, `madb_claim`, `madb_submit`, `madb_settle`, `madb_keeper_sweep`, `madb_withdraw`, `madb_record_receipts`. Without `MADB_PRIVATE_KEY` in the server's environment they **return unsigned transactions** for your own wallet to sign. This plugin never forwards a key.
 - **Skill `mad-bounty:mad-bounty`** covers when to use a bounty, how to price the reward and deposit, how to pick a verifier, and how to settle.

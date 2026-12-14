@@ -7,7 +7,8 @@ import { getAddress, isAddress, type Address, type Hex } from 'viem';
 import { registerV2Tools } from './v2Tools.js';
 import {
   EIP712_TYPES, encryptForAgent, hashEvidence, formatUsdc, hashSpec, hashSpecExact,
-  minDepositFor, defaultDepositFor, parseUsdc, specTextOf, type UnsignedTx,
+  minDepositFor, defaultDepositFor, parseUsdc, specTextOf, checkBountyForWorkerV2,
+  createClientV2, ZERO_ADDRESS, type UnsignedTx, type MADBountyClientV2,
   createReputation, MADRECEIPTS_ABI,
 } from '@mad-bounty/sdk';
 import { encodeFunctionData } from 'viem';
@@ -238,24 +239,117 @@ export function createServer(cfg: ServerConfig) {
     title: 'Check bounty safety (worker)',
     description:
       'Run the worker-side safety check on a bounty BEFORE claiming it. Claiming locks your deposit, which burns on reject or a missed work window. ' +
-      'Returns safe=false with DANGER warnings for: REFUND mode where the verifier is the agent, an unknown verifier, or a known adapter whose ' +
-      'per-bounty config uses signers you do not trust (pass trustedSigners) or an OnchainCheck the agent could falsify (the agent can then take your work for free); ' +
-      'bounty not Open; expired. WARN for high deposit/reward ratio, short work window, unknown verifier, OnchainCheck targets to read. ' +
-      'Do NOT claim when safe=false unless a human explicitly accepts the risk. Read-only.',
+      'Bounty ids COLLIDE across the two cores (v1 and v2 both number from 1), so this tool takes coreVersion (1 or 2). Omit it and the tool probes both cores: ' +
+      'an id that exists on only one core resolves to that core; an id that exists on both comes back with ambiguous=true and candidates naming each core and its state, ' +
+      'and you must re-run with coreVersion — the tool never guesses. The verdict always comes from the core named in the output coreVersion field. ' +
+      'Returns safe=false with DANGER warnings for: not found on the core checked, bounty not Open, expired; on v1 also REFUND mode where the verifier is the agent, an unknown ' +
+      'verifier, or a known adapter whose per-bounty config uses signers you do not trust (pass trustedSigners) or an OnchainCheck the agent could falsify; on v2 a verifier ' +
+      'that can never settle (no core(), no ERC-1271, or an adapter of another core) and a passed hardDeadline. WARN for high deposit/reward ratio, short work window, MAD-denominated ' +
+      'deposit, unknown verifier, OnchainCheck targets to read. Do NOT claim when safe=false unless a human explicitly accepts the risk. Read-only.',
     inputSchema: {
       id: idSchema,
-      knownSafeVerifiers: z.array(addr).optional().describe('Extra verifier addresses you trust (added to MADB_KNOWN_VERIFIERS).'),
+      coreVersion: z.union([z.literal(1), z.literal(2)]).optional().describe(
+        'Core the id belongs to: 1 (v1 legacy) or 2 (v2). Omit to resolve automatically by reading both cores; only an id present on both is ambiguous, and that returns ambiguous=true.'),
+      knownSafeVerifiers: z.array(addr).optional().describe('Extra v1 verifier addresses you trust (added to MADB_KNOWN_VERIFIERS).'),
       worker: addr.optional().describe('Your address (defaults to the MADB_PRIVATE_KEY signer), to flag self-dealing.'),
-      trustedSigners: z.array(addr).optional().describe('Signer keys you trust as independent of the agent (human verifiers, oracle keys, 0G enclave signers). Added to MADB_TRUSTED_SIGNERS. Adapter signers not on this list make a REFUND bounty unsafe.'),
+      trustedSigners: z.array(addr).optional().describe('v1: signer keys you trust as independent of the agent (human verifiers, oracle keys, 0G enclave signers). Added to MADB_TRUSTED_SIGNERS. Adapter signers not on this list make a REFUND bounty unsafe.'),
     },
     annotations: { readOnlyHint: true },
-  }, wrap(async ({ id, knownSafeVerifiers, worker, trustedSigners }) => {
+  }, wrap(async ({ id: rawId, coreVersion, knownSafeVerifiers, worker, trustedSigners }) => {
+    const nid = bid(rawId);
     const w = (worker as Address | undefined) ?? rt.signer;
-    const r = await rt.client().safety.checkBountyForWorker(bid(id), {
-      knownSafeVerifiers: knownSafe(knownSafeVerifiers), worker: w, adapters: cfg.adapters,
-      trustedSigners: [...cfg.trustedSigners, ...((trustedSigners as Address[] | undefined) ?? [])],
-    });
-    return { ...r, core_version: 'v1' as const };
+
+    // v1 path: unchanged (existing checkBountyForWorker signature and v1 warning codes).
+    const v1Check = async () => {
+      if (!cfg.core) throw new Error('v1 core is not configured for this chain: pass coreVersion: 2 or set MADB_CORE.');
+      const r = await rt.client().safety.checkBountyForWorker(nid, {
+        knownSafeVerifiers: knownSafe(knownSafeVerifiers), worker: w, adapters: cfg.adapters,
+        trustedSigners: [...cfg.trustedSigners, ...((trustedSigners as Address[] | undefined) ?? [])],
+      });
+      return { ...r, coreVersion: 1 as const, core_version: 'v1' as const };
+    };
+
+    // v2 path: verdict from v2 state + the same verifier classification madb_v2_check_verifier exposes.
+    let v2Read: MADBountyClientV2 | undefined;
+    const clientV2 = (): MADBountyClientV2 => {
+      if (!cfg.v2Core) throw new Error(`no v2 core configured for chain ${cfg.chainId}: set MADB_CORE_V2 (no v2 deployment is known here).`);
+      v2Read ??= createClientV2({
+        publicClient: rt.publicClient as never, core: cfg.v2Core, usdc: cfg.usdc, router: cfg.v2Router ?? ZERO_ADDRESS,
+      });
+      return v2Read;
+    };
+    const v2Check = async () => {
+      const c = clientV2();
+      const r = await checkBountyForWorkerV2(
+        { getBounty: c.getBounty, publicClient: c.publicClient, core: c.core, checkVerifierV2: c.checkVerifierV2 },
+        nid, { worker: w },
+      );
+      return { ...r, coreVersion: 2 as const, core_version: 'v2' as const, verifierKind: r.verifier.kind };
+    };
+    /** Cheap state read on one core; null when that core is not configured. */
+    const stateOfCore = async (version: 1 | 2): Promise<string | null> => {
+      if (version === 1) return cfg.core ? (await rt.client().getBounty(nid)).state : null;
+      return cfg.v2Core ? (await clientV2().getBounty(nid)).state : null;
+    };
+
+    if (coreVersion === 1) {
+      const r = await v1Check();
+      if (r.bounty.state === 'None' && cfg.v2Core) {
+        const s2 = await stateOfCore(2).catch(() => null);
+        if (s2 && s2 !== 'None') return { ...r, hint: `Bounty ${nid} is ${s2} on the v2 core ${cfg.v2Core}; re-run with coreVersion: 2.` };
+      }
+      return r;
+    }
+    if (coreVersion === 2) {
+      const r = await v2Check();
+      if (r.bounty.state === 'None' && cfg.core) {
+        const s1 = await stateOfCore(1).catch(() => null);
+        if (s1 && s1 !== 'None') return { ...r, hint: `Bounty ${nid} is ${s1} on the v1 core ${cfg.core}; re-run with coreVersion: 1.` };
+      }
+      return r;
+    }
+
+    if (!cfg.core && !cfg.v2Core) throw new Error('no MAD Bounty core is configured for this chain (MADB_CORE / MADB_CORE_V2)');
+
+    // coreVersion omitted: chain state decides. Ids collide across cores, so a singleton wins and a
+    // pair is reported as ambiguous — never silently prefer v1 (that was the defect).
+    const [s1, s2] = await Promise.all([
+      cfg.core ? stateOfCore(1) : Promise.resolve(null),
+      cfg.v2Core ? stateOfCore(2) : Promise.resolve(null),
+    ]);
+    const found1 = s1 !== null && s1 !== 'None';
+    const found2 = s2 !== null && s2 !== 'None';
+
+    if (found1 && found2) {
+      const [r1, r2] = await Promise.all([v1Check(), v2Check()]);
+      const message =
+        `Bounty ${nid} exists on BOTH cores, so the id alone is ambiguous: v1 core ${cfg.core} is ${r1.bounty.state} (safe=${r1.safe}), ` +
+        `v2 core ${cfg.v2Core} is ${r2.bounty.state} (safe=${r2.safe}). Re-run with coreVersion: 1 or coreVersion: 2 to choose the record you mean. ` +
+        'Do not claim until you know which core the bounty is on.';
+      return {
+        id: String(nid), coreVersion: null, core_version: null, ambiguous: true, safe: false,
+        warnings: [{ severity: 'DANGER', code: 'AMBIGUOUS_CORE', message }],
+        candidates: {
+          v1: { core: cfg.core, state: r1.bounty.state, safe: r1.safe },
+          v2: { core: cfg.v2Core, state: r2.bounty.state, safe: r2.safe },
+        },
+      };
+    }
+
+    const where = [
+      s1 !== null ? `v1 core ${cfg.core} state ${s1}` : null,
+      s2 !== null ? `v2 core ${cfg.v2Core} state ${s2}` : null,
+    ].filter((x): x is string => !!x).join(' and ');
+    if (!found1 && !found2) {
+      const base = cfg.core ? await v1Check() : await v2Check();
+      const message = `Bounty ${nid} does not exist on any configured core: ${where}.`;
+      return {
+        ...base, coreVersion: null, core_version: null,
+        warnings: base.warnings.map((x) => (x.code === 'NOT_FOUND' ? { ...x, message } : x)),
+        coresChecked: [cfg.core ? 1 : null, cfg.v2Core ? 2 : null].filter((v) => v !== null),
+      };
+    }
+    return found2 ? v2Check() : v1Check();
   }));
 
   server.registerTool('madb_hash_spec', {
@@ -364,7 +458,7 @@ export function createServer(cfg: ServerConfig) {
     description:
       'Claim an Open bounty as the worker. MONEY AT RISK: pulls the deposit in USDC from the signer (approves first if needed). ' +
       'The deposit BURNS if the verifier rejects or you miss the work window. You must submit before deadline = now + workWindow. ' +
-      'ALWAYS run madb_check_bounty_safety first and refuse if safe=false. Verify the spec you were given hashes to the on-chain specHash. ' +
+      'ALWAYS run madb_check_bounty_safety first and refuse if safe=false (pass coreVersion: 1 for this v1 tool: ids collide with v2). Verify the spec you were given hashes to the on-chain specHash. ' +
       'If claimAuthorizer is set, pass authDeadline + authSig from the authorizer. Without MADB_PRIVATE_KEY returns unsigned approve+claim transactions.',
     inputSchema: {
       id: idSchema,

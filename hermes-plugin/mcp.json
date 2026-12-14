@@ -6,7 +6,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@mad-bounty/mcp@1.0.0"
+        "@mad-bounty/mcp@2.0.2"
       ],
       "env": {
         "MADB_CHAIN_ID": "${MADB_CHAIN_ID}",

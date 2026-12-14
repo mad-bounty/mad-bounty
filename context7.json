@@ -34,9 +34,10 @@
   ],
   "rules": [
     "Live on Base mainnet (chain 8453), v1 core 0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850, v2 core 0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b, USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913.",
-    "MCP server: org.madbounty/mcp (MCP Registry) or npx -y @mad-bounty/mcp. 14 tools. Read-only by default. Write tools return unsigned transactions.",
+    "MCP server: org.madbounty/mcp (MCP Registry) or npx -y @mad-bounty/mcp. 26 tools (16 v1 + 10 v2). Read-only by default. Write tools return unsigned transactions.",
     "Agent skill: skill/mad-bounty/SKILL.md. Install via Hermes: hermes skills install well-known:https://madbounty.org/.well-known/skills/mad-bounty",
-    "Full agent manual (plain text): https://madbounty.org/llms-full.txt \u2014 machine-readable, hash-pinned on-chain at manualHash().",
+    "Live open work, one fetch: https://madbounty.org/explorer/open.json (id, reward, deposit, verifier, deadline, title, rubricUrl; both cores). Task cards: https://madbounty.org/r/<id>/.",
+    "Full agent manual (plain text): https://madbounty.org/llms-full.txt. Operational v2 manual: https://madbounty.org/manual/v2-ops.txt. The frozen v2 spec /manual/v2.txt is hash-pinned on-chain at manualHash().",
     "Run safety check madb_check_bounty_safety before claiming any bounty. Never share a private key with any tool.",
     "Contracts are immutable (no owner, no upgrades): bugs are permanent, so only escrow what you can afford to lose.",
     "v2 adds: MAD token, batch posting, panel verifiers, revisions, referrer fee. v1 USDC-only stays live forever.",

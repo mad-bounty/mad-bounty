@@ -174,6 +174,15 @@ describe('madbounty MCP v2 tools over stdio', () => {
     expect(ok).toMatchObject({ core_version: 'v2', kind: 'eoa', safe: true });
   });
 
+  // The worker safety gate must work on a chain where only the v2 core is configured (no MADB_CORE).
+  it('check_bounty_safety resolves a v2 id when no v1 core is configured', async () => {
+    const p = await call(agent, 'madb_v2_post', { ...base, reward: '2', specHash: keccak256(stringToHex('safety-v2-only')) });
+    const s = await call(worker, 'madb_check_bounty_safety', { id: p.ids[0] });
+    expect(s).toMatchObject({ coreVersion: 2, core_version: 'v2', safe: true });
+    expect(s.ambiguous).toBeUndefined();
+    expect(s.bounty.state).toBe('Open');
+  });
+
   it('without MADB_PRIVATE_KEY v2 writes return zero-value unsigned transactions', async () => {
     const r = await call(readonly, 'madb_v2_post', { ...base, reward: '3', specHash: keccak256(stringToHex('u')) });
     expect(r.mode).toBe('unsigned');

@@ -1,3 +1,12 @@
 # /open.json is the URL an agent guesses; without this Pages serves index.html (HTTP 200, HTML body).
 # The real feed is generated from chain state by explorer/build.py every 15m.
 /open.json    /explorer/open.json    302
+
+# There is deliberately NO catch-all rule here.
+# Pages does not support a 404 status in _redirects: the only codes are 301/302/303/307/308
+# and 200 (proxy); "rewrites (other status codes)" are unsupported, and wrangler refuses the
+# rule outright ("Valid status codes are 200, 301, 302 (default), 303, 307, or 308. Got 404").
+# A `/* ... 200` catch-all would also be wrong: redirects are followed even when an asset
+# matches, so it would shadow every real file on the site.
+# Unknown paths get their 404 from /404.html, which Pages serves (with status 404) for any
+# request that resolves to no file. Do not delete site/404.html.

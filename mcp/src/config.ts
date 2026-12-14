@@ -60,20 +60,23 @@ export interface Runtime {
   /** throws a helpful error when MADB_CORE is missing */
   client: () => MADBountyClient;
   signer?: Address;
+  /** Read-only client for this chain; available even when no v1 core is configured (v2-only setups). */
+  publicClient: MADBountyClient['publicClient'];
 }
 
 export function makeRuntime(cfg: ServerConfig): Runtime {
   const chain = chainFor(cfg.chainId, cfg.rpcUrl);
   const transport = http(cfg.rpcUrl);
+  const publicClient = createPublicClient({ chain, transport, pollingInterval: 200 });
   const account = cfg.privateKey ? privateKeyToAccount(cfg.privateKey) : undefined;
   let cached: MADBountyClient | undefined;
   return {
     cfg,
     signer: account?.address,
+    publicClient: publicClient as never,
     client() {
       if (!cfg.core) throw new Error('MADB_CORE is not set. MAD Bounty core is not deployed on this chain yet, or the server is misconfigured.');
       if (!cached) {
-        const publicClient = createPublicClient({ chain, transport, pollingInterval: 200 });
         const walletClient = account ? createWalletClient({ chain, transport, account }) : undefined;
         cached = createClient({ publicClient: publicClient as never, walletClient: walletClient as never, core: cfg.core, usdc: cfg.usdc });
       }

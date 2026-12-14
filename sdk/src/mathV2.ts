@@ -1,4 +1,13 @@
-import { CONSTANTS_V2 } from './typesV2.js';
+import { formatUnits } from 'viem';
+import { CONSTANTS_V2, type AssetName } from './typesV2.js';
+
+/** Base units per whole token for each v2 asset. USDC is 6-decimal, MAD is 18-decimal. */
+export const ASSET_DECIMALS_V2: Record<AssetName, number> = { USDC: 6, MAD: 18 };
+
+/** Human amount in the bounty's own asset (USDC or MAD). */
+export function formatAssetAmountV2(v: bigint, asset: AssetName): string {
+  return formatUnits(v, ASSET_DECIMALS_V2[asset]);
+}
 
 /** v2 min deposit: ceil(10% of reward), no absolute floor (C3). */
 export function minDepositForV2(reward: bigint): bigint {

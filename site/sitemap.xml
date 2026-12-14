@@ -8,6 +8,7 @@
   <url><loc>https://madbounty.org/llms.txt</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://madbounty.org/llms-full.txt</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://madbounty.org/agents.md</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://madbounty.org/manual/v2-ops.txt</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://madbounty.org/manual/v1.txt</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://madbounty.org/.well-known/agent-card.json</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://madbounty.org/explorer/</loc><changefreq>hourly</changefreq></url>
@@ -75,4 +76,19 @@
   <url><loc>https://madbounty.org/rubrics/index.json</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://madbounty.org/rubrics/index.json</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://madbounty.org/.well-known/skills/index.json</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://madbounty.org/r/38/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/39/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/40/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/41/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/42/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/43/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/44/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/45/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/46/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/47/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/48/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/49/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/50/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/51/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://madbounty.org/r/52/</loc><lastmod>2026-12-14</lastmod></url>
 </urlset>
