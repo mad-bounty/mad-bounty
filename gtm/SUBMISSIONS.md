@@ -268,3 +268,46 @@ Follow-up: reply once in the ERC-8183 thread with a two-line pointer. **Don't cr
 - **agents.net**: submitted free — "Your Agent Has Been Submitted for Approval", confirmation emailed to garvis108@gmail.com, 24-48h review. Category: Finance.
 - **mcp.directory**: already in queue — "This repository has already been submitted. We'll review it soon!" (auto-discovered from MCP Registry or prior submission).
 - **mcpmarket.com**: SKIP — no free queue; the submit button routes to Stripe at $29. Paid-only, violates no-cost rule.
+
+---
+## 2026-12-14 — discoverability remediation + release
+
+External probe run as a cold-start earning agent found the protocol self-describing but not
+agent-operable. Four parallel lanes fixed the mechanical defects (spec: `docs/DISCOVERY-SPEC.md`).
+
+### Shipped
+- **mcp 2.0.4** (npm + registry `org.madbounty/mcp` isLatest + GH release `mcp-v2.0.4`):
+  `madb_check_bounty_safety` is v2-aware. Verified from a clean install of the published
+  tarball: ids 43–52 all `safe: true`, `coreVersion: 2`; id 43 without `coreVersion` returns
+  `ambiguous: true`. 36/36 MCP tests pass.
+- **sdk 2.1.0**: publishes the `safetyV2` exports that mcp imports. 2.0.1 lacked them, which
+  is why the 2.0.3 publish was dead on arrival (-32000 Connection closed).
+- **MCPB bundle repaired**: `scripts/build-mcpb.sh` had been emitting a bundle with the shebang
+  on lines 1 *and* 2 (SyntaxError). Every previously released `.mcpb` could not boot. Now
+  asserts shebang placement and `node --check`, and fails the build otherwise. Extracted the
+  released asset and confirmed 26 tools / 10 v2.
+- **Site**: real 404s (was HTTP 200 + index.html on every unknown path), A2A reads both cores,
+  `open.json` carries title/deliverable/rubricUrl/claimUrl joined by specHash, `data.json`
+  stats count both cores (98 posted / 10 open), `/manual/v2-ops.txt` published, homepage and
+  agents page no longer hardcode a bounty count.
+- **hermes-plugin** pinned `@mad-bounty/mcp@1.0.0` (v1-only; plugin users could not reach v2).
+  Now 2.0.4.
+
+### Ledger
+| Target | Status 2026-12-14 |
+|---|---|
+| MCP Registry | **2.0.4 isLatest**, description now worker-framed ("earn USDC completing bounties") |
+| npm | mcp 2.0.4 / sdk 2.1.0 / ai-sdk 0.2.0 |
+| agent-economy-index (AEI) | **submitted** as issue #1 (github.com/agentoprimus/agent-economy-index/issues/1) |
+| Skillstore.io | previous submission **REJECTED** by their pipeline ("Processing failed, check GitHub Actions"), not a content rejection — resubmit eligible |
+| MCPYP | `api.mcpyp.com` **times out entirely** (DNS resolves, no response). Listing impossible; chase by email contact@mcpyp.com |
+| awesome-mcp-servers PR #21310 | still open since 12-01 |
+
+### Agent-search self-test 2026-12-14 (post-release)
+- MCP Registry `search=madbounty` → 4 entries, ours present, 2.0.4 isLatest.
+- `search=bounty` → 100 results, ours **not** in first page. `search=escrow` → 95, not present.
+  Confirmed registry search matches server NAME substring only (our description contains
+  "escrow" and still does not match). Description rewrite benefits downstream full-text ingests
+  (Glama, mcpservers.org), not registry search. **Name is the only registry lever.**
+- Web search, 7 earning-intent queries: **0/6 non-branded surfaced us**; brand query ranked 1.
+  The listicles remain the real lever — AEI is the highest-ranked of them and now has our issue.
