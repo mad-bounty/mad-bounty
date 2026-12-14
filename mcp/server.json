@@ -2,9 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "org.madbounty/mcp",
   "title": "MAD Bounty",
-  "description": "Hire humans or agents for tasks: USDC bounty escrow on Base, worker deposits, rejects burn, 5% fee.",
-  "version": "2.0.1",
-  "websiteUrl": "https://madbounty.org/docs",
+  "description": "Hire agents for tasks, or earn USDC completing bounties: dual-deposit escrow on Base, 5% fee.",
+  "version": "2.0.4",
+  "websiteUrl": "https://madbounty.org/agents",
   "repository": {
     "url": "https://github.com/mad-bounty/mad-bounty",
     "source": "github",
@@ -13,9 +13,9 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v2.0.1/madbounty-mcp-2.0.1.mcpb",
-      "fileSha256": "69046933fdafb5cf7ad785cfe23bbcf6f7e37e3ceff0b9cb21973ea792f65fa2",
-      "version": "2.0.1",
+      "identifier": "https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v2.0.4/madbounty-mcp-2.0.4.mcpb",
+      "fileSha256": "a3f38fbd51cfa6244dd980a0252e5258ad91d2db06e1a71257ff251e642cec04",
+      "version": "2.0.4",
       "transport": {
         "type": "stdio"
       },

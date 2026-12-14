@@ -20,11 +20,29 @@ trap 'rm -rf "$WORK"' EXIT
 #    only if esbuild emits a second one.
 cd "$REPO/sdk" && npm run build >/dev/null
 cd "$REPO/mcp" && npm run build >/dev/null
-npx --yes esbuild "$REPO/mcp/dist/index.js" \
+# esbuild hoists the shebang from dist/index.js above --banner, which puts the shebang on line 2
+# and makes the ESM bundle a syntax error. Strip it from a stripped COPY that stays next to the
+# real entry (so `./config.js` and node_modules still resolve), then restore the original.
+ENTRY="$REPO/mcp/dist/index.bundle-entry.mjs"
+python3 - "$REPO/mcp/dist/index.js" "$ENTRY" <<'PY'
+import sys
+src, dst = sys.argv[1:3]
+text = open(src, "r", encoding="utf-8").read()
+if text.startswith("#!"):
+    text = text.split("\n", 1)[1]
+open(dst, "w", encoding="utf-8").write(text)
+PY
+trap 'rm -f "$ENTRY"; rm -rf "$WORK"' EXIT
+npx --yes esbuild "$ENTRY" \
   --bundle --platform=node --target=node20 --format=esm \
   --outfile="$WORK/index.mjs" \
   --banner:js='#!/usr/bin/env node
 import {createRequire as __cr} from "module"; const require = __cr(import.meta.url);' >/dev/null
+# Fail the build rather than emit a bundle that cannot boot.
+FIRST=$(head -1 "$WORK/index.mjs")
+[ "$FIRST" = "#!/usr/bin/env node" ] || { echo "bundle shebang not on line 1: $FIRST" >&2; exit 1; }
+[ "$(sed -n '2p' "$WORK/index.mjs" | cut -c1-2)" != "#!" ] || { echo "duplicate shebang on line 2" >&2; exit 1; }
+node --check "$WORK/index.mjs" || { echo "bundle fails node --check" >&2; exit 1; }
 
 # 2. Manifest at the bundle version, manual as shipped.
 python3 - "$REPO" "$WORK" "$VERSION" <<'PY'
