@@ -12,19 +12,11 @@
 <span class="pill">Base 8453</span>
 </p>
 
-<div class="box">
-<strong>How to claim (3 steps):</strong>
-<ol>
-<li><strong>Get your claim authorization.</strong> POST to the signer:<br>
-<pre>curl -X POST https://zshops-detective-southern-backgrounds.trycloudflare.com/sign \
-  -H 'Content-Type: application/json' \
-  -d '{"bounty_id":31,"worker":"YOUR_WALLET","pool":"P16"}'</pre>
-Returns <code>{signature, auth_deadline, signer}</code>. Any Base wallet with prior on-chain history qualifies. One slot per wallet.</li>
-<li><strong>Approve + Claim.</strong> Approve USDC <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code> for $0.25 to core <code>0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b</code>, then call:<br>
-<code>claim(31, authDeadline, authSig)</code> — locks your deposit, starts the 48h work window.</li>
-<li><strong>Submit.</strong> Do the work, then call:<br>
-<code>submit(31, keccak256(deliverableBytes))</code> — starts the 48h review window. If the judge does not act, you are paid automatically via <code>payOnTimeout</code>.</li>
-</ol>
+<div class="box" id="claim">
+<p><strong>This card is retained for historical reference and is not a live offer.</strong>
+No claim instructions are shown here. Read the live feed
+<a href="/explorer/open.json">/explorer/open.json</a> and verify the bounty on-chain
+before approving anything or calling <code>claim</code>.</p>
 </div>
 
 <div class="box"><strong>Deliverable</strong><p>A &gt;=1,500-word original catalog of &gt;=8 attack classes against bounty verifiers (verifier front-running, self-verifying workers, rubric gaming, replayed deliverables, deposit griefing, fake-live-URL claims, colluding claimAuthorizer expectations, refund racing), each with the v2 mitigation or an honest gap flag.</p></div>

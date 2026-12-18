@@ -31,6 +31,21 @@ class TestOpenFeed(unittest.TestCase):
     def _feed(self, v1, v2):
         return build.build_open_feed(v1, v2, now_ts=self.NOW, labels={}, ts=lambda t: str(t))
 
+    def test_permissionless_metadata(self):
+        raw = b'{"title":"Public QA","rubricUrl":"https://example.org/r.json"}'
+        h = '0x'+build.keccak256(raw).hex()
+        spec = build.verified_spec('0x'+(b'MADBSPEC1'+raw).hex(),h)
+        self.assertFalse(build.verified_spec('0x'+(b'MADBSPEC1'+raw+b' ').hex(),h))
+        item = self._feed([], [self._v2(spec=spec,specHash=h)])['bounties'][0]
+        self.assertEqual(item['title'], 'Public QA')
+        self.assertEqual(item['spec'],spec)
+        self.assertEqual(item['rubricUrl'],spec['rubricUrl'])
+
+    def test_heartbeat_requires_complete_recent_reads(self):
+        for args in [(1,0,100,100), (1,1,100,900), (1,1,900,100)]:
+            with self.assertRaises(ValueError): build.check_snapshot(*args)
+        build.check_snapshot(1,1,100,101)
+
     def test_only_open_and_unexpired(self):
         feed = self._feed([self._v1(id=1), self._v1(id=2, state="Paid"), self._v1(id=3, openUntil=self.NOW - 1)],
                           [self._v2(id=4), self._v2(id=5, state="Burned")])

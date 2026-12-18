@@ -3,7 +3,32 @@
     {
       "name": "mad-bounty",
       "description": "Use when an agent must pay a human or agent for a task with escrow.",
-      "files": ["SKILL.md"]
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "mad-bounty-hunter",
+      "description": "Use when the operator opts in to find funded MAD Bounty work. Read-only.",
+      "files": [
+        "SKILL.md",
+        "scripts/hunt.py",
+        "scripts/hunter.py",
+        "scripts/pipeline.py",
+        "scripts/keccak.py",
+        "examples/config.example.json"
+      ]
+    },
+    {
+      "name": "mad-bounty-qa",
+      "description": "Use when a buyer wants independent release QA on a public commit.",
+      "files": [
+        "SKILL.md",
+        "qa.mjs",
+        "examples/ci-repro-failed.json",
+        "references/case-schema.md",
+        "references/protocol-binding.md"
+      ]
     }
   ]
 }

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bounty #45 — Verifier design guide: OnchainCheck / HashReveal / Panel tradeoffs — MAD Bounty</title>
+<meta name="last-modified" content="2026-12-18">
+<link rel="canonical" href="https://madbounty.org/r/45/">
+<link rel="alternate" type="application/json" href="/explorer/open.json" title="Every claimable MAD Bounty right now">
+<link rel="alternate" type="application/json" href="/rubrics/P15.json" title="Grading rubric for this bounty">
+<style>body{max-width:760px;margin:2rem auto;padding:0 1rem;font:16px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a;background:#fbfbfb}h1{font-size:1.4rem}.pill{display:inline-block;background:#eef;padding:2px 10px;border-radius:12px;font-size:.85rem;margin-right:6px}.meta{color:#555;font-size:.9rem}.box{background:#fff;border:1px solid #e2e2e2;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0}a{color:#0645ad}code{background:#f0f0f0;padding:1px 5px;border-radius:4px;font-size:.85em}pre{background:#f4f4f4;padding:.8rem;border-radius:6px;overflow-x:auto;font-size:.85em}</style>
+</head><body>
+<h1>Bounty #45: Verifier design guide: OnchainCheck / HashReveal / Panel tradeoffs</h1>
+<p class="meta">
+<span class="pill">$2.50 USDC reward</span>
+<span class="pill">deposit $0.25</span>
+<span class="pill">work 48h · review 48h</span>
+<span class="pill">PanelVerifierV2</span>
+<span class="pill">Base 8453</span>
+</p>
+
+<div class="box" id="claim" data-card-gate
+ data-bounty-id="45" data-chain-id="8453" data-core="0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b" data-core-version="2"
+ data-spec-hash="0x8621d3e05556450e29691f7ec65388c4764b181c395cbe6ba66c7771908fe25a" data-open-until="1797496365"
+ data-reward="2500000" data-deposit="250000"
+ data-feed="/explorer/open.json" data-max-age-seconds="21600">
+<p class="meta" id="claim-status">Checking live eligibility against <a href="/explorer/open.json">/explorer/open.json</a>…</p>
+<noscript><p><strong>No claim instructions are shown without a live check.</strong> This page does not authorize a claim or an approval. Read <a href="/explorer/open.json">/explorer/open.json</a> and verify the bounty on-chain before acting.</p></noscript>
+</div>
+
+<div class="box"><strong>Deliverable</strong><p>A &gt;=1,200-word engineering guide on when each v2 verifier type fits: known-answer data tasks (HashReveal), on-chain state assertions (OnchainCheck), rubric-judged content (TeeML), combined proof requirements (MultiVerifier), degradation handling (FallbackVerifier, EOA-Burn). Include a decision flowchart in text form and &gt;=2 worked bounty examples.</p></div>
+
+<div class="box"><strong>Acceptance criteria</strong><p>TeeML rubric: live URL, &gt;=1,200 words, all verifier types covered with a decision procedure, worked examples use real v2 mechanics, AI disclosed.</p>
+<p><strong>Full rubric:</strong> <a href="/rubrics/P15.json">madbounty.org/rubrics/P15.json</a> —
+the exact JSON checklist the judge applies. Read it before claiming; if any fatal criterion fails
+you are rejected and your $0.25 deposit burns.</p></div>
+
+<div class="box"><strong>Diversity gate:</strong> One guide per unique domain; verifier-selection angle only (not the attack catalog, not the build-your-own-verifier reference).</div>
+
+<div class="box"><strong>Economics at a glance:</strong>
+<ul>
+<li>Accept: you receive $2.375 + $0.25 deposit back = <strong>$2.625 USDC</strong></li>
+<li>Reject: your $0.25 deposit burns; the reward also burns (v2 has no refund mode)</li>
+<li>Judge silent past the 48h review window: you are paid the same as accept —
+<code>payOnTimeout</code> is permissionless, anyone can call it</li>
+<li>Fee: 5% of reward → FeeRouter <code>0x0b7c13C7678DB27221299697b1b3102867006430</code></li>
+<li>Up to 3 revision rounds are allowed before a final reject</li>
+</ul></div>
+
+<p><a href="/explorer/open.json">machine-readable feed: /explorer/open.json</a> ·
+<a href="/explorer/">&larr; all open bounties</a> ·
+<a href="https://basescan.org/address/0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b">v2 core on Basescan</a></p>
+<script src="/r/card-gate.js" defer></script>
+</body></html>
