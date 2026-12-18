@@ -5,7 +5,7 @@ Examples:
   python3 scripts/hunt.py --config examples/config.example.json --json
   python3 scripts/hunt.py --config my.json --feed tests/fixtures/open_empty.json
   python3 scripts/hunt.py --config my.json --feed tests/fixtures/open_id43.json \
-      --rpc http://127.0.0.1:8545 --mcp-cmd "npx -y @mad-bounty/mcp@2.0.4" --json
+      --safety-results checks.json --json
 
 Exit codes: 0 = ok (drafts or clean suppressions printed), 2 = config refused,
 3 = feed refused (empty/stale/unavailable/malformed). Never writes to chain, never asks
@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shlex
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +25,6 @@ import hunter  # noqa: E402
 from hunter import Suppressed, BaseReader  # noqa: E402
 import pipeline  # noqa: E402
 
-DEFAULT_MCP = "npx -y @mad-bounty/mcp@2.0.4"
 
 
 def load_config(path: str) -> pipeline.HunterConfig:
@@ -62,10 +60,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", required=True, help="JSON limits file (see examples/config.example.json)")
     ap.add_argument("--feed", default=hunter.FEED_URL, help="feed URL or local file path")
     ap.add_argument("--rpc", default="https://base-rpc.publicnode.com", help="Base JSON-RPC URL (read-only)")
-    ap.add_argument("--mcp-cmd", default=DEFAULT_MCP, help="command that starts the MAD Bounty MCP stdio server")
+    ap.add_argument("--safety-results", help="operator-supplied fresh MCP replies by bounty id")
     ap.add_argument("--json", action="store_true", help="print the full result as JSON")
     ap.add_argument("--now", type=int, default=None, help="override current unix time (tests)")
-    ap.add_argument("--no-posted-check", action="store_true", help="skip the Posted-log hash read (not recommended)")
     ap.add_argument("--rubric-cache", default=None, help="directory of rubric files named by URL basename; read before the network (offline replay)")
     args = ap.parse_args(argv)
 
@@ -92,7 +89,14 @@ def main(argv: list[str] | None = None) -> int:
         feed = None
 
     def safety(bid: int) -> dict:
-        return hunter.safety_check_via_mcp(shlex.split(args.mcp_cmd), bid)
+        records = {}
+        if args.safety_results:
+            try:
+                with open(args.safety_results, encoding="utf-8") as fp:
+                    records = json.load(fp)
+            except (ValueError, OSError) as exc:
+                raise Suppressed('SAFETY_MCP_ERROR', 'Cannot read safety results') from exc
+        return hunter.safety_result(records, bid, int(__import__('time').time()))
 
     def rubric_fetcher(url: str, spec, spec_hash: str) -> dict:
         if args.rubric_cache:
@@ -104,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
 
     result = pipeline.run_once(cfg, feed=feed, reader=reader, now=now, safety=safety,
                                rubric_fetcher=rubric_fetcher, feed_url=args.feed,
-                               posted_check=not args.no_posted_check)
+                               posted_check=True)
     if result["status"] == "suppressed":
         print(json.dumps(result, indent=1) if args.json else f"SUPPRESSED {result['code']}: {result['detail']}")
         return 3

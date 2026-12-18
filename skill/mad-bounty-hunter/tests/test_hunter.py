@@ -327,8 +327,15 @@ class Economics(unittest.TestCase):
 
 class SafetyMcp(unittest.TestCase):
     def _run_fake(self, mode: str):
-        cmd = [sys.executable, os.path.join(HERE, "fake_safety_mcp.py")]
-        return hunter.safety_check_via_mcp(cmd, 43, env={"FAKE_SAFETY_MODE": mode}, timeout=20)
+        payload = safety_ok(44 if mode == 'wrong_id' else 43)
+        if mode == 'unsafe': payload['safe'] = False
+        if mode == 'v1': payload['coreVersion'] = 1
+        if mode == 'error': payload = None
+        return hunter.safety_result({'43': {'checkedAt': 101, 'result': payload}},43,102)
+
+    def test_stale_refused(self):
+        with self.assertRaises(hunter.Suppressed):
+            hunter.safety_result({'43': {'checkedAt': 101,'result':safety_ok(43)}},43,500)
 
     def test_ok(self):
         s = self._run_fake("ok")
@@ -347,7 +354,7 @@ class SafetyMcp(unittest.TestCase):
 
     def test_unavailable_server_refused(self):
         with self.assertRaises(hunter.Suppressed) as cm:
-            hunter.safety_check_via_mcp([sys.executable, "-c", "import sys; sys.exit(1)"], 43, timeout=10)
+            hunter.safety_result({},43,100)
         self.assertEqual(cm.exception.code, "SAFETY_MCP_UNAVAILABLE")
 
     def test_unsafe_and_wrong_id_suppress_in_pipeline(self):

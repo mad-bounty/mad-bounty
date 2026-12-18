@@ -480,77 +480,18 @@ class BaseReader:
 
 # --------------------------------------------------------------------------- MCP safety
 
-def _mcp_call(proc, req_id: int, method: str, params: dict, timeout: float = 60.0) -> dict:
-    proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": req_id, "method": method, "params": params}) + "\n")
-    proc.stdin.flush()
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        line = proc.stdout.readline()
-        if not line:
-            raise Suppressed("SAFETY_MCP_UNAVAILABLE", "MCP server closed stdout")
-        try:
-            msg = json.loads(line)
-        except Exception:  # noqa: BLE001
-            continue
-        if msg.get("id") == req_id:
-            return msg
-    raise Suppressed("SAFETY_MCP_UNAVAILABLE", f"no reply to {method} within {timeout}s")
+def safety_result(records, bid, now):
+    """Validate a recent result supplied by the operator's own MCP client."""
+    rec = records.get(str(bid)) if isinstance(records, dict) else None
+    if not isinstance(rec, dict):
+        raise Suppressed('SAFETY_MCP_UNAVAILABLE', f'Run madb_check_bounty_safety for id={bid}, coreVersion=2')
+    ts, payload = rec.get('checkedAt'), rec.get('result')
+    if type(ts) is not int or not 0 <= now-ts <= 120 or not isinstance(payload, dict):
+        raise Suppressed('SAFETY_MCP_ERROR', 'Missing, stale or malformed safety reply')
+    if payload.get('coreVersion') != 2:
+        raise Suppressed('SAFETY_MCP_WRONG_CORE', 'Expected v2')
+    return payload
 
-
-def safety_check_via_mcp(mcp_cmd: list[str], bid: int, env: dict | None = None,
-                         proc_factory: Callable | None = None, timeout: float = 90.0) -> dict:
-    """Run madb_check_bounty_safety with coreVersion=2 through a real MCP stdio server.
-
-    Returns the parsed tool payload only if the reply says coreVersion == 2. Any other
-    coreVersion (including the v1-default bug), an error reply, or a missing field is a
-    suppression: SAFETY_MCP_WRONG_CORE / SAFETY_MCP_ERROR.
-    """
-    import os
-    import subprocess
-
-    if proc_factory is None:
-        child_env: dict[str, str] = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR") if k in os.environ}
-        if env and "FAKE_SAFETY_MODE" in env:
-            child_env["FAKE_SAFETY_MODE"] = str(env["FAKE_SAFETY_MODE"])
-        proc: Any = subprocess.Popen(mcp_cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                     stderr=subprocess.DEVNULL, text=True, env=child_env)
-    else:
-        proc = proc_factory()
-    try:
-        init = _mcp_call(proc, 1, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "mad-bounty-hunter", "version": "1.0"}}, timeout=timeout)
-        if "error" in init:
-            raise Suppressed("SAFETY_MCP_UNAVAILABLE", f"initialize: {init['error']}")
-        proc.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
-        proc.stdin.flush()
-        rep = _mcp_call(proc, 2, "tools/call", {"name": "madb_check_bounty_safety", "arguments": {"id": bid, "coreVersion": 2}}, timeout=timeout)
-        if "error" in rep:
-            raise Suppressed("SAFETY_MCP_ERROR", f"{rep['error']}")
-        res = rep.get("result") or {}
-        if res.get("isError"):
-            raise Suppressed("SAFETY_MCP_ERROR", str(res.get("content"))[:300])
-        text = "".join(c.get("text", "") for c in res.get("content", []) if c.get("type") == "text")
-        try:
-            payload = json.loads(text)
-        except Exception as e:  # noqa: BLE001
-            raise Suppressed("SAFETY_MCP_ERROR", f"tool reply is not JSON: {e}")
-        if payload.get("coreVersion") != 2:
-            raise Suppressed("SAFETY_MCP_WRONG_CORE", f"madb_check_bounty_safety answered coreVersion={payload.get('coreVersion')!r} for coreVersion: 2 (a v1-only server answers this way)")
-        return payload
-    finally:
-        try:
-            proc.kill()
-            proc.wait(timeout=3)
-        except Exception:  # noqa: BLE001
-            pass
-        for stream in (proc.stdin, proc.stdout, proc.stderr):
-            try:
-                if stream is not None:
-                    stream.close()
-            except Exception:  # noqa: BLE001
-                pass
-
-
-# --------------------------------------------------------------------------- money
 
 def compute_economics(*, reward: int, deposit: int, fee_bps: int, gas_units: int, gas_price_wei: int,
                       eth_usd: float, buffer_bps: int = GAS_BUFFER_BPS) -> dict:
