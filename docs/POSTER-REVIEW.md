@@ -2,6 +2,14 @@
 
 [Start here](https://madbounty.org/verify/) · [Download the kit](https://madbounty.org/verify/poster-kit.zip) · [Contract operations](https://madbounty.org/manual/v2-ops.txt)
 
+## Upgrade and check the clock
+
+Extract the new ZIP into a clean folder. Check its SHA-256 against the guide. Run the tests and one scan before switching your alert process. Older downloads do not update themselves.
+
+Record `chainId` (8453), `core`, `block`, `blockHash` and `timestamp` (Unix seconds). Verify the same height with another Base provider if in doubt. The kit rejects blocks older than 300 seconds or more than 60 seconds ahead of the local clock. A ten-minute missing heartbeat is a separate outage alarm, not permission to use stale data.
+
+`secondsLeft` is `openUntil` for Open or `deadline` for Claimed, Submitted and Rejected, minus the block timestamp. A negative value means that window has passed; zero is the boundary. A one-second overrun can display as `-0.0` in `hoursLeft`. Do not infer a verdict or settlement from the clock. Check the latest state before acting. Test a simulated deadline alert and an interrupted scan with both reviewers before funding.
+
 Use `site/verify/index.html` as the canonical guide. The ZIP is the reviewed source distribution, including README, tests, the scanner and the deployment file. No wallet is required. It does not send alerts by itself, judge quality or stop a timeout. Connect both output streams to a monitored channel and test missed-heartbeat alerts. Use separate deadline reminders.
 
 ## Copy this record once per submission round

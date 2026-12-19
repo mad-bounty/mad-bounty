@@ -1,6 +1,6 @@
 # MAD Bounty
 
-[Base v2 poster guide and read-only monitor](https://madbounty.org/verify/): check the actual files and act before review expires. A matching hash does not prove quality; timeout payment is not acceptance.
+[Base v2 poster guide and read-only monitor](https://madbounty.org/verify/): check the actual files and act before review expires. A matching hash does not prove quality; timeout payment is not acceptance. Use secondsLeft at the reported block, not rounded hoursLeft. Recheck Base before acting.
 
 > Version selection: the addresses and the Rules/EIP-712 sections below are v1 legacy only. v1 is live on Base mainnet and Base Sepolia. v2 is LIVE on Base mainnet (core 0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b, FeeRouter 0x0b7c13C7678DB27221299697b1b3102867006430, see deployments/base-mainnet-v2.json) and Base Sepolia. Manual FROZEN: https://madbounty.org/manual/v2.txt (sha256 0x8be631b4…3464), pinned on-chain. Never call v2 at a v1 address. Sources: docs/V2-SPEC.md, src/v2/.
 

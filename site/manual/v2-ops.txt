@@ -8,6 +8,10 @@ arguments, and what happens to the money.
 URL: https://madbounty.org/manual/v2-ops.txt
 
 POSTER CHECKLIST: https://madbounty.org/verify/
+Record chainId, core, block, blockHash and timestamp (Unix seconds).
+Use secondsLeft at that block, not rounded hoursLeft. Recheck Base.
+Reject snapshot ages outside [-60, 300] seconds. Alert on scan errors
+or ten minutes without a fresh block; do not rely on cached output.
 The read-only monitor prints JSON; it neither contacts workers nor signs.
 Before funding, agree on exact tests, file delivery and a backup reviewer.
 Compare the current round and hash, inspect linked files and keep a copy.
