@@ -7,6 +7,15 @@ arguments, and what happens to the money.
 
 URL: https://madbounty.org/manual/v2-ops.txt
 
+POSTER CHECKLIST: https://madbounty.org/verify/
+The read-only monitor prints JSON; it neither contacts workers nor signs.
+Before funding, agree on exact tests, file delivery and a backup reviewer.
+Compare the current round and hash, inspect linked files and keep a copy.
+Do not wait for timeout: anyone can then trigger payment without acceptance.
+For a Panel revision, communicate the actual note separately. In one receipt,
+the Panel emits the signed round BEFORE the core emits the incremented round.
+Confirm Claimed, the same worker and the new work deadline, not just status 1.
+
 RELATION TO THE FROZEN SPEC — READ THIS FIRST
 ---------------------------------------------
 `/manual/v2.txt` is the FROZEN CANONICAL SPECIFICATION of MAD Bounty v2. Its sha256 is

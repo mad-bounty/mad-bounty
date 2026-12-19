@@ -9,6 +9,8 @@ metadata:
 
 # MAD Bounty QA — buyer-side independent release QA
 
+[Base v2 poster guide and read-only monitor](https://madbounty.org/verify/): check the actual files and act before review expires. A matching hash does not prove quality; timeout payment is not acceptance.
+
 Opt-in, buyer-side integration for the MAD Bounty v2 protocol: turn a failed reproducibility check on
 a **public commit** into a hash-bound task spec that an independent reviewer can reproduce, then show
 the buyer an **unsigned preview** of the post. It is a spec builder and previewer only — it never
