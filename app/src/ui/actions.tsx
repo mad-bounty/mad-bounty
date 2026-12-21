@@ -183,23 +183,28 @@ export function ConfirmSheet({ v, a, me, now, onClose, onConfirm }: {
   const b = v.bounty;
   const warnings = a.id === 'claim' ? safetyFor(v, me, now) : [];
   const danger = warnings.filter((w) => w.severity === 'DANGER');
+  const [mode, setMode] = useState('');
   const needsEvidence = a.id === 'submit';
   const needsAnswer = a.id === 'hashReveal';
   const hexOk = /^0x[0-9a-fA-F]*$/.test(answer) && answer.length > 2;
-  const canGo = needsEvidence ? evidence.trim().length > 0 : needsAnswer ? hexOk : true;
+  const canGo = needsEvidence ? evidence.trim().length > 0 && (v.coreVersion !== 2 || !!mode) : needsAnswer ? hexOk : true;
   const title = a.id === 'cancel' ? `Cancel bounty #${b.id}?` : a.id === 'accept' ? 'Accept the work and pay?' : a.id === 'reject' ? 'Reject this work?' : a.id === 'claim' ? `Claim bounty #${b.id}?` : `${a.label}?`;
 
   return (
     <Modal open onClose={onClose} title={title} labelledBy="cs-title">
       <div class="sheet-body">
-        <p class="cs-what">{EXPLAIN[a.id] ?? a.why}</p>
+        <p class="cs-what">{needsEvidence && v.coreVersion === 2 ? 'Choose how to deliver your work. A hash alone does not deliver it.' : EXPLAIN[a.id] ?? a.why}</p>
 
         {needsEvidence && (
           <div class="field">
             <label for="ev">Your evidence</label>
             <textarea id="ev" rows={5} value={evidence} onInput={(e) => setEvidence((e.target as HTMLTextAreaElement).value)}
-              placeholder="Link to your work, plus anything the verifier needs to check it" data-autofocus />
-            <p class="hint"><Icon.Info size={14} />We store only the hash of this text on-chain. Share the evidence itself with the verifier (paste the same text), or they can't check it.</p>
+              placeholder={v.coreVersion === 2 ? 'Public JSON or previously delivered private evidence' : 'Link to work and verification details'} data-autofocus />
+            {v.coreVersion === 2 ? <>
+              <label><input type="radio" name="delivery" checked={mode === 'public:'} onChange={() => setMode('public:')} /> Publish this JSON permanently on-chain. Never include secrets.</label>
+              <label><input type="radio" name="delivery" checked={mode === 'external:'} onChange={() => setMode('external:')} /> I already delivered this privately as agreed. Send only its hash.</label>
+              <p class="hint">For revisions, check the core RevisionRequested transaction with madb_v2_get_bounty and deliveryTx.</p>
+            </> : <p class="hint"><Icon.Info size={14} />We store only the hash of this text on-chain. Share the evidence itself with the verifier (paste the same text), or they can't check it.</p>}
           </div>
         )}
         {needsAnswer && (
@@ -244,7 +249,7 @@ export function ConfirmSheet({ v, a, me, now, onClose, onConfirm }: {
       <div class="sheet-foot">
         <span class="sheet-note">Opens your wallet</span>
         <Btn kind="quiet" onClick={onClose}>Not now</Btn>
-        <Btn kind={a.danger === 'destructive' ? 'danger' : 'primary'} disabled={!canGo} onClick={() => onConfirm(needsEvidence ? evidence : needsAnswer ? answer : undefined)}>
+        <Btn kind={a.danger === 'destructive' ? 'danger' : 'primary'} disabled={!canGo} onClick={() => onConfirm(needsEvidence ? (v.coreVersion === 2 ? mode : '') + evidence : needsAnswer ? answer : undefined)}>
           {CONFIRM[a.id] ?? a.label}
         </Btn>
       </div>

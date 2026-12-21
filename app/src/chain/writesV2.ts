@@ -8,7 +8,8 @@ import { CHAINS } from '../config';
 import { coreV2Abi, toContractParamsV2, type PostParamsV2 } from './abiV2';
 import { friendlyError } from './errors';
 import { appendSpec } from './specCalldata';
-import { evidenceHashOf, type OnProgress } from './writes';
+import { deliveryData } from './delivery';
+import { type OnProgress } from './writes';
 import { fundPostTypedData } from '../model/postFormV2';
 import type { ReaderV2 } from './readsV2';
 import type { ChainId } from '../types';
@@ -117,7 +118,7 @@ export function createWriterV2({ chainId, walletClient, account, reader }: { cha
     version: 2 as const,
     post, postFor, fundPostRequest,
     claim,
-    submit: async (id: bigint, evidence: string, onProgress: OnProgress = noop) => after(id, await run('Submit work', core('submit', [id, evidenceHashOf(evidence)]), onProgress)),
+    submit: async (id: bigint, evidence: string, onProgress: OnProgress = noop) => after(id, await run('Submit work', { to: dep.core, data: deliveryData(id, evidence) }, onProgress)),
     settle: async (id: bigint, accept: boolean, onProgress: OnProgress = noop) => after(id, await run(accept ? 'Accept work' : 'Reject work', core('settle', [id, accept, ZERO32]), onProgress)),
     reverse: async (id: bigint, onProgress: OnProgress = noop) => after(id, await run('Reverse rejection', core('reverse', [id, ZERO32]), onProgress)),
     extendReview: simple('extendReview', 'Extend review'),

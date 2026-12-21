@@ -35,9 +35,9 @@ function form(over: Partial<PostFormState> = {}): PostFormState {
   };
 }
 
-test('defaultForm keeps v1 defaults and adds v2 fields (v1 posting unchanged)', () => {
+test('defaultForm uses v2 and keeps explicit v1 posting available', () => {
   const f = defaultForm();
-  assert.equal(f.coreVersion, 1);
+  assert.equal(f.coreVersion, 2);
   assert.equal(f.asset, 'USDC');
   assert.equal(f.funder, '');
   assert.equal(f.referrer, '');

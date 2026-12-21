@@ -56,6 +56,7 @@ export const CHAINS: Record<ChainId, ChainConfig> = {
 
 /** A MADBountyCoreV2 deployment (docs/V2-SPEC.md). Adapters are the v2 periphery (Panel/OnchainCheck/HashReveal). */
 export interface V2Deployment {
+  router?: Address;
   core: Address;
   deployBlock: bigint;
   usdc: Address;

@@ -127,8 +127,7 @@ test('version helpers: badge label, routes keep v1 links, v2 gets its own path',
   assert.equal(parseHashRoute('#/v2/bounty/x').name, 'notfound');
 });
 
-test('no v2 deployment is invented: V2_DEPLOYMENTS is empty until Phase 6', () => {
-  assert.equal(v2Of(8453), undefined);
-  assert.equal(v2Of(84532), undefined);
-  assert.deepEqual(Object.keys(V2_DEPLOYMENTS), []);
+test('v2 production deployment is configured', () => {
+  assert.equal(v2Of(8453)?.core, '0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b');
+  assert.equal(v2Of(8453), V2_DEPLOYMENTS[8453]);
 });

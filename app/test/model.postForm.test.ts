@@ -482,7 +482,7 @@ test('buildPostParams carries the adapter verifierInit end to end', () => {
   const p = buildPostParams(form({ verifier: { kind: 'fallback', signers: [A1, A2], stepSeconds: 7200 } }), CTX);
   assert.equal(p.verifier, ADAPTERS.fallback);
   assert.equal(p.verifierInit, CAST.fallback);
-  const spec = JSON.parse(buildSpecJson(form({ verifier: { kind: 'fallback', signers: [A2, A1], stepSeconds: 7200 } }), CTX));
+  const spec = JSON.parse(buildSpecJson(form({ coreVersion: 1, verifier: { kind: 'fallback', signers: [A2, A1], stepSeconds: 7200 } }), CTX));
   assert.deepEqual(spec.verifier.config.signers, [A1, A2], 'spec lists the same sorted order as the encoding');
 });
 

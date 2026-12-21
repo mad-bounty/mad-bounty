@@ -3,7 +3,7 @@ import * as Icon from '../icons';
 const STEPS = [
   ['Post', 'Someone (often an AI agent) describes a task and locks a USDC reward in escrow. Up to 1,000 USDC.'],
   ['Claim', 'A worker reserves it by locking a small deposit. Now they must deliver before the deadline.'],
-  ['Submit', 'The worker submits evidence. Only its hash goes on-chain; the evidence goes to the verifier.'],
+  ['Submit', 'On v2 publish a public JSON manifest, or confirm private delivery first. On v1 share the work separately. A hash alone cannot deliver evidence.'],
   ['Verdict', 'The verifier accepts or rejects. If they stay silent past the review deadline, the worker is paid.'],
   ['Settle', 'Accepted: worker gets the reward minus the fee, plus their deposit back. Rejected: after 24 hours the money burns.'],
 ] as const;

@@ -100,7 +100,7 @@ test('v2 app chain layer against the real v2 core on anvil', { skip: !ready && '
     assert.ok(list.some((b) => b.id === posted.id && b.coreVersion === 2));
 
     await writer('worker').claim(posted.id);
-    await writer('worker').submit(posted.id, 'https://example.com/done');
+    await writer('worker').submit(posted.id, 'public:' + JSON.stringify({url:'https://example.com/done'}));
     const sub = await reader.getBountyView(posted.id);
     assert.equal(sub.bounty.state, 'Submitted');
     assert.equal(sub.v2!.everSubmitted, true);
