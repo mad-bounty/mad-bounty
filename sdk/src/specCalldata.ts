@@ -3,6 +3,7 @@
 //
 //   post(Params)      calldata || ascii("MADBSPEC1") || exact-UTF-8-spec-bytes
 //   submit(id,hash)   calldata || ascii("MADBEVID1") || exact-UTF-8-manifest-bytes
+//   requestRevision   calldata || ascii("MADBNOTE1") || exact-UTF-8-note-bytes
 //
 // Solidity's ABI decoder stops after the declared arguments, so trailing bytes are free storage that
 // costs only gas and needs no hosting. The hash that goes on-chain is keccak256 of the EXACT bytes
@@ -19,11 +20,15 @@ import type { TailStatus } from './types.js';
 
 export const SPEC_MAGIC = 'MADBSPEC1';
 export const EVIDENCE_MAGIC = 'MADBEVID1';
+export const NOTE_MAGIC = 'MADBNOTE1';
 /** Hard cap on a published payload, in bytes (both conventions share it). */
 export const TAIL_MAX_BYTES = 16_384;
+/** Hard cap on a published revision note, in bytes. */
+export const NOTE_MAX_BYTES = 2_048;
 
 const SPEC_MAGIC_BYTES = stringToBytes(SPEC_MAGIC);
 const EVIDENCE_MAGIC_BYTES = stringToBytes(EVIDENCE_MAGIC);
+const NOTE_MAGIC_BYTES = stringToBytes(NOTE_MAGIC);
 
 export interface ReadResult {
   status: TailStatus;
@@ -56,19 +61,21 @@ export function specTextOf(spec: unknown): string {
   return text;
 }
 
-function payloadBytes(text: string, what: 'spec' | 'evidence'): Uint8Array {
+function payloadBytes(text: string, what: 'spec' | 'evidence' | 'note'): Uint8Array {
   const bytes = stringToBytes(text);
+  const max = what === 'note' ? NOTE_MAX_BYTES : TAIL_MAX_BYTES;
   if (bytes.length === 0) throw new Error(`${what} is empty; an empty payload cannot be verified (nothing to hash)`);
-  if (bytes.length > TAIL_MAX_BYTES) {
+  if (bytes.length > max) {
+    const label = max === TAIL_MAX_BYTES ? '16 KB' : '2 KB';
     throw new Error(
-      `${what} is too long (${bytes.length} bytes; max ${TAIL_MAX_BYTES} = 16 KB). ` +
+      `${what} is too long (${bytes.length} bytes; max ${max} = ${label}). ` +
       `Everything in calldata is public and permanent — trim it or publish a shorter spec and put long material behind a URI.`,
     );
   }
   return bytes;
 }
 
-function append(data: Hex, magic: Uint8Array, text: string, what: 'spec' | 'evidence'): Hex {
+function append(data: Hex, magic: Uint8Array, text: string, what: 'spec' | 'evidence' | 'note'): Hex {
   const bytes = payloadBytes(text, what);
   return concatHex([data, bytesToHex(magic), bytesToHex(bytes)]);
 }
@@ -81,6 +88,11 @@ export function appendSpec(data: Hex, specText: string): Hex {
 /** Append ascii(MADBEVID1) || utf8(manifest) to submit() calldata. Throws if empty or over 16 KB. */
 export function appendEvidence(data: Hex, manifest: string): Hex {
   return append(data, EVIDENCE_MAGIC_BYTES, manifest, 'evidence');
+}
+
+/** Append ascii(MADBNOTE1) || utf8(note) to requestRevision() calldata. Throws if empty or over 2 KB. */
+export function appendNote(data: Hex, note: string): Hex {
+  return append(data, NOTE_MAGIC_BYTES, note, 'note');
 }
 
 function lastIndexOf(hay: Uint8Array, needle: Uint8Array, from: number): number {
@@ -96,7 +108,7 @@ function lastIndexOf(hay: Uint8Array, needle: Uint8Array, from: number): number 
  * Every marker occurrence is tried from the end backwards, so text that quotes the marker still resolves.
  * Never throws: unreadable input is reported as 'absent' / 'invalid'.
  */
-function read(data: Hex, magic: Uint8Array, hash: Hex, what: string): ReadResult {
+function read(data: Hex, magic: Uint8Array, hash: Hex, what: string, maxBytes: number = TAIL_MAX_BYTES): ReadResult {
   const empty: ReadResult = { status: 'absent', text: null, bytes: 0, markers: 0 };
   let bytes: Uint8Array;
   try {
@@ -113,7 +125,7 @@ function read(data: Hex, magic: Uint8Array, hash: Hex, what: string): ReadResult
   for (let at = lastIndexOf(bytes, magic, bytes.length); at >= 0; at = lastIndexOf(bytes, magic, at - 1)) {
     markers++;
     const cand = bytes.slice(at + magic.length);
-    if (cand.length === 0 || cand.length > TAIL_MAX_BYTES) continue;
+    if (cand.length === 0 || cand.length > maxBytes) continue;
     sawCandidate = true;
     if (keccak256(cand).toLowerCase() !== want) continue;
     try {
@@ -142,6 +154,10 @@ export function readEvidenceStatus(data: Hex, evidenceHash: Hex): ReadResult {
   return read(data, EVIDENCE_MAGIC_BYTES, evidenceHash, 'evidence');
 }
 
+export function readNoteStatus(data: Hex, noteHash: Hex): ReadResult {
+  return read(data, NOTE_MAGIC_BYTES, noteHash, 'note', NOTE_MAX_BYTES);
+}
+
 /** Published spec text, or null when absent / tampered / not UTF-8. Never throws. */
 export function readSpec(data: Hex, specHash: Hex): string | null {
   return readSpecStatus(data, specHash).text;
@@ -152,6 +168,11 @@ export function readEvidence(data: Hex, evidenceHash: Hex): string | null {
   return readEvidenceStatus(data, evidenceHash).text;
 }
 
+/** Published revision note, or null when absent / tampered / not UTF-8. Never throws. */
+export function readNote(data: Hex, noteHash: Hex): string | null {
+  return readNoteStatus(data, noteHash).text;
+}
+
 /** decode the post(Params) arguments out of a calldata that may carry a trailing payload. */
 export function decodePostedParams(data: Hex) {
   const d = decodeFunctionData({ abi: madBountyCoreAbi, data });
@@ -160,6 +181,6 @@ export function decodePostedParams(data: Hex) {
 }
 
 /** The marker literal, as hex bytes, e.g. '0x4d4144425350454331' for MADBSPEC1. */
-export function magicHex(kind: 'spec' | 'evidence' = 'spec'): Hex {
-  return stringToHex(kind === 'spec' ? SPEC_MAGIC : EVIDENCE_MAGIC);
+export function magicHex(kind: 'spec' | 'evidence' | 'note' = 'spec'): Hex {
+  return stringToHex(kind === 'spec' ? SPEC_MAGIC : kind === 'evidence' ? EVIDENCE_MAGIC : NOTE_MAGIC);
 }

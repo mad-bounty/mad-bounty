@@ -50,8 +50,8 @@ describe('anvil harness clock is deterministic', () => {
       workWindow: 86_400, reviewWindow: 86_400, openUntil: now + 7n * 86_400n, specHash: hashSpec({ harness: 1 }),
     });
     await worker.claim(id);
-    await worker.submit(id, hashEvidence('r0'));
-    await verifier.requestRevision(id);
+    await worker.submit(id, hashEvidence('r0'), { externalDeliveryConfirmed: true });
+    await verifier.requestRevision(id, hashEvidence('revise'), { externalDeliveryConfirmed: true });
 
     const data = encodeFunctionData({ abi: madBountyCoreV2Abi, functionName: 'submit', args: [id, hashEvidence('r1')] });
     const gas = await v2.publicClient.estimateGas({ account: W, to: v2.core, data });

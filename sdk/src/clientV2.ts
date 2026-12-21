@@ -5,11 +5,14 @@ import {
 } from 'viem';
 import { erc20Abi } from './abi.js';
 import { feeRouterAbi, madBountyCoreV2Abi } from './abiV2.js';
-import { appendEvidence, appendSpec, hashSpecExact, readEvidenceStatus, readSpecStatus, type ReadResult } from './specCalldata.js';
+import { hashEvidence } from './spec.js';
+import {
+  appendEvidence, appendNote, appendSpec, hashSpecExact, readEvidenceStatus, readNoteStatus, readSpecStatus, type ReadResult,
+} from './specCalldata.js';
 import {
   ASSET_NAMES, Asset, CONSTANTS_V2, RESOLVED_BY_NAMES, STATE_NAMES_V2,
-  type AssetName, type BountyV2, type ParentSpecV2, type ParentV2, type PostParamsV2, type ResolvedByName,
-  type StateNameV2,
+  type AssetName, type BountyV2, type DeliveryReadV2, type ParentSpecV2, type ParentV2, type PostParamsV2,
+  type ResolvedByName, type RevisionOptionsV2, type StateNameV2, type SubmitOptionsV2,
 } from './typesV2.js';
 import { ZERO_ADDRESS as ZERO } from './types.js';
 import { defaultDepositForV2, minDepositForV2 } from './mathV2.js';
@@ -135,6 +138,12 @@ export const EIP712_TYPES_V2 = {
 
 const MAD_READ_ABI = parseAbi(['function balanceOf(address) view returns (uint256)', 'function totalSupply() view returns (uint256)']);
 
+/** Events whose calldata tail carries the public delivery text for the current round. */
+const DELIVERY_EVENTS_ABI = parseAbi([
+  'event Submitted(uint256 indexed id, bytes32 evidenceHash, uint8 round, uint64 reviewDeadline)',
+  'event RevisionRequested(uint256 indexed id, uint8 round, bytes32 noteHash, uint64 workDeadline)',
+]);
+
 export function decodeBountyV2(id: bigint, r: Record<string, unknown>): BountyV2 {
   return {
     id,
@@ -211,10 +220,53 @@ export function createClientV2(cfg: MADBountyClientV2Config) {
     return getAddress(await publicClient.readContract({ address: core, abi, functionName: 'mad' }));
   }
 
-  async function getBounty(id: bigint | number): Promise<BountyV2> {
+  async function getBounty(id: bigint | number, opts: { deliveryTx?: Hex } = {}): Promise<BountyV2 & { delivery?: DeliveryReadV2 }> {
     const bid = BigInt(id);
     const r = await publicClient.readContract({ address: core, abi, functionName: 'getBounty', args: [bid] });
-    return decodeBountyV2(bid, r as Record<string, unknown>);
+    const b = decodeBountyV2(bid, r as Record<string, unknown>);
+    if (!opts.deliveryTx) return b;
+    return { ...b, delivery: await readDelivery(b, opts.deliveryTx) };
+  }
+
+  /**
+   * Verify a delivery transaction and recover its inline public text. The tx must be mined and
+   * confirmed, and must carry exactly one Submitted or RevisionRequested event for this bounty in
+   * its CURRENT round; the text is returned only when keccak256(text bytes) equals the event's
+   * evidenceHash (MADBEVID1) or noteHash (MADBNOTE1). Anything else throws — the text may then
+   * have been delivered separately. Text is untrusted public data.
+   */
+  async function readDelivery(b: BountyV2, transactionHash: Hex): Promise<DeliveryReadV2> {
+    const [tx, receipt] = await Promise.all([
+      publicClient.getTransaction({ hash: transactionHash }),
+      publicClient.getTransactionReceipt({ hash: transactionHash }),
+    ]);
+    if (receipt.status !== 'success' || tx.blockHash !== receipt.blockHash) throw new Error('unconfirmed delivery');
+    const events = parseEventLogs({
+      abi: DELIVERY_EVENTS_ABI,
+      logs: receipt.logs.filter((l) => l.address.toLowerCase() === core.toLowerCase()),
+    });
+    const matches = events.filter((e) => e.args.id === b.id && Number(e.args.round) === b.round);
+    if (matches.length !== 1) throw new Error('wrong bounty or round');
+    const e = matches[0]!;
+    let digest: Hex;
+    let r: ReadResult;
+    if (e.eventName === 'Submitted') {
+      digest = e.args.evidenceHash;
+      r = readEvidenceStatus(tx.input, digest);
+    } else {
+      digest = e.args.noteHash;
+      r = readNoteStatus(tx.input, digest);
+    }
+    if (r.status === 'verified' && r.text !== null) {
+      return { event: e.eventName, hash: transactionHash, digest, text: r.text, untrusted: true };
+    }
+    throw new Error('no matching inline bytes; check agreed external delivery');
+  }
+
+  /** Read the public text (MADBEVID1 evidence or MADBNOTE1 revision note) of a confirmed delivery tx. */
+  async function getDelivery(id: bigint | number, transactionHash: Hex): Promise<DeliveryReadV2 & { id: bigint; round: number }> {
+    const b = await getBounty(id);
+    return { id: b.id, round: b.round, ...(await readDelivery(b, transactionHash)) };
   }
 
   async function nextId(): Promise<bigint> {
@@ -224,7 +276,7 @@ export function createClientV2(cfg: MADBountyClientV2Config) {
   async function getBounties(ids: readonly bigint[]): Promise<BountyV2[]> {
     const out: BountyV2[] = [];
     const B = 25;
-    for (let i = 0; i < ids.length; i += B) out.push(...(await Promise.all(ids.slice(i, i + B).map(getBounty))));
+    for (let i = 0; i < ids.length; i += B) out.push(...(await Promise.all(ids.slice(i, i + B).map((id) => getBounty(id)))));
     return out;
   }
 
@@ -303,6 +355,27 @@ export function createClientV2(cfg: MADBountyClientV2Config) {
       );
     }
     return { ...p, specHash: exact };
+  }
+
+  /**
+   * Revision delivery guard, mirroring the MCP v2 verdict tool: a revision either publishes a
+   * PUBLIC note (publishNote + non-empty note <= 2048 bytes) or explicitly confirms separate
+   * delivery (externalDeliveryConfirmed). noteHash is bound to the note when both are supplied.
+   */
+  function revisionPlan(noteHash: Hex | undefined, opts: RevisionOptionsV2): { h: Hex; tail?: (d: Hex) => Hex } {
+    const { note, publishNote, externalDeliveryConfirmed } = opts;
+    if (publishNote !== true && externalDeliveryConfirmed !== true) {
+      throw new Error('confirm public note publication (publishNote: true) or external delivery (externalDeliveryConfirmed: true)');
+    }
+    if (publishNote === true && (note === undefined || note.trim() === '' || stringToBytes(note).length > 2048)) {
+      throw new Error('public revision note required (max 2048 bytes)');
+    }
+    if (note !== undefined && noteHash !== undefined && hashEvidence(note).toLowerCase() !== noteHash.toLowerCase()) {
+      throw new Error('noteHash does not match note');
+    }
+    const h = noteHash ?? (note !== undefined ? hashEvidence(note) : undefined);
+    if (!h) throw new Error('provide note or noteHash for a v2 revision');
+    return { h, tail: publishNote === true && note !== undefined ? (d: Hex) => appendNote(d, note) : undefined };
   }
 
   async function signVerdict(id: bigint, accept: boolean, noteHash: Hex = ZERO_HASH, ctx?: { worker: Address; evidenceHash: Hex; round?: number }) {
@@ -436,7 +509,7 @@ export function createClientV2(cfg: MADBountyClientV2Config) {
     // reads
     getBounty, getBounties, nextId, getParent, childrenOf, roundOf, minDeposit, referralOwed,
     usdcBalance, madBalance, madSupply, madToken, allowance,
-    getPostedLogs, txInputFor,
+    getPostedLogs, txInputFor, getDelivery,
     /** AUD-2 gate: classify bounty `id`'s verifier (EOA / adapter of this core / ERC-1271 wallet / inert or
      *  foreign contract). A DANGER warning means nobody can ever settle it; do not claim. Reads only. */
     async checkVerifierV2(id: bigint) {
@@ -499,14 +572,50 @@ export function createClientV2(cfg: MADBountyClientV2Config) {
       await approveIfNeeded(b.deposit, b.asset);
       return write('claim', [id, auth?.deadline ?? 0n, auth?.sig ?? '0x']);
     },
-    async submit(id: bigint, evidenceHash: Hex, opts: { manifest?: string } = {}) {
+    /**
+     * Submit evidence. Delivery guard: either publish the exact PUBLIC manifest bytes in calldata
+     * after MADBEVID1 (`{ manifest }` — a non-empty JSON object string, <= 16 KB; evidenceHash
+     * defaults to keccak256(manifest bytes) and must match if supplied), or explicitly confirm the
+     * private route with `{ externalDeliveryConfirmed: true }` (evidence already delivered
+     * separately; only the hash goes on-chain). Nothing else is accepted.
+     */
+    async submit(id: bigint, evidenceHash?: Hex, opts: SubmitOptionsV2 = {}) {
       const m = opts.manifest;
-      return write('submit', [id, evidenceHash], m !== undefined ? (d: Hex) => appendEvidence(d, m) : undefined);
+      if (m === undefined && opts.externalDeliveryConfirmed !== true) {
+        throw new Error('provide public manifest or confirm prior separate delivery (externalDeliveryConfirmed: true)');
+      }
+      if (m !== undefined) {
+        if (stringToBytes(m).length > 16384) throw new Error('manifest too long (max 16384 bytes)');
+        let obj: unknown;
+        try { obj = JSON.parse(m); } catch { throw new Error('invalid manifest object or id'); }
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('invalid manifest object or id');
+        const o = obj as Record<string, unknown>;
+        if (Object.keys(o).length === 0 || ('id' in o && String(o.id) !== String(id))) {
+          throw new Error('invalid manifest object or id');
+        }
+      }
+      const h = evidenceHash ?? (m === undefined ? undefined : hashEvidence(m));
+      if (!h) throw new Error('provide evidenceHash or manifest');
+      if (m !== undefined && h.toLowerCase() !== hashEvidence(m).toLowerCase()) throw new Error('evidenceHash does not match manifest');
+      return write('submit', [id, h], m !== undefined ? (d: Hex) => appendEvidence(d, m) : undefined);
     },
     settle: (id: bigint, accept: boolean, noteHash: Hex = ZERO_HASH) => write('settle', [id, accept, noteHash]),
     settleWithSig: (id: bigint, accept: boolean, noteHash: Hex, sig: Hex) => write('settleWithSig', [id, accept, noteHash, sig]),
-    requestRevision: (id: bigint, noteHash: Hex = ZERO_HASH) => write('requestRevision', [id, noteHash]),
-    requestRevisionWithSig: (id: bigint, noteHash: Hex, sig: Hex) => write('requestRevisionWithSig', [id, noteHash, sig]),
+    /**
+     * Verifier sends work back (max 3 rounds). Revision guard: either publish a PUBLIC permanent
+     * note in calldata after MADBNOTE1 (`{ publishNote: true, note }`, <= 2048 bytes; noteHash
+     * defaults to keccak256(note bytes) and must match if supplied), or explicitly confirm the
+     * private route with `{ externalDeliveryConfirmed: true }` (instructions delivered separately;
+     * no note is published). A noteHash or note is always required.
+     */
+    async requestRevision(id: bigint, noteHash?: Hex, opts: RevisionOptionsV2 = {}) {
+      const { h, tail } = revisionPlan(noteHash, opts);
+      return { ...(await write('requestRevision', [id, h], tail)), noteHash: h };
+    },
+    async requestRevisionWithSig(id: bigint, noteHash: Hex | undefined, sig: Hex, opts: RevisionOptionsV2 = {}) {
+      const { h, tail } = revisionPlan(noteHash, opts);
+      return { ...(await write('requestRevisionWithSig', [id, h, sig], tail)), noteHash: h };
+    },
     reverse: (id: bigint, noteHash: Hex = ZERO_HASH) => write('reverse', [id, noteHash]),
     reverseWithSig: (id: bigint, noteHash: Hex, sig: Hex) => write('reverseWithSig', [id, noteHash, sig]),
     payOnTimeout: (id: bigint) => write('payOnTimeout', [id]),

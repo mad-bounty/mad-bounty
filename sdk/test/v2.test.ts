@@ -74,7 +74,7 @@ describe('SDK v2 — USDC asset (default)', () => {
     expect(await worker.usdcBalance(W)).toBe(w0 - DEPOSIT_10PCT);
 
     const ev = hashEvidence('ipfs://v2-evidence');
-    await worker.submit(id, ev);
+    await worker.submit(id, ev, { externalDeliveryConfirmed: true });
     b = await worker.getBounty(id);
     expect(b.state).toBe('Submitted');
     expect(b.evidenceHash).toBe(ev);
@@ -103,7 +103,7 @@ describe('SDK v2 — USDC asset (default)', () => {
   it('reject -> 24h cooling -> finalizeReject burns R+D (C1: no REFUND mode)', async () => {
     const { id } = await agent.post(await params());
     await worker.claim(id);
-    await worker.submit(id, hashEvidence('reject-me'));
+    await worker.submit(id, hashEvidence('reject-me'), { externalDeliveryConfirmed: true });
     await verifier.settle(id, false);
     expect((await agent.getBounty(id)).state).toBe('Rejected');
 
@@ -117,7 +117,7 @@ describe('SDK v2 — USDC asset (default)', () => {
   it('reverse within 24h cooling pays the worker', async () => {
     const { id } = await agent.post(await params());
     await worker.claim(id);
-    await worker.submit(id, hashEvidence('reverse-me'));
+    await worker.submit(id, hashEvidence('reverse-me'), { externalDeliveryConfirmed: true });
     await verifier.settle(id, false);
     expect((await agent.getBounty(id)).state).toBe('Rejected');
 
@@ -137,31 +137,31 @@ describe('SDK v2 — revision rounds (C4)', () => {
     let b = await agent.getBounty(id);
     const hardDeadline = b.deadline; // actually hardDeadline field
 
-    await worker.submit(id, hashEvidence('draft-1'));
+    await worker.submit(id, hashEvidence('draft-1'), { externalDeliveryConfirmed: true });
     expect((await agent.getBounty(id)).state).toBe('Submitted');
 
     // round 0 -> 1
-    await verifier.requestRevision(id);
+    await verifier.requestRevision(id, keccak256(stringToBytes('revise')), { externalDeliveryConfirmed: true });
     b = await agent.getBounty(id);
     expect(b.state).toBe('Claimed');
     expect(await agent.roundOf(id)).toBe(1);
 
-    await worker.submit(id, hashEvidence('draft-2'));
+    await worker.submit(id, hashEvidence('draft-2'), { externalDeliveryConfirmed: true });
     expect((await agent.getBounty(id)).state).toBe('Submitted');
 
     // round 1 -> 2
-    await verifier.requestRevision(id);
+    await verifier.requestRevision(id, keccak256(stringToBytes('revise')), { externalDeliveryConfirmed: true });
     expect((await agent.getBounty(id)).state).toBe('Claimed');
     expect(await agent.roundOf(id)).toBe(2);
 
-    await worker.submit(id, hashEvidence('draft-3'));
+    await worker.submit(id, hashEvidence('draft-3'), { externalDeliveryConfirmed: true });
 
     // round 2 -> 3
-    await verifier.requestRevision(id);
+    await verifier.requestRevision(id, keccak256(stringToBytes('revise')), { externalDeliveryConfirmed: true });
     expect((await agent.getBounty(id)).state).toBe('Claimed');
     expect(await agent.roundOf(id)).toBe(3);
 
-    await worker.submit(id, hashEvidence('final'));
+    await worker.submit(id, hashEvidence('final'), { externalDeliveryConfirmed: true });
     await verifier.settle(id, true);
     expect((await agent.getBounty(id)).state).toBe('Paid');
   });
@@ -184,7 +184,7 @@ describe('SDK v2 — funder authorization (C7)', () => {
 
     // worker claims and completes
     await worker.claim(id);
-    await worker.submit(id, hashEvidence('done'));
+    await worker.submit(id, hashEvidence('done'), { externalDeliveryConfirmed: true });
     await verifier.settle(id, true);
     expect((await agent.getBounty(id)).state).toBe('Paid');
   });
@@ -255,7 +255,7 @@ describe('SDK v2 — referrer (C12)', () => {
 
     const { id } = await agent.post(p);
     await worker.claim(id);
-    await worker.submit(id, hashEvidence('done'));
+    await worker.submit(id, hashEvidence('done'), { externalDeliveryConfirmed: true });
     await verifier.settle(id, true);
 
     const b = await agent.getBounty(id);
@@ -273,7 +273,7 @@ describe('SDK v2 — EIP-712 signatures with round + noteHash', () => {
     const { id } = await agent.post(await params());
     await worker.claim(id);
     const ev = hashEvidence('sig-test');
-    await worker.submit(id, ev);
+    await worker.submit(id, ev, { externalDeliveryConfirmed: true });
 
     const noteHash = keccak256(stringToBytes('accept note'));
     const sig = await verifier.signVerdict(id, true, noteHash);
@@ -287,13 +287,13 @@ describe('SDK v2 — EIP-712 signatures with round + noteHash', () => {
   it('signRevision includes round and noteHash', async () => {
     const { id } = await agent.post(await params());
     await worker.claim(id);
-    await worker.submit(id, hashEvidence('draft'));
+    await worker.submit(id, hashEvidence('draft'), { externalDeliveryConfirmed: true });
 
     const noteHash = keccak256(stringToBytes('needs more detail'));
     const sig = await verifier.signRevision(id, noteHash);
     expect(sig).toMatch(/^0x[0-9a-f]{130}$/);
 
-    await agent.requestRevisionWithSig(id, noteHash, sig);
+    await agent.requestRevisionWithSig(id, noteHash, sig, { externalDeliveryConfirmed: true });
     expect((await agent.getBounty(id)).state).toBe('Claimed');
     expect(await agent.roundOf(id)).toBe(1);
   });
@@ -301,7 +301,7 @@ describe('SDK v2 — EIP-712 signatures with round + noteHash', () => {
   it('signReverse includes round and noteHash in v2', async () => {
     const { id } = await agent.post(await params());
     await worker.claim(id);
-    await worker.submit(id, hashEvidence('reject-then-reverse'));
+    await worker.submit(id, hashEvidence('reject-then-reverse'), { externalDeliveryConfirmed: true });
     await verifier.settle(id, false);
     expect((await agent.getBounty(id)).state).toBe('Rejected');
 
@@ -364,7 +364,7 @@ describe('SDK v2 — MAD asset (C10)', () => {
       }),
     });
     await worker.claim(id);
-    await worker.submit(id, hashEvidence('mad-work'));
+    await worker.submit(id, hashEvidence('mad-work'), { externalDeliveryConfirmed: true });
     await verifier.settle(id, true);
 
     const paid = await agent.getBounty(id);

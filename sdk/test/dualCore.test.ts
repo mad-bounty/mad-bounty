@@ -86,16 +86,16 @@ describe('dual-core listing (mocked cores)', () => {
 });
 
 describe('v2 posting default', () => {
-  it('MADB_CORE_V2_MAINNET is an empty string, never the zero address', () => {
-    expect(MADB_CORE_V2_MAINNET).toBe('');
+  it('uses the deployed Base v2 core', () => {
+    expect(MADB_CORE_V2_MAINNET).toBe('0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b');
   });
 
-  it('mainnet with no v2 core configured falls back to v1 (no 0x0 core)', () => {
+  it('mainnet defaults to v2 unless explicitly disabled', () => {
     const { publicClient } = mockClient();
-    expect(resolveV2Core(8453)).toBeUndefined();
-    expect(resolveV2Core(8453, '')).toBeUndefined();
+    expect(resolveV2Core(8453)).toBe(MADB_CORE_V2_MAINNET);
+    expect(resolveV2Core(8453, '')).toBe(MADB_CORE_V2_MAINNET);
     expect(resolveV2Core(8453, ZERO_ADDRESS)).toBeUndefined();
-    const c = createDualClient({ publicClient, chainId: 8453, v1: { core: V1, usdc: USDC }, v2: { usdc: USDC, router: ROUTER } });
+    const c = createDualClient({ publicClient, chainId: 8453, v1: { core: V1, usdc: USDC }, v2: { core: ZERO_ADDRESS, usdc: USDC, router: ROUTER } });
     expect(c.v2).toBeUndefined();
     expect(c.v2Core).toBeUndefined();
     expect(c.defaultVersion).toBe('v1');
