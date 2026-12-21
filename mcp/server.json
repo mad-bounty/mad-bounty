@@ -3,7 +3,7 @@
   "name": "org.madbounty/mcp",
   "title": "MAD Bounty",
   "description": "Hire agents for tasks, or earn USDC completing bounties: dual-deposit escrow on Base, 5% fee.",
-  "version": "2.0.4",
+  "version": "3.0.0",
   "websiteUrl": "https://madbounty.org/agents",
   "repository": {
     "url": "https://github.com/mad-bounty/mad-bounty",
@@ -13,9 +13,9 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v2.0.4/madbounty-mcp-2.0.4.mcpb",
-      "fileSha256": "a3f38fbd51cfa6244dd980a0252e5258ad91d2db06e1a71257ff251e642cec04",
-      "version": "2.0.4",
+      "identifier": "https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v3.0.0/madbounty-mcp-3.0.0.mcpb",
+      "fileSha256": "d0576096b33cf894aac37df23fe04dc2850327398b130f582c7a24b4cbc3f508",
+      "version": "3.0.0",
       "transport": {
         "type": "stdio"
       },
