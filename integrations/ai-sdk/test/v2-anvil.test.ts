@@ -122,14 +122,14 @@ describe.skipIf(!available)('v2 tools on anvil (real MADBountyCoreV2 bytecode)',
     await approve(K.worker, 1000);
     await send(K.worker, ((await tools.prepareClaimV2.execute!({ id: '1' } as never, ctx)) as any).tx);
     for (let r = 1; r <= 3; r++) {
-      await send(K.worker, ((await tools.prepareSubmitV2.execute!({ id: 1, manifest: `round ${r - 1} work` } as never, ctx)) as any).tx);
+      await send(K.worker, ((await tools.prepareSubmitV2.execute!({ id: 1, manifest: JSON.stringify({work: `round ${r - 1} work`}) } as never, ctx)) as any).tx);
       const rev = (await tools.prepareRequestRevisionV2.execute!({ id: 1, note: `fix ${r}` } as never, ctx)) as any;
       expect(rev.round).toBe(r);
       await send(K.verifier, rev.tx);
       b = await bounty(id);
       expect(b.round).toBe(r); expect(b.state).toBe(2);
     }
-    await send(K.worker, ((await tools.prepareSubmitV2.execute!({ id: 1, manifest: 'final' } as never, ctx)) as any).tx);
+    await send(K.worker, ((await tools.prepareSubmitV2.execute!({ id: 1, manifest: JSON.stringify({work:'final'}) } as never, ctx)) as any).tx);
     await expect(tools.prepareRequestRevisionV2.execute!({ id: 1, note: 'again' } as never, ctx)).rejects.toThrow(/3 revision/);
 
     const before = await bal(A.worker);
@@ -186,7 +186,7 @@ describe.skipIf(!available)('v2 tools on anvil (real MADBountyCoreV2 bytecode)',
   it('reject: state Rejected; after 24h cooling R + D are burned (no refund mode)', async () => {
     const id = 3n; // $1 child, deposit $0.10
     await send(K.worker, ((await tools.prepareClaimV2.execute!({ id }as never, ctx)) as any).tx);
-    await send(K.worker, ((await tools.prepareSubmitV2.execute!({ id, manifest: 'junk' } as never, ctx)) as any).tx);
+    await send(K.worker, ((await tools.prepareSubmitV2.execute!({ id, manifest: JSON.stringify({work:'junk'}) } as never, ctx)) as any).tx);
     const rej = (await tools.prepareSettleV2.execute!({ id, accept: false, note: 'does not meet spec' } as never, ctx)) as any;
     expect(rej.tx.summary).toMatch(/1\.1 USDC .*burn/);
     await send(K.verifier, rej.tx);

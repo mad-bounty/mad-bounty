@@ -368,10 +368,13 @@ export function createV2ToolGroups(options: { v2: MadBountyV2Options }) {
     description:
       'Prepare an UNSIGNED v2 submit (first submission or a revision). The evidence hash is keccak256 of the manifest, ' +
       'which is appended to calldata so the verifier can read it. Starts the review clock; silence pays you. Calldata only.',
-    inputSchema: z.object({ id: idIn, manifest: z.string().min(1).max(16000) }),
+    inputSchema: z.object({ id: idIn, manifest: z.string().min(1).max(16384).describe('Public JSON object, permanently visible. No secrets.') }),
     needsApproval: true,
     execute: async ({ id, manifest }) => {
       const bid = BigInt(id as never);
+      const obj = JSON.parse(manifest);
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj) || !Object.keys(obj).length ||
+          ('id' in obj && String(obj.id) !== String(bid)) || toBytes(manifest).length > 16384) fail('Provide a public JSON object for this bounty (max 16384 bytes)');
       const evidenceHash = keccak256(toBytes(manifest));
       const data = appendTail(encodeV2('submit', [bid, evidenceHash]), EVIDENCE_MARKER, manifest);
       return json({ coreVersion: '2', evidenceHash, tx: await tx(data, `Submit work for v2 bounty #${bid} (evidence ${evidenceHash}).`) });
@@ -393,6 +396,7 @@ export function createV2ToolGroups(options: { v2: MadBountyV2Options }) {
       if (t > b.deadline) fail('review deadline passed; a revision is no longer possible');
       if (t + BigInt(b.workWindow) > b.hardDeadline) fail('a fresh work window would end after the hardDeadline');
       const nh = noteHash(note);
+      if (!note.trim() || toBytes(note).length > 2048) fail('Public note required (max 2048 bytes)');
       const data = appendTail(encodeV2('requestRevision', [bid, nh]), NOTE_MARKER, note);
       const round = Number(b.round) + 1;
       return json({

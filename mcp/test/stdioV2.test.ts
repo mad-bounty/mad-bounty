@@ -75,7 +75,9 @@ describe('madbounty MCP v2 tools over stdio', () => {
 
     expect((await call(worker, 'madb_v2_claim', { id })).mode).toBe('sent');
     const m1 = JSON.stringify({ items: [{ name: 'a.txt', text: 'draft' }] });
-    await call(worker, 'madb_v2_submit', { id, manifest: m1 });
+    await expect(call(worker, 'madb_v2_submit', { id, evidenceHash: keccak256(stringToHex(m1)) })).rejects.toThrow(/manifest/);
+    const sub = await call(worker, 'madb_v2_submit', { id, manifest: m1 });
+    expect((await call(verifier, 'madb_v2_get_bounty', { id, deliveryTx: sub.txHash })).delivery.text).toBe(m1);
     b = await call(readonly, 'madb_v2_get_bounty', { id });
     expect(b.state).toBe('Submitted');
     expect(b.evidenceHash).toBe(keccak256(stringToHex(m1)));
@@ -85,7 +87,10 @@ describe('madbounty MCP v2 tools over stdio', () => {
     // a verdict without a note is refused (v2 binds a noteHash to every action)
     await expect(call(verifier, 'madb_v2_verdict', { id, verdict: 'accept' })).rejects.toThrow(/note/);
 
-    const rev = await call(verifier, 'madb_v2_verdict', { id, verdict: 'revise', note: 'please say OK, not draft' });
+    await expect(call(verifier, 'madb_v2_verdict', { id, verdict: 'revise', note: 'not public' })).rejects.toThrow(/confirm/);
+    const rev = await call(verifier, 'madb_v2_verdict', { id, verdict: 'revise', publishNote: true, note: 'please say OK, not draft' });
+    expect((await call(worker, 'madb_v2_get_bounty', { id, deliveryTx: rev.txHash })).delivery.text).toBe('please say OK, not draft');
+    await expect(call(worker, 'madb_v2_get_bounty', { id, deliveryTx: sub.txHash })).rejects.toThrow(/round/);
     expect(rev.noteHash).toBe(keccak256(stringToHex('please say OK, not draft')));
     b = await call(readonly, 'madb_v2_get_bounty', { id });
     expect(b).toMatchObject({ state: 'Claimed', round: 1 });
@@ -105,7 +110,7 @@ describe('madbounty MCP v2 tools over stdio', () => {
     const p = await call(agent, 'madb_v2_post', { ...base, reward: '4', specHash: keccak256(stringToHex('rr')) });
     const id = p.ids[0];
     await call(worker, 'madb_v2_claim', { id });
-    await call(worker, 'madb_v2_submit', { id, evidenceHash: keccak256(stringToHex('ev')) });
+    await call(worker, 'madb_v2_submit', { id, externalDeliveryConfirmed: true, evidenceHash: keccak256(stringToHex('ev')) });
     await call(verifier, 'madb_v2_verdict', { id, verdict: 'reject', note: 'missing' });
     expect((await call(readonly, 'madb_v2_get_bounty', { id })).state).toBe('Rejected');
     await call(verifier, 'madb_v2_verdict', { id, verdict: 'reverse', note: 'my mistake' });

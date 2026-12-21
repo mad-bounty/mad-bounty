@@ -272,7 +272,8 @@ describe('verifier + worker v2 tools', () => {
   });
 
   it('prepareSubmitV2 publishes the evidence manifest', async () => {
-    const manifest = 'done: https://example.com/1';
+    await expect(tools().prepareSubmitV2.execute!({id: 5, manifest: 'hash'} as never, ctx)).rejects.toThrow();
+    const manifest = JSON.stringify({ id: 5, url: 'https://example.com/1' });
     const res = (await tools().prepareSubmitV2.execute!({ id: 5, manifest } as never, ctx)) as Record<string, any>;
     expect(readEvidenceStatus(res.tx.data, keccak256(toBytes(manifest))).status).toBe('verified');
   });

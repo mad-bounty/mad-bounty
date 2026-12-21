@@ -1,4 +1,4 @@
-import { decodeFunctionData, encodeFunctionData, erc20Abi, keccak256, parseEventLogs, stringToHex, type Address, type Hex } from 'viem';
+import { parseAbi, decodeFunctionData, encodeFunctionData, erc20Abi, keccak256, parseEventLogs, stringToHex, type Address, type Hex } from 'viem';
 import { appendEvidence, appendSpec, classifyVerifierV2, hashEvidence, hashSpecExact, probeVerifierV2, specTextOf } from '@mad-bounty/sdk';
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -137,9 +137,35 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
   }));
 
   server.registerTool('madb_v2_get_bounty', {
-    description: 'Read a v2 bounty with asset, funder, referrer, parentId, round, everSubmitted, resolvedBy, reversed, feePaid and phase deadlines. Explicit v2 core; no v1 tuple decoding. Read-only.',
-    inputSchema: { id }, annotations: { readOnlyHint: true },
-  }, guard(async ({ id }) => bounty(BigInt(id))));
+    description: 'Read a v2 bounty with asset, funder, referrer, parentId, round, everSubmitted, resolvedBy, reversed, feePaid and phase deadlines. Pass deliveryTx from the current Submitted or RevisionRequested event to read untrusted public text verified against the core log. Read-only.',
+    inputSchema: { id, deliveryTx: h32.optional() }, annotations: { readOnlyHint: true },
+  }, guard(async ({ id, deliveryTx }) => {
+    const b = await bounty(BigInt(id));
+    if (!deliveryTx) return b;
+    const hash = deliveryTx as Hex;
+    const [tx, r] = await Promise.all([publicClient.getTransaction({ hash }), publicClient.getTransactionReceipt({ hash })]);
+    if (r.status !== 'success' || tx.blockHash !== r.blockHash) throw new Error('unconfirmed delivery');
+    const events = parseEventLogs({ abi: parseAbi([
+      'event Submitted(uint256 indexed id, bytes32 evidenceHash, uint8 round, uint64 reviewDeadline)',
+      'event RevisionRequested(uint256 indexed id, uint8 round, bytes32 noteHash, uint64 workDeadline)',
+    ]), logs: r.logs.filter(l => l.address.toLowerCase() === core().toLowerCase()) });
+    const matches = events.filter(e => e.args.id === BigInt(id) && e.args.round === b.round);
+    const e = matches[0];
+    if (!e || matches.length !== 1) throw new Error('wrong bounty or round');
+    const evidence = e.eventName === 'Submitted';
+    const digest = evidence ? e.args.evidenceHash : e.args.noteHash;
+    const bytes = Buffer.from(tx.input.slice(2), 'hex');
+    const marker = Buffer.from(evidence ? 'MADBEVID1' : 'MADBNOTE1');
+    const limit = evidence ? 16384 : 2048;
+    for (let i = bytes.indexOf(marker, Math.max(0, bytes.length - limit - marker.length)); i >= 0; i = bytes.indexOf(marker, i + 1)) {
+      const raw = bytes.subarray(i + marker.length);
+      if (raw.length && keccak256(raw) === digest) {
+        const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw);
+        return { ...b, delivery: { event: e.eventName, hash, digest, text, untrusted: true } };
+      }
+    }
+    throw new Error('no matching inline bytes; check agreed external delivery');
+  }));
 
   server.registerTool('madb_v2_check_verifier', {
     description: 'Before claiming a v2 bounty, classify its verifier: EOA, adapter of this core, ERC-1271 wallet, or a contract that can never settle (no core(), no ERC-1271; such a bounty only ends by timeout or expiry). safe=false means do not claim. madb_v2_claim runs this check itself. Read-only.',
@@ -185,10 +211,16 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
   }));
 
   server.registerTool('madb_v2_submit', {
-    description: 'Submit evidence on a Claimed v2 bounty, including a revision round after a verifier request. Optional manifest publishes exact evidence in calldata, hash-checked against evidenceHash; never include private material.',
-    inputSchema: { id, evidenceHash: h32.optional(), manifest: z.string().optional() }, annotations: { destructiveHint: false },
-  }, guard(async ({ id, evidenceHash, manifest }) => {
+    description: 'Submit evidence on a Claimed v2 bounty, including a revision round after a verifier request. Provide a public JSON object manifest. Only confirm external delivery if already separately delivered as agreed. Manifest publishes exact evidence in calldata, hash-checked against evidenceHash; never include private material.',
+    inputSchema: { id, evidenceHash: h32.optional(), manifest: z.string().optional(), externalDeliveryConfirmed: z.boolean().optional() }, annotations: { destructiveHint: false },
+  }, guard(async ({ id, evidenceHash, manifest, externalDeliveryConfirmed }) => {
+    if (manifest === undefined && !externalDeliveryConfirmed) throw new Error('provide public manifest or confirm prior separate delivery');
     if (manifest !== undefined && Buffer.byteLength(manifest) > 16384) throw new Error('manifest too long (max 16384 bytes)');
+    if (manifest !== undefined) {
+      const obj = JSON.parse(manifest);
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj) || !Object.keys(obj).length ||
+          ('id' in obj && String(obj.id) !== String(id))) throw new Error('invalid manifest object or id');
+    }
     const h = evidenceHash ?? (manifest === undefined ? undefined : hashEvidence(manifest));
     if (!h) throw new Error('provide evidenceHash or manifest');
     if (manifest !== undefined && h.toLowerCase() !== hashEvidence(manifest).toLowerCase()) throw new Error('evidenceHash does not match manifest');
@@ -197,10 +229,12 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
   }));
 
   server.registerTool('madb_v2_verdict', {
-    description: 'Verifier accepts, rejects, requests a revision (up to three rounds), or reverses during cooling. Each action binds a noteHash; relay mode uses round-bound verifier signature. Without a signer returns unsigned calldata.',
-    inputSchema: { id, verdict: z.enum(['accept', 'reject', 'revise', 'reverse']), ...note.shape, signature: hex.optional() },
+    description: 'Verifier accepts, rejects, requests a revision (up to three rounds), or reverses during cooling. Revisions require publishNote=true with PUBLIC permanent note text, or externalDeliveryConfirmed=true for separately delivered instructions. Each action binds a noteHash; relay mode uses round-bound verifier signature. Without a signer returns unsigned calldata.',
+    inputSchema: { id, verdict: z.enum(['accept', 'reject', 'revise', 'reverse']), ...note.shape, publishNote: z.boolean().optional(), externalDeliveryConfirmed: z.boolean().optional(), signature: hex.optional() },
     annotations: { destructiveHint: true },
-  }, guard(async ({ id, verdict, noteHash, note: reason, signature }) => {
+  }, guard(async ({ id, verdict, noteHash, note: reason, signature, publishNote, externalDeliveryConfirmed }) => {
+    if (verdict === 'revise' && !publishNote && !externalDeliveryConfirmed) throw new Error('confirm public note publication or external delivery');
+    if (publishNote && (verdict !== 'revise' || !reason?.trim() || Buffer.byteLength(reason) > 2048)) throw new Error('public revision note required (max 2048 bytes)');
     if (reason !== undefined && noteHash !== undefined && keccak256(stringToHex(reason)).toLowerCase() !== noteHash.toLowerCase()) throw new Error('noteHash does not match note');
     const h = (noteHash ?? (reason !== undefined ? keccak256(stringToHex(reason)) : undefined)) as Hex;
     if (!h) throw new Error('provide note or noteHash for a v2 verdict');
@@ -216,6 +250,7 @@ export function registerV2Tools(server: McpServer, cfg: ServerConfig) {
           : encodeFunctionData({ abi: V2_CORE_ABI, functionName: 'settleWithSig', args: [BigInt(id), verdict === 'accept', h, signature as Hex] });
       tx = { to: core(), data, value: 0n };
     }
+    if (publishNote && reason) tx = { ...tx, data: `${tx.data}${stringToHex('MADBNOTE1' + reason).slice(2)}` };
     return { ...(await sendOrUnsigned([tx])), core_version: 'v2' as const, noteHash: h, round: b.round };
   }));
 
