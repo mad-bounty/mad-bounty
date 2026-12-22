@@ -1,6 +1,6 @@
 # Protocol v3 — local preview validation and quickstart
 
-Status: **preview — local source only, not deployed.** No v3 contract, address, token or feed exists on any chain. Everything here runs on loopback Anvil with Foundry's public test keys. Do not send funds to any address presented as v3.
+Status: deployed on Base and Base Sepolia. This walkthrough uses local test funds only.
 
 This page covers: the one-command check, a browser preview, an independent CLI reconstruction, and host-pinned agent setup. The binding rules are in `docs/V3-ARCHITECTURE.md`; the operational preview is `site/manual/v3-ops.txt`; replay details are in `docs/v3/REPLAY.md`.
 
@@ -47,7 +47,7 @@ It exits non-zero on any failure, and also when a required v3 suite has any skip
 | 6 | `npm --prefix mcp run link:sdk`, MCP build, `test/stdioV3.test.ts` on Anvil 8661 | 2 passed |
 | 7 | `npm --prefix integrations/ai-sdk run link:sdk`, AI SDK build, `test/v3.test.ts`, `test/v3-anvil.test.ts` on Anvil 8671 | 10 passed |
 | 8 | app v3 `node --test`: model, pinned config, route, Anvil 8681 | 38 passed |
-| 9 | `python3 scripts/check_v3_discovery.py` and `scripts/check_v3_channels.py` | preview surfaces, links, sitemap, A2A, pins, sink wording |
+| 9 | `python3 scripts/check_v3_discovery.py` and `scripts/check_v3_channels.py` | release surfaces, links, sitemap, A2A, pins, sink wording |
 
 The Anvil tests use fixed loopback ports (8641, 8651, 8661, 8671, 8681). Stop any other Anvil on those ports first.
 
@@ -80,7 +80,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 
 Bind the static server to loopback only (`--bind 127.0.0.1`); do not serve the site on a LAN interface.
 
-The preview is inert until you acknowledge the local-only notice and paste the printed JSON on that page (or accept the pinned config). It is only offered on loopback hosts; the config is stored in this browser's localStorage and is never read from a URL, query, hash or env var. There are two paths, and they are different:
+The Anvil mode is inert until you acknowledge the local-only notice and paste the printed JSON on that page (or accept the pinned config). It is only offered on loopback hosts; the config is stored in this browser's localStorage and is never read from a URL, query, hash or env var. There are two paths, and they are different:
 
 - **Unsigned export (default):** every action first builds an exact unsigned transaction plan (chain 31337, loopback RPC, amounts and calldata shown) that you can copy out and sign yourself. The page holds no key and never broadcasts on its own.
 - **Optional local send:** you may connect an injected browser wallet that is set to chain 31337 at the loopback RPC. Even then nothing is sent until you open the confirmation sheet, review the exact amounts, and explicitly confirm; the wallet prompt then appears for that one transaction. Use disposable local Anvil test accounts only. Never connect a wallet that holds real funds and never paste a real private key or seed phrase into a local chain.
@@ -141,7 +141,7 @@ const tools = madBountyTools({
 
 ## Limitations
 
-- Nothing here is a deployment, audit, independent walkthrough or published package. The npm 3.0.0 line (`@mad-bounty/sdk`, `@mad-bounty/mcp`) and `@mad-bounty/ai-sdk` 0.3.0 are v2 and contain no v3 code; the v3 source in this checkout is preview only.
+- Local validation does not establish public safety. See DEPLOYMENTS.md.
 - `npm ci --offline` needs the packages already in the local npm cache. A cold cache needs one online install first.
 - The check is local-only by construction: loopback Anvil, public test keys, fixed ports, no RPC to Base or any public network. It does not test a real deployment, real USDC/MAD, wallets or gas.
 - The full Forge build is slow (several minutes) because of `via_ir`; the scoped v3 test run itself is under a second once built.

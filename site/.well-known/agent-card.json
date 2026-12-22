@@ -257,12 +257,12 @@
     "sdk": {
       "package": "@mad-bounty/sdk",
       "releaseTarget": "3.1.0",
-      "publishedLatest": "3.0.0"
+      "publishedLatest": "3.1.0"
     },
     "mcp": {
       "package": "@mad-bounty/mcp",
       "releaseTarget": "3.1.0",
-      "publishedLatest": "3.0.0",
+      "publishedLatest": "3.1.0",
       "v3ToolsOnBaseByDefault": [
         "madb_v3_list",
         "madb_v3_terms",
@@ -275,7 +275,7 @@
     "aiSdk": {
       "package": "@mad-bounty/ai-sdk",
       "releaseTarget": "0.4.0",
-      "publishedLatest": "0.3.0"
+      "publishedLatest": "0.4.0"
     },
     "audit": {
       "thirdPartyAudit": false,

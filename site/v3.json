@@ -95,19 +95,19 @@
     "sdk": {
       "package": "@mad-bounty/sdk",
       "releaseTarget": "3.1.0",
-      "publishedLatest": "3.0.0",
-      "note": "3.1.0 is the release target for v3: it pins DEPLOYMENTS_V3 (core, token, feeRecipient, block, runtime hash, deploy tx) and exposes createClientV3 and the unsigned plan(). The published 3.0.0 is v1/v2 only; read the npm registry for what is actually published. v3 SDK source in this repository already exports the v3 client."
+      "publishedLatest": "3.1.0",
+      "note": "3.1.0 is published for v3: it pins DEPLOYMENTS_V3 (core, token, feeRecipient, block, runtime hash, deploy tx) and exposes createClientV3 and the unsigned plan(). The previous 3.0.0 is v1/v2 only; read the npm registry for what is actually published. v3 SDK source in this repository already exports the v3 client."
     },
     "mcp": {
       "package": "@mad-bounty/mcp",
       "releaseTarget": "3.1.0",
-      "publishedLatest": "3.0.0",
+      "publishedLatest": "3.1.0",
       "note": "The 3.1.0 MCP server exposes the v3 tools by default on Base (8453) and Base Sepolia (84532), including madb_v3_list, alongside the v1/v2 tools. Every v3 plan is unsigned: no signer, no broadcast. Read tools/list for the authoritative tool list; no tool count is hardcoded here. Published 3.0.0 is v1/v2 only."
     },
     "aiSdk": {
       "package": "@mad-bounty/ai-sdk",
       "releaseTarget": "0.4.0",
-      "publishedLatest": "0.3.0",
+      "publishedLatest": "0.4.0",
       "note": "v3 tools load only when the host passes an explicit chain/core/token/runtime pin; they return unsigned plans."
     },
     "v3Tools": [
@@ -185,10 +185,10 @@
       "https://madbounty.org/manual/v2.txt"
     ],
     "packagesLatestOnNpm": {
-      "@mad-bounty/sdk": "3.0.0",
-      "@mad-bounty/mcp": "3.0.0",
-      "@mad-bounty/ai-sdk": "0.3.0"
+      "@mad-bounty/sdk": "3.1.0",
+      "@mad-bounty/mcp": "3.1.0",
+      "@mad-bounty/ai-sdk": "0.4.0"
     },
-    "note": "The published 3.0.0 / 0.3.0 packages are v1/v2 only. v1/v2 escrows, their frozen manuals and the v1/v2 feeds are unchanged by v3; v3 has its own addresses and its own feed."
+    "note": "The previous 3.0.0 / 0.3.0 packages are v1/v2 only. v1/v2 escrows, their frozen manuals and the v1/v2 feeds are unchanged by v3; v3 has its own addresses and its own feed."
   }
 }

@@ -1,8 +1,6 @@
 # MAD Bounty v3 — log replay (`sdk/src/v3Replay.ts`)
 
-Status: **preview, local only.** MADBountyCoreV3 is a candidate and is not deployed. There is no v3
-address, chain id, deployment block or explorer feed; nothing here supplies a default. Every replay
-takes an explicit `chainId`, `core` and `fromBlock` from the caller.
+Use the explicit chainId, core and fromBlock from DEPLOYMENTS_V3.
 
 The replay is an operator-independent reader: it needs only a plain JSON-RPC client (read-only
 `eth_chainId`, `eth_blockNumber`, `eth_getBlockByNumber`, `eth_getLogs`, `eth_call`). No indexer
@@ -13,7 +11,7 @@ from one core's logs, then checks its own work against the contract's state view
 
 ```ts
 import { createPublicClient, http } from 'viem';
-import { replayV3, v3ReplayToJson, V3ReplayError } from '@mad-bounty/sdk/dist/v3Replay.js'; // preview path
+import { replayV3, v3ReplayToJson, V3ReplayError } from '@mad-bounty/sdk';
 
 const client = createPublicClient({ transport: http(RPC_URL) });
 const replay = await replayV3(client, {
@@ -189,7 +187,7 @@ apart from a complete one. Use the default unless the caller has another complet
 - **Log-only mode** cannot detect a history truncated exactly at a consistent prefix (see above).
 - **ABI coupling**: the replay decodes with the compiled ABI it ships with. A core built from a
   different ABI may produce `UNKNOWN_EVENT` or hash mismatches; it is never guessed at.
-- **Not deployed**: no address, chain, deployment block or explorer feed is provided. The unit and
+- Use verified pins from DEPLOYMENTS.md.
   CLI tests use a local anvil chain (port 8651) and local test accounts only.
 - **`verified` is a protocol label, not a quality proof**: it is true only for `AcceptedJudge` and
   `AcceptedRule`. MAD acceptance (including `ReversedAccepted`) is bilateral and false; a named

@@ -16,7 +16,7 @@ from nacl.signing import SigningKey
 
 KEY = os.path.expanduser("~/.secrets/madb-mcp-registry-ed25519.pem")
 DOMAIN = "madbounty.org"
-REPO = os.path.expanduser("~/projects/mad-bounty")
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://registry.modelcontextprotocol.io"
 
 
@@ -68,14 +68,14 @@ def main():
 
     st, body = post(f"{BASE}/v0/auth/http",
                     {"domain": DOMAIN, "timestamp": ts, "signed_timestamp": sig})
-    print(f"auth HTTP {st}: {body[:300]}")
+    print(f"auth HTTP {st}")
     if st != 200:
         print("AUTH FAILED — the pubkey must be live at "
               f"https://{DOMAIN}/.well-known/mcp-registry-auth", file=sys.stderr)
         sys.exit(1)
     token = json.loads(body).get("registry_token")
     if not token:
-        print(f"no registry_token in response: {body[:400]}", file=sys.stderr)
+        print(f"no registry_token in response", file=sys.stderr)
         sys.exit(1)
 
     if a.dry_run:

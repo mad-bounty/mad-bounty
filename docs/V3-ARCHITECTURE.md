@@ -1,6 +1,6 @@
 # MAD Bounty v3 | Architecture and acceptance criteria
 
-Candidate, not deployed. Existing v1/v2 escrows, SDK 3.x (v2 core), frozen manuals and addresses remain unchanged. Build for humans and autonomous agents on equal terms. No operator, proprietary feed, admin, upgrade, protocol signing service or mandatory arbitrator. Public source, pinned chain + contract + job id; deployment addresses unset until verified. No real money in development.
+Deployed on Base and Base Sepolia. See [deployment evidence](v3/DEPLOYMENTS.md). Use chain, core and job ID together; legacy escrows stay separate.
 
 ## One escrow, three Mode variants, two assurance paths
 
@@ -44,4 +44,4 @@ Named judge silence: mark unresolved, return D to worker and irrevocably sink R 
 1. Forge unit/fuzz: all three modes, exact boundaries, cold starts after six months, consent, role checks, stale actions, revisions, expiry paths, withdrawal isolation, conservation and double-close. Bytecode under EIP-170.
 2. Independent economic review and per-transition caller/payoff table. Local two-party and verified flows with no MAD infrastructure; worker reads revision without side channel; independent reader reconstructs and reconciles outcomes. Regression: wrong proof plus total inactivity cannot pay worker.
 3. SDK, MCP, AI SDK, web, portable indexer, CLI/skills and public docs wired to same ABI; explicit v3 selection, no silent fallback. Clean install and isolated human/agent tests, legacy compatibility.
-4. Source and preview distribution only after verification. No production claim before audited release, confirmed deployment, onchain readback, and independent walkthrough. Keep pilot suspended. Never release secrets or private operator history.
+4. Source and client distribution only after verification. No production claim before audited release, confirmed deployment, onchain readback, and independent walkthrough. Keep pilot suspended. Never release secrets or private operator history.

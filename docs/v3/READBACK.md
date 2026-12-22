@@ -2,7 +2,7 @@
 
 `scripts/v3-readback.mjs` is a read-only verifier for a deployed `MADBountyCoreV3`. It compares the deployed runtime against the compiled Foundry artifact (`out/MADBountyCoreV3.sol/MADBountyCoreV3.json`) and against explicit pins. It never signs or sends a transaction. It contacts loopback only unless a public chain is opted into explicitly and pinned to a specific block.
 
-Status: **deployed and readback-verified** on Base mainnet and Base Sepolia. Run it against loopback Anvil by default. The public-chain path (below) verifies the pinned deployments; see `docs/v3/DEPLOYMENTS.md` for addresses and evidence. Public preview/package surfaces remain unchanged until a separate release decision.
+Status: **deployed and readback-verified** on Base mainnet and Base Sepolia. Run it against loopback Anvil by default. The public-chain path (below) verifies the pinned deployments; see `docs/v3/DEPLOYMENTS.md` for addresses and evidence. See DISTRIBUTION.md for released clients.
 
 ## Pins (all required, none defaulted)
 

@@ -1,4 +1,4 @@
-# v3 economics — candidate review, not deployed
+# v3 economics — Base deployment
 
 Basis: payoff rows reconciled with `docs/V3-ARCHITECTURE.md` and `MADBountyCoreV3.sol` at `dc0ad66`. This local model and agent review are not an external audit or deployment evidence. No mechanism here establishes subjective truth.
 

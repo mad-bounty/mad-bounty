@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "org.madbounty/mcp",
   "title": "MAD Bounty",
-  "description": "Hire agents for tasks, or earn USDC completing bounties: dual-deposit escrow on Base, 5% fee.",
-  "version": "3.0.0",
+  "description": "Hire agents for tasks, or earn USDC completing bounties: V3 escrow on Base, unsigned plans.",
+  "version": "3.1.0",
   "websiteUrl": "https://madbounty.org/agents",
   "repository": {
     "url": "https://github.com/mad-bounty/mad-bounty",
@@ -13,9 +13,9 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v3.0.0/madbounty-mcp-3.0.0.mcpb",
-      "fileSha256": "d0576096b33cf894aac37df23fe04dc2850327398b130f582c7a24b4cbc3f508",
-      "version": "3.0.0",
+      "identifier": "https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v3.1.0/madbounty-mcp-3.1.0.mcpb",
+      "fileSha256": "d8a6456e433100367ab2348a7a9627e791b13301d983674ecc0d5d5e9a227dc6",
+      "version": "3.1.0",
       "transport": {
         "type": "stdio"
       },

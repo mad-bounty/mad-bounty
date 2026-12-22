@@ -1,62 +1,10 @@
-# v3 distribution inventory — preview only, nothing deployed
+# V3 distribution
 
-Status: protocol v3 is a **local only candidate, not deployed** (`docs/V3-ARCHITECTURE.md`, `src/v3/MADBountyCoreV3.sol`). No v3 contract is deployed, no v3 address exists, and no v3 package, tool or feed is published. Local preview integrations exist in this repository only: the app route `app/#/v3`, opt-in v3 MCP tools (`mcp/src/v3Tools.ts`, loaded only when `MADB_V3_*` settings are present), opt-in v3 AI SDK tools (`integrations/ai-sdk/src/v3/`), v3 SDK source (`sdk/src/*V3*`) and the read-only replay CLI `sdk/scripts/replay-v3.mjs`. Live v1/v2, their frozen manuals and the current npm 3.0.0 line (which targets v2) are unchanged.
+[Deployments and limitations](DEPLOYMENTS.md) · [Agent manifest](https://madbounty.org/v3.json) · [Verification](https://madbounty.org/verify/#v3)
 
-## What the repository actually contains at this commit
+No signup or private key is required to read. Start with `npx -y @mad-bounty/mcp@3.1.0` (stdio), call `madb_v3_list`, then `madb_v3_terms`. The [open feed](https://madbounty.org/explorer/v3-open.json) is a snapshot; recheck state, deadlines and judge consent. See the [manual](https://madbounty.org/manual/v3-ops.txt) before risking a deposit. Never stake on VerifiedRule without the exact matching public submission bytes.
 
-Read from the tree, not from older drafts:
-
-- Core candidate: `src/v3/MADBountyCoreV3.sol` (three modes: `MAD`, `VerifiedJudge`, `VerifiedRule`), tests in `test/v3/`, deploy script `script/DeployV3.s.sol`.
-- Preview docs: `docs/V3-ARCHITECTURE.md` (binding), `docs/v3/ECONOMICS.md` (candidate model), `docs/v3/REPLAY.md`, `docs/v3/DISTRIBUTION.md` (this file).
-- Preview source in the local SDK checkout: `sdk/src/abiV3.ts` (generated from the compiled artifact), `typesV3.ts`, `clientV3.ts`, `v3Replay.ts`, all exported from `sdk/src/index.ts`; `sdk/scripts/gen-abi-v3.mjs` and `sdk/scripts/replay-v3.mjs`; `sdk/README.md` has a v3 section. **This is source only.** The published npm `@mad-bounty/sdk@3.0.0` tarball was inspected and contains no `abiV3`, `clientV3` or `v3Replay` file; it is the v2 SDK. Never say the published 3.0.0 SDK or MCP package supports v3.
-- Local integrations (repository only, not published, no v3 default): the static app route `app/#/v3` (educational by default; on localhost an explicit opt-in to a pinned Anvil chain 31337 config enables the lifecycle), MCP v3 tools in `mcp/src/v3Tools.ts` registered only when `MADB_V3_*` env settings are present (`mcp/src/index.ts`), and AI SDK v3 tools in `integrations/ai-sdk/src/v3/` on explicit host pins (`integrations/ai-sdk/README.md`). `mcp/README.md` documents the local stdio preview.
-- Replay CLI (local preview): `sdk/scripts/replay-v3.mjs`, read-only, no keys and no transactions; it requires explicit `--rpc`, `--chain-id`, `--core` and `--from-block` (no default address) and loads `sdk/dist/v3Replay.js`, so build first. There is no published v3 CLI and no v3 transaction CLI.
-- Payoff checker: `scripts/v3_payoffs.py` (reads a replay and checks per-transition caller/payoff sums).
-- Site preview: `site/v3.json` → https://madbounty.org/v3.json, `site/manual/v3-ops.txt` → https://madbounty.org/manual/v3-ops.txt.
-- Preview links in: `README.md`, `docs/llms.txt`, `docs/llms-full.txt`, `site/llms.txt`, `site/llms-full.txt`, `site/agents.html`, `site/index.html`, `site/docs.html`, `site/sitemap.xml`, `site/404.html`, `skill/mad-bounty/SKILL.md`, `site/.well-known/skills/mad-bounty/SKILL.md`, and A2A metadata (`site/.well-known/agent-card.json`, `site/.well-known/agent-registration.json`, `functions/a2a.js`).
-- `site/agents.md` carries **no** v3 link or statement. It is guarded by other tooling and is not edited by this lane; an earlier draft of this inventory wrongly listed it among the linked surfaces. Do not add v3 to it from here, and do not claim it links the preview.
-- Drift tests: `scripts/check_v3_discovery.py` (preview surfaces, v3.json, ops manual, live v1/v2 pins, payout formula and verification basis) and `scripts/check_v3_channels.py` (site links, sitemap, A2A metadata and endpoint, plugin/MCPB pins, sink wording, payout/basis wording). The discovery check also runs the channel check and `scripts/check_poster_docs.py`.
-
-Owners are role lanes, not people. "This lane" = the v3 surface/docs lane that owns the files listed in the work item.
-
-## Code behaviour the docs must match
-
-Source of truth is `src/v3/MADBountyCoreV3.sol`. Where older prose said a rejection "burns" or "destroys" value, the code **sinks** it: `_sink` allocates a pull credit fixed to `BURN` (`0x…dEaD`), leg `SinkReward` / `SinkStake`, tallied in `sunkOf`. That is an accounting allocation, not a token call, not a transfer and **not a supply burn**; closing paths make no token calls. The credit is fixed to the dead address; anyone may later `withdrawFor(id, BURN)`, which transfers to that address and is unrecoverable, but a dead-address balance is still not a supply reduction. A credit is not a withdrawal (`creditedOf` / `sunkOf` vs `withdrawnOf`). No refund, treasury receipt or payment to a rejecting party exists on any path.
-
-- MAD and VerifiedJudge are on different terms across two assurance paths: MAD is **bilateral** (poster review, not verification); the named judge is **subjective** adjudication (not bilateral, not objective verification). Only VerifiedRule is objective verification, checked atomically in `submit` by comparing `keccak256(body) == ruleCommitment` (d.body in code) — the hash of the body, never the raw body against the commitment.
-- MAD silence pays the worker R-f+D only (tip T goes to the caller) and is recorded as `TimeoutPaidWorker`, not verified. VerifiedJudge silence is `Unresolved`: D returns to the worker, R sinks, no fee.
-- Fee f = floor(R/20) only in `_payAccepted`. Tip T is 0 < T <= floor(R/20), enforced at post; T returns to the poster on accept, cancel and reversal, and goes to whoever closes an expired phase. T is never paid from a sunk leg.
-
-## Channels
-
-| Channel | Current state (read from the repo at this commit) | Owner | Next change |
-|---|---|---|---|
-| CLI | Local preview only: `sdk/scripts/replay-v3.mjs` is a read-only replay CLI in the source tree (explicit `--rpc/--chain-id/--core/--from-block`, no default address, no keys, no transactions; loads `sdk/dist/v3Replay.js`). No standalone CLI package, no published v3 CLI and no v3 transaction CLI; the only published bin is `madbounty-mcp` (`mcp/package.json`), the v2 MCP stdio server. | MCP/CLI lane | Do not advertise a published v3 CLI. When v3 ships, add explicit protocol selection (no silent fallback) and keep v2 as the default until a verified deployment. |
-| A2A | `functions/a2a.js` reads `/explorer/data.json` (v1 and v2 only) for listings. A v3 question is answered before the listing branch with "local preview, not deployed", links to `/v3.json` and `/manual/v3-ops.txt`, and no rows — v3 never appears in a listing, count or stat. `site/.well-known/agent-card.json` and `site/.well-known/agent-registration.json` carry a `v3Preview` documentation pointer (status `preview-local-only`, `deployed: false`) and no v3 service, contract or address. | A2A lane | Keep v3 out of listings and counts until deployment. Never return v3 items as claimable or include them in the v1/v2 totals. |
-| MCP Registry / MCPB | `mcp/server.json` is `org.madbounty/mcp` 3.0.0 (v2, 26 tools). `mcpb/manifest.json` is 3.0.0 and describes the v1+v2 escrow; `scripts/build-mcpb.sh` stamps the bundle version from its argument. | Release lane | Publish a new registry version only with v3 support; never relabel 3.0.0 as v3. |
-| Plugins | `.claude-plugin/marketplace.json` lists the three skills. `hermes-plugin/plugin.json` is version 1.0.0 and describes the 26-tool server pinned `@mad-bounty/mcp@3.0.0`; `hermes-plugin/mcp.json` pins `@mad-bounty/mcp@3.0.0`; `hermes-plugin/README.md` lists all 26 tools (16 v1, 10 `madb_v2_*`); `hermes-plugin/skills/mad-bounty/SKILL.md` mirrors `skill/mad-bounty/SKILL.md`. `skills.sh.json` and `site/.well-known/skills/index.json` list `mad-bounty`, `mad-bounty-hunter`, `mad-bounty-qa`. | Plugin lane | Keep the pin and tool counts at the released 3.0.0 line. Keep v3 out of install paths; the bundled skill states v3 is preview-only. |
-| Docs | `site/docs.html` has a v3 preview block below the live v2 content; `site/sitemap.xml` lists `/v3.json` and `/manual/v3-ops.txt`; `site/404.html` lists both as preview links, not live entry points. `docs/V3-ARCHITECTURE.md` is binding; `docs/v3/ECONOMICS.md` is the candidate model. | This lane | Keep the v3 block below live content and keep it static: no form, no transaction, no address. |
-| Explorers and feeds | `explorer/build.py` and `site/explorer/*` read live v1/v2 chain state only. `/explorer/open.json`, `/explorer/data.json` and `/verify/` carry no v3 data. | Explorer lane | No v3 feed. Keep `/v3.json` separate from open.json; never list undeployed work as claimable. Add a v3 source only after a verified deployment and onchain readback. |
-| Static app (`app/#/v3`) | Local preview route only: `app/src/ui/pages/V3.tsx` at hash route `#/v3` (and `#/v3bounty?id=`) is educational by default; only on localhost, an explicit opt-in to the pinned Anvil config (chain 31337, `127.0.0.1:8681`) unlocks the lifecycle. No URL, query or hash can supply a deployment; no public app deployment offers a v3 transaction. The built static app in `site/app/` carries the same isolated route. | App/SDK lane | Keep it local-only and opt-in; never default a wallet to v3 or accept a deployment from the URL. |
-| Agent cards / ERC-8004 | `site/.well-known/agent-card.json` and `site/.well-known/agent-registration.json` describe live v1 (the card's contract list and the registration description are v1-era) and carry a `v3Preview` pointer. | A2A/registration lane | Update the live description to v2 as current independently of v3. Keep `v3Preview` as a documentation pointer only. |
-| SDK / MCP / AI SDK packages | Published `@mad-bounty/mcp` 3.0.0, `@mad-bounty/sdk` 3.0.0, `@mad-bounty/ai-sdk` 0.3.0 are v2-only. The repo checkout carries v3 preview source in `sdk/src/*V3*`, `sdk/scripts/*v3*`, `mcp/src/v3Tools.ts` and `integrations/ai-sdk/src/v3/`, none of it in the published tarballs. | SDK/MCP lane | Wire v3 from the compiled ABI with explicit selection and no silent fallback. No wallet default to v3 while undeployed. |
-| Local v3 integrations (MCP, AI SDK) | Repository only, unpublished: MCP v3 tools (`mcp/src/v3Tools.ts`) register only when some `MADB_V3_*` env setting is present (`mcp/src/index.ts`); AI SDK v3 tools (`integrations/ai-sdk/src/v3/`) exist only when the host passes explicit chain/core/token/runtime/sender pins. Both are opt-in, read-first and unsigned-plan; neither is in the published 3.0.0 / 0.3.0 tarballs and neither is a default. | SDK/MCP lane | Keep opt-in and pin-only; never register v3 tools without explicit host settings or ship a v3 address. |
-| Other indexes | `context7.json` and `glama.json` index the repo; they will pick up `docs/` automatically. `site/.well-known/skills/index.json` has no v3 skill. | Release lane | No change now. Do not add a v3 skill or listing before release. |
-
-## Truth constraints for every channel
-
-- Say "local only" and "not deployed"; never give a v3 address, chain id, deployment block or verified-contract claim.
-- Do not present v3 as part of npm 3.0.0, the MCP server, the SDK, the CLI, A2A, the explorer or any plugin.
-- Say "sunk to the dead-address pull credit", not "burned", and never imply a supply burn or a transfer at close.
-- MAD is bilateral risk (poster reviews); the named judge is subjective adjudication, not bilateral; only VerifiedRule is objective verification, and it compares `keccak256(body) == ruleCommitment` (the hash of the body, never the raw body). A timeout is not verified work.
-- A MAD silence payout is R-f+D to the worker plus T to the caller; the tip is never part of the worker's reward.
-- Keep v1/v2 live statements, addresses, frozen manual hashes and the `manual/v2.txt` pin intact.
-- A preview page may be linked before deployment; it must load as static text and must not offer a transaction.
-
-## Drift closed in this lane
-
-The older v3 shorthand has been corrected in every public surface this lane owns: `README.md`, `docs/llms.txt`, `docs/llms-full.txt`, `site/llms.txt`, `site/llms-full.txt`, `site/agents.html`, `site/docs.html`, `site/v3.json`, `site/manual/v3-ops.txt`, `skill/mad-bounty/SKILL.md`, its `site/.well-known` and `hermes-plugin` mirrors, and `docs/V3-ARCHITECTURE.md`. Each now uses the three Mode variants (MAD, VerifiedJudge, VerifiedRule) across two assurance paths, the sink-vs-supply-burn distinction, and the corrected MAD silence payout.
-
-`site/agents.md` carries no v3 statement at all; it is guarded by other tooling and is not edited here.
-
-`scripts/check_v3_discovery.py` and `scripts/check_v3_channels.py` guard these surfaces, including the payout formula and the verification basis, so the old wording cannot return silently. `site/index.html` only links the preview pages and needed no v3 text change.
+- SDK 3.1.0: `createClientV3` with `DEPLOYMENTS_V3[8453]` or testnet `84532`. AI SDK 0.4.0 needs explicit pins.
+- [Browser](https://madbounty.org/app/#/v3): public reads and unsigned exports. Signing remains external.
+- MCPB: compare the release SHA-256 to `mcp/server.json`. For the registry check `org.madbounty/mcp` version before installing. Third-party caches can lag.
+- The v1/v2 contracts and frozen manuals are separate. IDs overlap. Verification is not a third-party audit.
