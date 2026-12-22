@@ -111,7 +111,7 @@ class FakeRpc:
             if sel == v3.SEL_VERSION:
                 return enc_string(s.get("version", "3.0.0"))
             if sel == v3.SEL_NEXTID:
-                return "0x" + w(max(s["bounties"] or {0: None}) + 1)
+                return "0x" + w(max(s["bounties"], default=0))
             bid = int(arg[:64], 16)
             b = s["bounties"].get(bid)
             if b is None:

@@ -11,7 +11,7 @@ eth_call, eth_getLogs) at one pinned block:
   * the deploy block's hash must equal the manifest's blockHash pin;
   * the core's runtime code at the pinned block must hash to runtimeCodeHash;
   * TOKEN(), FEE_RECIPIENT() and VERSION() must match the manifest;
-  * nextId is read, and getBounty(id) + termsHashOf(id) are read for every id 1..nextId-1;
+  * nextId is read, and getBounty(id) + termsHashOf(id) are read for every id 1..nextId inclusive;
     the local keccak256(abi.encode(...)) terms hash must equal the chain's termsHashOf;
   * every Open, unexpired bounty must have exactly one Posted log whose fields equal the
     struct, whose spec bytes hash to specHash, and whose spec decodes as strict UTF-8.
@@ -475,7 +475,7 @@ def generate(rpc, dep, now=None):
         raise FeedError(f"nextId {next_id} outside sane range")
 
     bounties = []
-    for bid in range(1, next_id):
+    for bid in range(1, next_id + 1):
         arg = _hexword(bid)
         b = decode_bounty(call(SEL_GETBOUNTY + arg))
         th_raw = _words(call(SEL_TERMSHASH + arg))
