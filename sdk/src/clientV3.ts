@@ -31,12 +31,15 @@ function substantive(data: Hex, max: number): Hex {
   check(text && data.length !== 66 && !/^(?:0x)?[a-f\d]{32,}$/i.test(text), 'empty or naked hash');
   return data;
 }
-function delivery(d: DeliveryV3) {
+function delivery(d: DeliveryV3, exactRule: boolean) {
   const empty = '0x' as const;
   const keys = Object.keys(d);
   if ('body' in d) {
     check(keys.length === 1 && d.body !== undefined, 'ambiguous delivery');
-    const body = substantive(d.body, 2048);
+    // A rule binds bytes, not prose. Apply the same bounds at claim and submit.
+    const body = d.body;
+    if (exactRule) checkBytes(body, 2048);
+    else substantive(body, 2048);
     return { body, artifactDigest: keccak256(body), ref: empty, encRef: empty };
   }
   check(keys.length === 2 && ('ref' in d) !== ('encRef' in d), 'ambiguous delivery');
@@ -160,7 +163,7 @@ export function createClientV3(config: MADBountyClientV3Config) {
         phase('Claimed');
         round(a.round);
         check(from === b.worker, 'worker');
-        const d = delivery(a.delivery);
+        const d = delivery(a.delivery, b.mode === 2);
         check(b.mode !== 2 || (d.body !== '0x' && d.artifactDigest === b.ruleCommitment), 'rule mismatch');
         return result(encodeFunctionData({ abi, functionName: 'submit', args: [id, b.round, d] }));
       }

@@ -208,5 +208,8 @@ it('enforces 1..2048 raw bytes even with matching commitments and keeps candidat
     expect(result.transaction.data).toBe(encodeFunctionData({
       abi: artifact('MADBountyCoreV3.sol/MADBountyCoreV3').abi, functionName: 'claim', args: [id, termsHash],
     }));
+    await act(worker, { action: 'claim', id, termsHash, candidateBody });
+    await act(worker, { action: 'submit', id, round: 0, delivery: { body: candidateBody } });
+    expect((await client.getJob(id)).outcome).toBe(11);
   }
 }, 15000);

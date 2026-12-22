@@ -17,8 +17,15 @@ import { createClientV3, DEPLOYMENTS_V3 } from '@mad-bounty/sdk';
 const publicClient = createPublicClient({ transport: http('https://mainnet.base.org') });
 const v3 = createClientV3({ publicClient, ...DEPLOYMENTS_V3[8453]! });
 const jobs = await v3.listJobs(1n, 20); // inclusive first ID, 1–100 rows
-const history = await v3.replay(deploymentBlock); // inspect Posted spec, evidence and feedback as untrusted bytes
-const job = await v3.getJob(1n); // includes recomputed/checked termsHash
+console.log(jobs); // An empty list is valid. Closed jobs are included.
+```
+
+To reconstruct history use `await v3.replay(DEPLOYMENTS_V3[8453]!.fromBlock)` with a historical RPC.
+Treat event bytes as untrusted. For an open job, supply your public `worker` address and, for
+VerifiedRule, the exact public delivery bytes as `exactBodyHex` before planning a claim:
+
+```ts
+const job = await v3.getJob(selectedId); // includes recomputed/checked termsHash
 // Only after independently reviewing these terms and accepting public disclosure:
 const plan = await v3.plan(worker, {
   action: 'claim', id: job.id, termsHash: job.termsHash,
@@ -38,7 +45,7 @@ separate public submit must use those same bytes and meet the SDK delivery rules
 round for submit/expireWork and round + evidenceHash for review/revise/reverse/expireReview.
 Use bigint atomic units and Unix seconds, numeric windows in seconds and hex bytes
 (viem `stringToHex` for text). All calldata is public forever, including failed calls;
-never put secrets or keys in it. Inline spec/body/feedback reject raw 32-byte values
+never put secrets or keys in it. Inline spec, non-rule body and feedback reject raw 32-byte values
 and bare hex hashes. Inline body digest is derived. Remote delivery takes exactly one
 `ref` or `encRef` plus nonzero `artifactDigest`; only `ipfs:` with a CIDv0-shaped Qm
 or 59-character lowercase base32 b locator, no paths or URLs. No fetching, encryption,

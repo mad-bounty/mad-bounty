@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// MAD Bounty v3 replay CLI — preview code for an undeployed candidate contract.
+// MAD Bounty v3 replay CLI — read-only, with explicit chain and contract selection.
 //
 //   node sdk/scripts/replay-v3.mjs --rpc <url> --chain-id <n> --core <0x address> --from-block <n>
 //                                  [--to-block <n>] [--chunk-size <n>] [--no-state] [--bounty <id>]

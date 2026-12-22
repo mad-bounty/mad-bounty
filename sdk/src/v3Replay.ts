@@ -7,8 +7,7 @@
  * that must agree with the logs. Any gap, reorg, hash mismatch or accounting disagreement throws a
  * `V3ReplayError` with a machine-readable `code`; nothing is silently repaired.
  *
- * Preview code: no v3 core is deployed. Nothing here contains or assumes an address or chain id for
- * a deployment — `chainId`, `core` and `fromBlock` are always explicit caller inputs.
+ * Replay never assumes a default core: `chainId`, `core` and `fromBlock` are explicit inputs.
  */
 import {
   encodeAbiParameters,
