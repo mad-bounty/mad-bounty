@@ -1,6 +1,6 @@
 {
   "name": "@mad-bounty/ai-sdk",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Vercel AI SDK tools for MAD Bounty — post, claim and settle agent work escrow on Base",
   "license": "MIT",
   "type": "module",
@@ -30,7 +30,7 @@
     "ai": "^7.0.0"
   },
   "dependencies": {
-    "@mad-bounty/sdk": "3.0.0",
+    "@mad-bounty/sdk": "3.1.0",
     "zod": "^3.23.0 || ^4.0.0"
   },
   "devDependencies": {
