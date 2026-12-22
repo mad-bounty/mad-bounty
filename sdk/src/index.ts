@@ -16,3 +16,7 @@ export { createClientV2, decodeBountyV2, toContractParamsV2, paramsHashV2, batch
 export { createDualClient, resolveV2Core, BASE_MAINNET_CHAIN_ID, type DualClientConfig, type AnyBounty, type MADBountyDualClient } from './dual.js';
 export { createReputation, MADRECEIPTS_ABI, MADATTEST_ABI, scoreAddress } from './reputation.js';
 export type { AgentStats, WorkerStats, SubjectStats, ScoreInput } from './reputation.js';
+export * from './abiV3.js';
+export * from './typesV3.js';
+export * from './clientV3.js';
+export * from './v3Replay.js';

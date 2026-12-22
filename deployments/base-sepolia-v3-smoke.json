@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "chainId": 84532,
+  "core": "0x878953e88409d5Ff2da5E6d3C5A0D464298938a2",
+  "bountyId": "1",
+  "poster": "0xdb04aa53590e1D93A9Dd747552f7f51aa8f4d720",
+  "worker": "0x2Ae54f56054fd4b758FA2d60500fEFDB3f5834f7",
+  "finalizer": "0xE54d497657C862d84C6eCEF5f6dA17D88C0959b1",
+  "state": 5,
+  "outcome": "AcceptedRule",
+  "credits": {
+    "worker": "1950000",
+    "fee": "50000",
+    "poster": "50000"
+  },
+  "withdrawals": [
+    {
+      "who": "worker",
+      "beneficiary": "0x2Ae54f56054fd4b758FA2d60500fEFDB3f5834f7",
+      "txHash": "0xdc1e972123819887fdf43924358fe9248a6608d3323cab1c8e501d383110f7bd"
+    },
+    {
+      "who": "fee",
+      "beneficiary": "0x4a1447FC0466cECFCa2966E1116204E7906B5aF7",
+      "txHash": "0x014dd784d30d48b23e2434c200640036d1e8c622c9d79f563d026c5c57233f44"
+    },
+    {
+      "who": "poster",
+      "beneficiary": "0xdb04aa53590e1D93A9Dd747552f7f51aa8f4d720",
+      "txHash": "0x490c7be4beb05f355817e371682518c9e46c68ba27dab16a66a71435b6c9a187"
+    }
+  ],
+  "evidenceTx": "0x6b8c8383a9f83bee674cfb03f007d28907b373e6c8461c69db1044ca480aa02c",
+  "balancesBefore": {
+    "poster": "16000000",
+    "worker": "18160000",
+    "fee": "840000",
+    "core": "0"
+  },
+  "balancesAfter": {
+    "poster": "14000000",
+    "worker": "20110000",
+    "fee": "890000",
+    "core": "0"
+  },
+  "checks": {
+    "posterNet": true,
+    "workerNet": true,
+    "feeNet": true,
+    "coreDepleted": true,
+    "totalOutstandingZero": true,
+    "supplyConserved": true
+  },
+  "blockNumber": "75052575"
+}

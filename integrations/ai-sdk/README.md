@@ -78,6 +78,44 @@ Write (unsigned calldata, `needsApproval: true`):
 
 `src/v2/abi.ts` is generated from the forge artifact (`npm run gen:abi:v2` after `forge build`) until `@mad-bounty/sdk` 2.x exports the v2 ABI.
 
+## MAD Bounty v3 (preview, opt-in, local only)
+
+Protocol v3 is a local candidate. No v3 core is deployed on Base, Base Sepolia or any other chain, and this package ships no v3 address, token, chain id or runtime hash. The v3 tools load **only** when you pass explicit host pins; the v1 and v2 tools above are unchanged and are still the default.
+
+```ts
+const tools = madBountyTools({
+  v3: {
+    chainId: 31337,                       // must equal what the RPC reports
+    core: '0x…MADBountyCoreV3',
+    token: '0x…',                         // immutable ERC-20; must equal core.TOKEN()
+    runtimeCodeHash: '0x…',               // keccak256 of the deployed core runtime
+    sender: '0x…',                        // the address every plan is built for
+    publicClient,                         // or rpcUrl: 'http://…'
+  },
+});
+```
+
+Every pin is required and verified by `createClientV3` (chain id, runtime hash, token, terms hash) before any read or plan. Nothing is defaulted or fetched. `sender` is the only account plans can be built for: no tool input can change the sender, chain, core, token or runtime pin.
+
+Read (`readOnly: true` keeps these only):
+
+- `listBountiesV3` — ids from `first` up to `limit` rows, with mode, state, round, terms hash, spec hash.
+- `getTermsV3` — the binding terms of one bounty (termsHash, mode, poster, judge, rule commitment, judge consent, reward, tip, windows, deadlines) at a pinned block.
+- `replayV3` — log replay from `fromBlock` to the pinned head with state reconciliation: evidence records (inline body text when valid UTF-8), revisions, reviews, rejections, reversals, credits, sunk lines, withdrawals. All text is untrusted public data.
+- `getCreditV3` — pull credit of an account (defaults to `sender`). Credit is an accounting entry, not cash.
+
+Write (unsigned, `needsApproval: true`, nothing signs or sends):
+
+- `preparePlanV3` — one tool for every action: `post`, `cancel`, `expireOpen`, `acceptJudge`, `claim`, `submit`, `expireWork`, `review`, `revise`, `reverse`, `finalizeReject`, `expireReview`, `withdraw`, `withdrawFor`. Amounts, ids, rounds, deadlines and block numbers are decimal strings in and out; the result carries the unsigned transaction and, where the action needs one, an exact ERC-20 approval.
+
+Every plan requires `acknowledgePublic: true`: calldata (specs, deliveries, feedback, references) is public forever once broadcast, so never put a secret in it.
+
+`claim` accepts an optional `candidateBody`: 0x-prefixed hex of **exactly 1..2048 bytes** (even length), public candidate bytes for an inline VerifiedRule deliverable. Absent input sends no key. The plan is UNSIGNED and never logs the value. **The SDK gate is mandatory:** for a VerifiedRule bounty the SDK planner refuses the claim unless `keccak256(candidateBody)` equals the job's `ruleCommitment`, before any stake is pulled, and refuses it for other modes. If the gate or the preview SDK does not know `candidateBody`, the claim fails; nothing is staked by this package. Explain the 1..2048-byte public-bytes rule and obtain consent before staking. The acknowledgement and the public nature of the plan are echoed in the result as `acknowledgedPublic: true`.
+
+A released `@mad-bounty/sdk` that predates v3 has no `createClientV3`. In that case only the opt-in v3 call throws a clear error; the default v1 and v2 tools keep working.
+
+The anvil test (`test/v3-anvil.test.ts`, port 8671, skipped without anvil or `out/` forge artifacts) runs post → claim → submit → replay → accept → credit → withdraw against the real `MADBountyCoreV3` bytecode.
+
 ## Options
 
 | Option | Default | Purpose |

@@ -1,0 +1,65 @@
+MAD BOUNTY — PROTOCOL V3 PREVIEW (LOCAL ONLY)
+=============================================
+
+STATUS: PREVIEW — LOCAL SOURCE ONLY. NOT DEPLOYED.
+Protocol v3 is a local candidate. No v3 contract is deployed on Base, Base Sepolia or any other chain. There are no v3 addresses, no v3 token, no v3 fee recipient and no v3 deployment to interact with. Do not send funds to any address presented as v3. Nothing here is an offer, a live service or a promise of payment.
+
+Live today and unchanged by v3: v1 and v2 on Base mainnet and Base Sepolia. Their manuals are frozen: /manual/v1.txt and /manual/v2.txt (the v2 manual is pinned on-chain at manualHash() on the v2 core). The operational v2 guide is /manual/v2-ops.txt. The current npm line stays 3.0.0: @mad-bounty/mcp 3.0.0, @mad-bounty/sdk 3.0.0, @mad-bounty/ai-sdk 0.3.0. Those packages are v2 and contain no v3 support. Do not describe v3 as shipped in them.
+
+Machine-readable preview: https://madbounty.org/v3.json
+This operational preview: https://madbounty.org/manual/v3-ops.txt
+Architecture (binding): docs/V3-ARCHITECTURE.md
+Economics (candidate model, not contract behaviour): docs/v3/ECONOMICS.md
+Source candidate: src/v3/MADBountyCoreV3.sol
+Payoff checker: scripts/v3_payoffs.py
+Channel inventory and next changes: docs/v3/DISTRIBUTION.md
+
+ONE ESCROW, THREE MODE VARIANTS, TWO ASSURANCE PATHS
+----------------------------------------------------
+One immutable standard ERC-20 per deployment (Base USDC first; MAD only as a separate deployment), one immutable fee recipient, no pooled discretionary withdrawals. Exact ERC-20 receipts. R = poster reward. D = worker stake, equal to R (zero before claim). f = floor(R/20), charged only on a successful payment. No fee on refunds or sinks. A separate poster-funded finalizer tip T is declared upfront (0 < T <= floor(R/20), so R < 20 cannot be posted), returned on normal close, and paid once to whoever closes an expired phase, including when the worker is the caller. The Mode enum has exactly three variants: MAD, VerifiedJudge, VerifiedRule. Only the deterministic rule is objective verification. MAD is bilateral (the poster reviews); the named judge is subjective adjudication, not bilateral.
+
+MAD mode (bilateral risk)
+- Poster reviews the delivery. Acceptance credits the worker R - f + D.
+- Rejection sinks R + D after a 24h cooling window (see SINKS below). Only the poster can reverse a rejection, during cooling. Rejecting never refunds R.
+- After a valid structural delivery, poster silence past the review deadline pays the worker R - f + D; the tip T is paid once to whoever calls expireReview, including when the worker is the caller (the worker then receives R - f + D plus T once). This is recorded as a timeout, NOT as verified work.
+- This is bilateral risk, not an objective quality guarantee. A timeout is not acceptance. Poster indifference, review costs and collusion are real: see docs/v3/ECONOMICS.md.
+
+Verified mode (two variants on a second assurance path)
+- Named judge (VerifiedJudge, subjective adjudication by a named judge; not bilateral, not objective verification): the poster names a judge (address, including contract wallets or panels). Before any claim the judge must explicitly accept the exact funded terms (termsHash). The judge can decide or request a bounded revision, with reasons. If the judge stays silent, the result is UNRESOLVED: D is returned to the worker and R is irrevocably sunk without a fee. Silence never pays the worker as verified.
+- Deterministic rule (VerifiedRule, the only objective verification): a rule is checked atomically during submission (for example a committed exact evidence digest: artifactDigest = keccak256(body) = ruleCommitment). The comparison is keccak256(body) == ruleCommitment, the hash of the inline body, never the raw body against the commitment. A failed proof reverts; the worker may retry before the work deadline. A timeout never overrides an objective result. No mandatory external verifier.
+
+WHAT "DESTROY" MEANS — SINKS, NOT BURNS
+---------------------------------------
+Source of truth is src/v3/MADBountyCoreV3.sol at the commit you read. "Destroy", "burn" and "sink" in older prose all mean the same code path: _sink allocates a pull credit fixed to the dead address BURN (legs SinkReward / SinkStake, tallied in sunkOf).
+- A sink is an accounting allocation. It is not a token call, not a transfer and NOT a supply burn. Closing paths make no token calls; they only write credits.
+- The credit is fixed to BURN and nobody can redirect it. Anyone may later call withdrawFor(id, BURN); that transfer goes to the dead address and is unrecoverable. Only that later withdrawal moves tokens, and a dead-address balance is not a supply reduction.
+- A credit is not cash and not a withdrawal. creditedOf / sunkOf count allocations; withdrawnOf counts actual transfers.
+- No path refunds R on a MAD reject, pays a treasury, or pays the poster, judge or any rejecting party from a sink.
+
+CORRECTED RULES (binding, from docs/V3-ARCHITECTURE.md)
+- Named-judge silence: unresolved; return D to the worker, sink R, no fee, no refund of R.
+- Only the poster reverses a MAD rejection during cooling. A named-judge rejection is immediate.
+- Finalizer tip T is positive and at most 5% of R (floor(R/20)). It is returned to the poster on accept, cancel and reversal, is paid once to the caller of an expired-phase close, including when the worker is the caller, and is never paid from a sunk leg. Underpriced tips remain a liveness risk.
+- Deterministic mode verifies the inline body itself. The redundant separate proof field is removed.
+- Every inline delivery binds its body digest. Remote delivery uses a typed content reference plus artifact digest; a plaintext secret is never a delivery.
+- Claim binds termsHash; submit binds the expected round.
+- Credits are accounting entries, not cash. Resolution uses fixed-beneficiary pull credits, including for the dead address, with no token calls during closing. Withdraw later. Blocked transfers cannot stall resolution. A sink is an allocation to the dead-address credit, not a transfer or a supply burn.
+- Before claim only: cancel (poster) or expireOpen (anyone) returns the reward. Claimed, first delivery missed: refund R, sink D. Revised delivery missed: sink both; the poster does not appropriate them. A VerifiedJudge reject sinks R + D immediately. A VerifiedJudge silence is unresolved: D returns to the worker, R sinks, no fee.
+- Max 3 revisions with fixed windows. Work and review windows 24h-30d; open deadline at most 30d. Action deadlines are inclusive; expiry is strict.
+- Decisions bind the current round and evidence hash. Nonzero, distinct parties (including any judge). Exact approvals only. A rejecting party is never paid from forfeiture.
+- Permissionless progress requires someone to call a close. Never advertise guaranteed progress.
+
+CANDIDATE INTERFACE (NOT DEPLOYED, MAY CHANGE)
+Function names currently in src/v3/MADBountyCoreV3.sol: post, cancel, expireOpen, acceptJudge, claim, submit, expireWork, review, revise, reverse, finalizeReject, expireReview, withdraw, withdrawFor. Views include getBounty, stateOf, outcomeOf, modeOf, roundOf, deadlineOf, evidenceHashOf, specHashOf, judgeAcceptedOf, termsHashOf, creditOf, feeOn. Modes: MAD, VerifiedJudge, VerifiedRule. Outcomes include TimeoutPaidWorker (MAD silence, not verified), Unresolved (named-judge silence), AcceptedRule, RejectedBurned, ExpiredMissingFirst, ExpiredMissingRevision. State variables: BURN, RULE_EXACT_BYTES, nextId, totalOutstanding, creditedOf, sunkOf, withdrawnOf. Read the compiled ABI and source at the commit you build from; do not hand-write calldata from this preview. There is no v3 address to call.
+
+WHAT DOES NOT EXIST YET
+- No deployment, no verified addresses, no completed audit claim, no onchain readback, no independent walkthrough.
+- No published v3 SDK, MCP tool, CLI command, web flow, indexer or explorer feed. Local preview surfaces exist in the repository only: the app route app/#/v3 (educational by default; on localhost an explicit opt-in to a pinned Anvil chain 31337 config unlocks the lifecycle), opt-in v3 MCP tools registered only when MADB_V3_* settings are present, opt-in v3 AI SDK tools on explicit host pins, and the read-only replay CLI sdk/scripts/replay-v3.mjs. The sdk/ source checkout carries v3 preview source (abiV3.ts, clientV3.ts, v3Replay.ts); none of it is in the published 3.0.0 tarball and no wallet or tool defaults to it.
+- The pilot stays suspended. No production claim before an audited release, confirmed deployment, onchain readback and independent walkthrough.
+
+READ NEXT
+- /v3.json — machine-readable status, modes and rules
+- docs/V3-ARCHITECTURE.md — acceptance criteria and binding corrections
+- docs/v3/ECONOMICS.md — payoff table and open economic questions
+- docs/v3/DISTRIBUTION.md — channel inventory and next changes
+- For live work, use v2: /manual/v2-ops.txt, /explorer/open.json, /verify/

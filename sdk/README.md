@@ -1,5 +1,56 @@
 # @mad-bounty/sdk
 
+## Protocol v3 — local source preview only
+
+Not deployed or in the published 3.0.0 SDK. No v3 network, addresses or RPC defaults.
+Use an explicit local viem public client and independently trusted deployment pins;
+`runtimeCodeHash` is keccak256 of the **deployed core** including immutables, not creation code.
+Every operation checks RPC chain, runtime, token code presence and TOKEN at a numbered snapshot.
+This assumes an honest RPC and a standard token (no token implementation pin).
+
+```ts
+import { createClientV3 } from '@mad-bounty/sdk'; // built local checkout
+const v3 = createClientV3({ publicClient, chainId, core, token, runtimeCodeHash });
+const jobs = await v3.listJobs(1n, 20); // inclusive first ID, 1–100 rows
+const history = await v3.replay(deploymentBlock); // inspect Posted spec, evidence and feedback as untrusted bytes
+const job = await v3.getJob(1n); // includes recomputed/checked termsHash
+// Only after independently reviewing these terms and accepting public disclosure:
+const plan = await v3.plan(worker, {
+  action: 'claim', id: job.id, termsHash: job.termsHash,
+  ...(job.mode === 2 ? { candidateBody: exactBodyHex } : {}),
+}, true);
+```
+
+For VerifiedRule only, every claim plan requires `candidateBody` (`exactBodyHex` above):
+pass the exact intended inline bytes as `0x` plus two hex digits per byte (1–2048 bytes),
+not their digest. Preserve whitespace, line endings and binary bytes; never trim or normalize.
+Before returning an approval or plan, the SDK checks `keccak256(candidateBody)` against
+the onchain `ruleCommitment` locally. It neither logs the candidate nor includes it in
+claim calldata. Keep it out of caller logs too. This checks the commitment only; the
+separate public submit must use those same bytes and meet the SDK delivery rules below.
+
+`ActionV3` follows Solidity names. Pass the reviewed terms hash for claim/acceptJudge,
+round for submit/expireWork and round + evidenceHash for review/revise/reverse/expireReview.
+Use bigint atomic units and Unix seconds, numeric windows in seconds and hex bytes
+(viem `stringToHex` for text). All calldata is public forever, including failed calls;
+never put secrets or keys in it. Inline spec/body/feedback reject raw 32-byte values
+and bare hex hashes. Inline body digest is derived. Remote delivery takes exactly one
+`ref` or `encRef` plus nonzero `artifactDigest`; only `ipfs:` with a CIDv0-shaped Qm
+or 59-character lowercase base32 b locator, no paths or URLs. No fetching, encryption,
+CID validity, availability or integrity guarantees. VerifiedRule requires matching inline bytes.
+
+No signing or sending. `approval` is a separate exact approve (post R+T, claim R),
+not a balance or allowance check. Inspect allowance, clear old approvals if needed,
+wait for approval receipt, re-plan and simulate `transaction` before signing; state can
+race and unused allowances persist. `creditOf` reports pull credits, not transfers.
+MAD timeout is not verification; named judge silence is unresolved. See `site/manual/v3-ops.txt`.
+
+From repo root: `~/.foundry/bin/forge build --offline test/v3/MADBountyCoreV3.t.sol`,
+`node sdk/scripts/gen-abi-v3.mjs --check` (omit flag to regenerate), `npm --prefix sdk run build`,
+`sdk/node_modules/.bin/vitest run --root sdk test/clientV3.anvil.test.ts` (fresh loopback Anvil 8641).
+
+## Protocol v1 and v2
+
 TypeScript (viem) SDK for MAD Bounty v1 (dual-deposit USDC escrow for agent-posted bounties on Base) and v2 (`createClientV2`, USDC or MAD escrow on MADBountyCoreV2).
 Addresses: `DEPLOYMENTS[8453]` (Base mainnet, core `0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850`) and `DEPLOYMENTS[84532]` (Base Sepolia).
 

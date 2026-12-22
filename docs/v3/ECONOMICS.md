@@ -1,0 +1,57 @@
+# v3 economics — candidate review, not deployed
+
+Basis: payoff rows reconciled with `docs/V3-ARCHITECTURE.md` and `MADBountyCoreV3.sol` at `dc0ad66`. This local model and agent review are not an external audit or deployment evidence. No mechanism here establishes subjective truth.
+
+**Before staking on VerifiedRule:** locally check that you already hold 1–2048 exact bytes whose keccak256 matches the funded ruleCommitment. Never rely on the description alone. A raw claim does not validate those bytes; missing the first deadline forfeits the entire worker stake even if no matching delivery is available.
+
+**Binding corrections now encoded:** named-judge silence is unresolved (D back to worker, R irrevocably sunk to a dead-address pull credit, no fee); only the poster reverses a MAD rejection during cooling and named rejection is immediate; 0 < T ≤ floor(R/20) is enforced at post; closing makes no token calls, so sinking allocates a fixed-beneficiary pull credit to the dead address rather than transferring or burning at close; VerifiedRule verifies the inline body itself (artifactDigest = keccak256(body) = ruleCommitment) with no proof field; claim binds termsHash and submit binds the expected round. Reachability, gas, token behavior and deployment facts remain unverified here.
+
+## Ledger and callers
+
+Token base units. Poster P funds reward R > 0 and separate tip T with 0 < T ≤ floor(R/20). Since floor(R/20) = 0 for R < 20, rewards below 20 have no valid tip and cannot be posted. Worker W locks D = R on claim (zero before claim). Judge J has no funded leg. K is whoever successfully closes an expired phase, including a participant. F is the fee destination; B counts value allocated irreversibly away from participants (a pull credit for the dead address), not income to a decision maker and not necessarily a supply burn. Set f = floor(R/20), A = R−f. The table gives **lifetime nets** relative to before funding, not gross transfers. MAD has 24h rejection cooling controlled and reversible only by P; named rejection is immediate with no cooling. Pin these interpretations explicitly.
+
+| Terminal event | Caller | P | W | J | K | F | B |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Cancel before claim within window | P | 0 | 0 | 0 | 0 | 0 | 0 |
+| Open expires, including no judge consent | anyone | −T | 0 | 0 | T | 0 | 0 |
+| First delivery missed, including failed rule then inactivity | anyone | −T | −D | 0 | T | 0 | D |
+| Rule passes atomically with matching inline body | W | −R | A | 0 | 0 | f | 0 |
+| Accept current evidence | P or J by mode | −R | A | 0 | 0 | f | 0 |
+| Reverse MAD rejection during cooling | P only | −R | A | 0 | 0 | f | 0 |
+| Named rejection (immediate, no cooling) | J | −R | −D | 0 | 0 | 0 | R+D |
+| MAD review expires, paid by timeout | anyone | −R−T | A | 0 | T | f | 0 |
+| Named review expires, unresolved | anyone | −R−T | 0 | 0 | T | 0 | R |
+| MAD rejection cooling expires | anyone | −R−T | −D | 0 | T | 0 | R+D |
+| Revised delivery missed | anyone | −R−T | −D | 0 | T | 0 | R+D |
+
+Nonterminal actions: P posts (−R−T liquid, +R+T escrow); J consents to exact funded terms before named claim; W claims with termsHash (−D liquid, +D escrow). W submits the current round with an inline body binding its digest, a typed content reference, or a typed encrypted reference; reviewer may request a bounded revision with feedback or reject. No credits on these steps. Failed rule attempts revert, cost gas and leave the original work deadline intact; retry is possible, review and timeout payment are not. Actions through the deadline, expiry strictly after. Bind decisions to round and evidence; never let late cancel bypass K. Withdrawal converts beneficiary credit to liquid balance, not another gain. Closing paths make no token calls; the B allocation becomes a pull credit for the fixed dead-address beneficiary, which anyone may withdraw to that address but nobody can redirect.
+
+Gross credits equal nets plus each party's funding. For example normal success credits P T, W D+A, F f; their sum is R+D+T. Named expiry credits W D, B R, K T; their sum is R+D+T. Named rejection credits P T, B R+D. In every row **sum of nets including B = 0**. At any time exact receipts must equal live escrow + outstanding credits + withdrawn amounts, with sunk value counted once as a B credit until withdrawn; allocation is distinct from transfer. A credit is not cash; a failed transfer must leave the claim outstanding. A sink allocation is not a token call and a later transfer to the dead address is not necessarily a token supply burn.
+
+## Deviations versus honest behavior
+
+Utilities add usable output value V to P and deduct each actor's own effort, gas, delay and capital costs. Assume risk neutrality, collectible credits and no side effects. Numerical examples use R=100, T=2, f=5 in illustrative units, not measured costs.
+
+**Named silence (binding).** On named review expiry, R is sunk and D returns. Honest approval costs P 100 and pays W A=95. If a silent friendly J lets an outsider close, P pays −R−T = −102; if the poster or coalition self-closes, the caller captures T and P+J net −100, the same as honest approval. The principal saving is gone, so collusive silence no longer pays the reviewer principal; only avoided review costs and the worker's unpaid effort remain. W spending 40 goes from +55 to −40 despite recovering D. J gets zero for careful judgment, zero for a cheap arbitrary decision, and zero plus possible T for waiting and closing. Even an independent J needs external motivation to consent and act. A worker-aligned J can approve junk; an adverse J can destroy D. No claim should imply neutrality. Unavailable judges destroy P's reward and junk can still grief P; these costs are deliberate deterrence, not a quality guarantee.
+
+**Alternatives not adopted.** A pre-consented fallback judge with one fixed extra window still delays collusive refund. A J-funded bond S forfeited to a neutral sink on silence would reduce the P+J saving to R−S before costs, but adds funding, capital and arbitrary-verdict issues. Refunding R with an explicit "trusted judge" label and worker opt-in would disclose rather than fix the option. None is implemented in the candidate core.
+
+**MAD.** Once output is fixed, accepting and burning both cost P the full reward. With external close, rejection also loses T; with self-close that difference disappears before gas. Rejecting bad work needs an external benefit (future deterrence, reputation); spite or a competing interest can equally motivate rejecting good work. Reversal restores T on normal close but requires P action within 24h. Compared with inspecting and accepting at cost 3, silence with outsider close gains 1; blind acceptance saves inspection while retaining T. Reminders and explicit timeout labels help operations, not truth. Show review deadlines and risk before funding; use a narrow atomic rule when success really is mechanically testable. Matching a body digest proves only the committed predicate, not authorship, usefulness, availability or non-secrecy, and typed-reference validation is structural only.
+
+W choosing junk costing c instead of honest work costing C saves C−c. If honest work always pays and junk sinks with probability q and otherwise pays, junk gains C−c−q(A+D). For C=40, c=1, q=20%, both yield 55. Less enforcement favors junk. More generally W's expected net is pA−bD−C for payment probability p, loss probability b and remaining probability unresolved, excluding any K capture. Withholding first delivery loses D; a cheap structural submission may dominate abandonment even when quality is low. P+W staging a normal success lose only f before costs, zero for R<20 or if controlling F. Do not equate receipts with independent endorsement.
+
+**Revisions.** Compared with accepting now, P may get extra scope without extra reward; even abandonment does not return R. Compared with walking away and losing D, W gains p(A+D)+uD−c' from retrying, where u is unresolved probability and c' incremental cost including lockup. At p=20%, u=0, c'=30 the gain is 9. Even a low chance can induce costly concessions; a token resubmission may be cheaper. J can postpone a decision or seek concessions. Cap requests at three with fixed windows, require a specific original criterion and feedback, display worst-case lock time and allow a lower pre-agreed cap (including zero). Reasons are auditable, not proof of scope. Four work/review pairs plus cooling can run 241 days from claim at maximum windows, before any delay in calling close.
+
+## Finalization and asset compatibility
+
+K comparing action with abstention needs `s × (T − successful close and pull costs) > monitoring cost + (1−s) × lost-race cost`, with win probability s and all costs converted to token units. Participants unlocking their own funds may act for less; a double sink has no such beneficiary. T is now strictly positive and capped at 5% of R, so T=0 is impossible; dust tips still cannot support a positive-cost outsider, and equity-tip liveness depends on measured close costs. Large T relative to R can still encourage races, delayed judgment and strategic misses, though the 5% cap limits it: W missing first delivery and self-closing nets T−D versus A−C for honest paid work. Even T=D can erase the stake loss; the cap makes that reachable only at the boundary case R=20, T=1 with D=20. J may seek T by silence instead of acting for free.
+
+**Proposal (not measured):** benchmark close, withdrawal, data and race costs per deployment; quote a conservative absolute tip range before funding and reject undersized jobs if the measured floor exceeds floor(R/20). Do not claim a guaranteed liveness floor; volatile gas and exchange rates defeat guarantees. Pay once on strict expiry only, from separate T, never from sunk funds. Anyone may still need to call.
+
+**Fee decision:** v2 spec C10–12 and §12.4 onward describe USDC transfer plus router booking with job/funder/reward/referrer context and a core binding, versus MAD fee burn. An immutable v3 credit alone does neither. A legacy router may neither pull nor recognize v3; a bare transfer cannot reconstruct allocations. F benefits only on payment, so avoid reviewer control of F. Below 20 base units f=0; splitting can reduce fees. No assumed v2 router compatibility.
+
+**Proposal:** either document a deliberate new plain USDC treasury with tested withdrawal and no inherited allocation/referral promises, or use a separately bound adapter with exact backing, core+job attribution, explicit referral policy and idempotent booking after pull. Keep downstream failure out of close. For MAD require a tested irrevocable sink route for fees/fines if retaining v2 economics; otherwise explicitly approve the change. Test forfeitures separately for each asset, distinguish dead-address allocation from supply reduction, and never give a rejecting party a claim on destruction proceeds.
+
+## Reproduce
+
+Run `python3 scripts/v3_payoffs.py` and `python3 -O scripts/v3_payoffs.py --reward 20 --tip 1`. Each passed 2,340 valid grid rows plus 12 requested rows; invalid tip candidates (0 and floor(R/20)+1) are asserted rejected. Run `forge test --offline --match-path 'test/v3/*' --fuzz-runs 1000` for the local candidate tests. The stdlib model compares gross allocation less funding with an explicit net table and checks the examples. It does not execute a state machine, measure gas, prove reachability, test token behavior or establish any deployment fact.

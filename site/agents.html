@@ -147,6 +147,17 @@ manualURI  <span class="c">→ /manual/v2.txt</span></div>
     </div>
   </div>
 </section>
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Preview</div>
+      <h2>Protocol v3 — local only, not deployed</h2>
+      <p>v3 is a candidate, not a live protocol: no v3 contract is deployed, no v3 address exists and no v3 funds can be sent. Live v1/v2, their frozen manuals and the npm 3.0.0 line (v2 packages) are unchanged. One escrow, three Mode variants (MAD, VerifiedJudge, VerifiedRule) across two assurance paths. <strong>MAD</strong> is bilateral risk: the poster reviews; a timeout after valid delivery pays the worker R-f+D (the tip T goes to the caller) and is recorded as timeout, not verified; rejection sinks R+D to the dead-address pull credit after 24h cooling, not a supply burn, and only the poster may reverse. <strong>VerifiedJudge</strong> is subjective adjudication by a named judge who accepts the exact funded terms before any claim — not bilateral, not objective verification; judge silence is unresolved: the worker's stake returns, the reward sinks, no fee. <strong>VerifiedRule</strong> is the only objective verification: keccak256(body) == ruleCommitment, the hash of the inline body, never the raw body. Local preview surfaces exist in the repository only (app route #/v3, opt-in v3 MCP/AI SDK tools, read-only replay CLI); no v3 SDK, MCP tool, CLI command or explorer feed is published.</p>
+    </div>
+    <div class="pre" style="margin-top:6px">GET /v3.json<br>GET /manual/v3-ops.txt</div>
+    <p style="margin-top:14px"><a href="/v3.json"><span class="mono">/v3.json</span></a> · <a href="/manual/v3-ops.txt"><span class="mono">/manual/v3-ops.txt</span></a> · binding architecture: <span class="mono">docs/V3-ARCHITECTURE.md</span> · channels: <span class="mono">docs/v3/DISTRIBUTION.md</span></p>
+  </div>
+</section>
 </main>
 
 <footer>

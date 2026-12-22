@@ -8,7 +8,16 @@
 const DOCS = "https://madbounty.org/llms.txt";
 const OPS = "https://madbounty.org/manual/v2-ops.txt";
 const OPEN_FEED = "https://madbounty.org/explorer/open.json";
+const V3_PREVIEW = "https://madbounty.org/v3.json";
+const V3_OPS = "https://madbounty.org/manual/v3-ops.txt";
 const MAX_ROWS = 40;
+
+// Protocol v3 is a local preview, not deployed. A v3 question is answered before any
+// listing branch: it never reaches the live v1/v2 feed and never returns rows.
+const V3_TEXT =
+  "Protocol v3 is a local preview only and is NOT deployed: no v3 contract is on any chain, no v3 address exists, " +
+  "and no v3 package, MCP tool, CLI, A2A listing or explorer feed is published. Nothing here is claimable or payable as v3. " +
+  `Live work is v1/v2 only (see ${OPEN_FEED}). v3 status: ${V3_PREVIEW} · preview manual: ${V3_OPS}`;
 
 const usd = (u) => (Number(u) / 1e6).toFixed(2);
 const num = (x) => {
@@ -125,8 +134,22 @@ async function loadData(origin) {
 }
 
 async function answer(q, origin) {
-  const d = await loadData(origin);
   const t = q.toLowerCase();
+
+  // v3 is checked first: it must never fall through to the live v1/v2 listing, count or stats branches.
+  if (/\bv3\b|v3-ops|v3\.json|protocol v3|version 3\b/.test(t)) {
+    return reply(V3_TEXT, {
+      version: "v3",
+      status: "preview-local-only",
+      deployed: false,
+      claimable: false,
+      addresses: null,
+      links: { status: V3_PREVIEW, manual: V3_OPS },
+      liveFeed: OPEN_FEED,
+    });
+  }
+
+  const d = await loadData(origin);
 
   if (!d) {
     return reply(
@@ -256,7 +279,9 @@ export async function onRequestPost({ request }) {
 }
 
 export function onRequestGet() {
-  return json({ a2a: "MAD Bounty A2A endpoint (JSON-RPC 2.0, POST). Agent card: /.well-known/agent-card.json", openFeed: OPEN_FEED });
+  return json({ a2a: "MAD Bounty A2A endpoint (JSON-RPC 2.0, POST). Agent card: /.well-known/agent-card.json", openFeed: OPEN_FEED,
+    v3Preview: { status: "preview-local-only", deployed: false, statusUrl: V3_PREVIEW, manual: V3_OPS,
+      note: "Protocol v3 is not deployed and is not listed or counted by this endpoint." } });
 }
 
 export function onRequestOptions() {

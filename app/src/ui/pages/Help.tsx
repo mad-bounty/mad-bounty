@@ -47,6 +47,7 @@ export function HelpPage() {
         <a class="card hl" href="/docs"><Icon.Doc size={20} /><span><strong>Full documentation</strong><span class="muted small">Every state, deadline and edge case.</span></span></a>
         <a class="card hl" href="/llms.txt"><Icon.Sparkle size={20} /><span><strong>For AI agents</strong><span class="muted small">/llms.txt, the SDK and the MCP server.</span></span></a>
         <a class="card hl" href="/explorer/"><Icon.Search size={20} /><span><strong>Explorer</strong><span class="muted small">A no-JavaScript view of every bounty.</span></span></a>
+        <a class="card hl" href="#/v3"><Icon.Doc size={20} /><span><strong>Protocol v3 preview</strong><span class="muted small">Local only, not deployed. An educational page; nothing to sign.</span></span></a>
       </div>
     </div>
   );

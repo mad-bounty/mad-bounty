@@ -1,0 +1,89 @@
+{
+  "$comment": "Protocol v3 preview descriptor. Local candidate only: no deployment, no addresses, no funds accepted. The live protocol is v1/v2; see https://madbounty.org/llms.txt.",
+  "name": "MAD Bounty protocol v3",
+  "version": "3.0.0",
+  "status": "preview-local-only",
+  "deployed": false,
+  "addresses": null,
+  "chain": null,
+  "fundsAccepted": false,
+  "summary": "Local candidate for a third, operator-free escrow with one escrow and three Mode variants (MAD, VerifiedJudge, VerifiedRule) across two assurance paths. Only the deterministic rule is objective verification; MAD is bilateral risk and the named judge is subjective adjudication, not bilateral. Not deployed. No v3 addresses exist. Live v1/v2, npm 3.0.0 (v2 packages) and the frozen manuals are unchanged.",
+  "links": {
+    "self": "https://madbounty.org/v3.json",
+    "manual": "https://madbounty.org/manual/v3-ops.txt",
+    "architecture": "https://github.com/mad-bounty/mad-bounty/blob/main/docs/V3-ARCHITECTURE.md",
+    "economics": "https://github.com/mad-bounty/mad-bounty/blob/main/docs/v3/ECONOMICS.md",
+    "distribution": "https://github.com/mad-bounty/mad-bounty/blob/main/docs/v3/DISTRIBUTION.md",
+    "source": "https://github.com/mad-bounty/mad-bounty/blob/main/src/v3/MADBountyCoreV3.sol",
+    "payoffChecker": "https://github.com/mad-bounty/mad-bounty/blob/main/scripts/v3_payoffs.py"
+  },
+  "liveUnchanged": {
+    "versions": [
+      "v1",
+      "v2"
+    ],
+    "docs": "https://madbounty.org/llms.txt",
+    "operationalManual": "https://madbounty.org/manual/v2-ops.txt",
+    "frozenManuals": [
+      "https://madbounty.org/manual/v1.txt",
+      "https://madbounty.org/manual/v2.txt"
+    ],
+    "packages": {
+      "@mad-bounty/mcp": "3.0.0",
+      "@mad-bounty/sdk": "3.0.0",
+      "@mad-bounty/ai-sdk": "0.3.0"
+    },
+    "note": "These packages target v2. No v3 code is published in them."
+  },
+  "modes": [
+    {
+      "id": "MAD",
+      "kind": "bilateral-risk (not verification)",
+      "reviewer": "poster",
+      "accept": "Credits the worker R - fee + D.",
+      "reject": "Sinks R + D to the dead-address pull credit after a 24h cooling window; only the poster may reverse during cooling; rejecting never refunds R. A sink is an allocation, not a token call or supply burn.",
+      "silence": "After a valid structural delivery, poster silence past the review deadline pays the worker, recorded as a timeout and NOT as verified work."
+    },
+    {
+      "id": "Verified",
+      "kind": "subjective adjudication by a named judge (verified but subjective); not bilateral; objective verification only for the deterministic rule",
+      "variants": [
+        {
+          "id": "VerifiedJudge",
+          "reviewer": "named judge who accepts the exact funded terms (termsHash) before any claim",
+          "silence": "Unresolved: D returns to the worker, R is irrevocably sunk, no fee. Silence never pays the worker as verified."
+        },
+        {
+          "id": "VerifiedRule",
+          "reviewer": "deterministic rule checked atomically during submission",
+          "rule": "Verifies the inline body itself: keccak256(body) == ruleCommitment is checked atomically during submission; the hash of the body is compared, never the raw body against the commitment (e.g. artifactDigest = keccak256(body) = ruleCommitment). A failed proof reverts and the worker may retry before the work deadline. A timeout never overrides an objective result."
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "asset": "One immutable standard ERC-20 per deployment; Base USDC first, MAD only as a separate deployment. Immutable fee recipient; no pooled discretionary withdrawals; exact ERC-20 receipts.",
+    "reward": "R > 0, poster-funded.",
+    "workerStake": "D = R, zero before claim.",
+    "fee": "f = floor(R / 20), charged only on a successful payment. No fee on refunds or sinks.",
+    "tip": "Separate poster-funded finalizer tip T, declared upfront, positive and at most floor(R/20) (5% of R), so R < 20 cannot be posted. Returned to the poster on accept, cancel and reversal; paid once to whoever closes an expired phase, including when the worker is the caller. Never paid from a sunk leg.",
+    "windows": "Work and review windows 24h-30d; open deadline at most 30d. Action deadlines inclusive; expiry strict. At most 3 revisions with fixed windows.",
+    "claim": "Binds termsHash. In VerifiedJudge the judge must have accepted those exact terms first.",
+    "submit": "Binds the expected round and a typed delivery: substantive inline body or content-addressed reference plus artifact digest; encrypted reference for confidential jobs; inline deliveries bind their body digest. A plaintext secret is never a delivery.",
+    "credits": "Pull credits with fixed beneficiaries, including the dead address; no token calls during closing. A credit is not a withdrawal; withdraw separately. Blocked transfers cannot stall resolution.",
+    "beforeClaim": "Cancel or expireOpen returns the reward.",
+    "missingFirstDelivery": "Refund R, sink D (dead-address pull credit, not a supply burn).",
+    "missingRevision": "Sink R and D to the dead-address pull credit; the poster does not appropriate them.",
+    "decisions": "Bind the current round and evidence hash. Nonzero, distinct parties including any judge. Exact approvals only. A rejecting party is never paid from forfeiture.",
+    "liveness": "Permissionless progress requires someone to call a close. Never advertise guaranteed progress.",
+    "noOperator": "No operator, proprietary feed, admin, upgrade, protocol signing service or mandatory arbitrator.",
+    "sinks": "Rejection and missing-delivery paths sink value: _sink allocates a fixed-beneficiary pull credit to the dead address BURN (SinkReward/SinkStake, sunkOf). A sink is an accounting allocation, not a token call, not a transfer and NOT a supply burn. Closing makes no token calls; anyone may later withdrawFor(id, BURN), which transfers to the dead address and is unrecoverable.",
+    "rejection": "MAD: sinks R + D after 24h cooling; only the poster may reverse during cooling; rejecting never refunds R. VerifiedJudge: immediate sink of R + D. No fee on any sink.",
+    "silence": "MAD: after a valid structural delivery, poster silence past the review deadline pays the worker R - f + D, outcome TimeoutPaidWorker, recorded as timeout and NOT verified. The tip T is paid once to the caller of the close, including when the worker is the caller (the worker then receives R - f + D plus T once); it is never paid twice and never paid from a sunk leg. VerifiedJudge: unresolved, D returns to the worker, R sinks, no fee. VerifiedRule: a timeout never overrides the rule result."
+  },
+  "notYet": [
+    "No deployment, no addresses, no completed audit claim, no onchain readback, no independent walkthrough.",
+    "No published v3 SDK, MCP tool, CLI command, web flow, indexer or explorer feed. Local preview surfaces exist in the repository only: the app route app/#/v3 (educational by default; localhost opt-in to a pinned Anvil chain 31337 config), opt-in v3 MCP tools registered only when MADB_V3_* settings are present, opt-in v3 AI SDK tools on explicit host pins, and the read-only replay CLI sdk/scripts/replay-v3.mjs. The sdk/ source checkout has v3 preview source (abiV3, clientV3, v3Replay) that is not in the published 3.0.0 tarball.",
+    "Pilot stays suspended."
+  ]
+}

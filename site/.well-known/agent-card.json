@@ -213,5 +213,13 @@
   "termsUrl": "https://madbounty.org/terms",
   "protocolVersion": "0.3.0",
   "iconUrl": "https://madbounty.org/assets/logo-512.png",
-  "preferredTransport": "JSONRPC"
+  "preferredTransport": "JSONRPC",
+  "v3Preview": {
+    "status": "preview-local-only",
+    "deployed": false,
+    "claimable": false,
+    "note": "Protocol v3 is a local candidate, not deployed: no v3 address, chain or service exists. It is not part of this card's live v1/v2 services, contracts or listings.",
+    "statusUrl": "https://madbounty.org/v3.json",
+    "manual": "https://madbounty.org/manual/v3-ops.txt"
+  }
 }

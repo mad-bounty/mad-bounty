@@ -1,0 +1,382 @@
+{
+  "ok": true,
+  "schema": "madbounty.v3.readback.v1",
+  "rpc": "https://sepolia.base.org",
+  "loopback": false,
+  "allowPublicRpc": true,
+  "pins": {
+    "chainId": 84532,
+    "core": "0x878953e88409d5Ff2da5E6d3C5A0D464298938a2",
+    "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "feeRecipient": "0x4a1447FC0466cECFCa2966E1116204E7906B5aF7",
+    "deployReceipt": "0x1ec86d1a1ff386e9ea5f18410bb2a8a9293a82a7ff41c06c32b48bceab122d77",
+    "runtimeCodeHash": "0xf9abdf8f06088fec77552cf8d10c530d4571dc21fd334b9c5d42d871f880caa9",
+    "blockNumber": "75052068",
+    "blockHash": "0xa033c437c206580935e0b56db61f3be919d609737125527739fbc20a47a4489d"
+  },
+  "blockNumber": "75052068",
+  "checks": [
+    {
+      "name": "block.hashMatchesPin",
+      "pass": true,
+      "detail": {
+        "blockNumber": "75052068",
+        "expected": "0xa033c437c206580935e0b56db61f3be919d609737125527739fbc20a47a4489d",
+        "actual": "0xa033c437c206580935e0b56db61f3be919d609737125527739fbc20a47a4489d"
+      }
+    },
+    {
+      "name": "chainId",
+      "pass": true,
+      "detail": {
+        "expected": 84532,
+        "actual": 84532
+      }
+    },
+    {
+      "name": "artifact.noLinkReferences",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "artifact.noOwnerOrUpgradeSurface",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "artifact.hasImmutableRefs",
+      "pass": true,
+      "detail": {
+        "count": 7
+      }
+    },
+    {
+      "name": "deployReceipt.status",
+      "pass": true,
+      "detail": "success"
+    },
+    {
+      "name": "deployReceipt.contractAddress",
+      "pass": true,
+      "detail": {
+        "expected": "0x878953e88409d5Ff2da5E6d3C5A0D464298938a2",
+        "actual": "0x878953e88409d5ff2da5e6d3c5a0d464298938a2"
+      }
+    },
+    {
+      "name": "deployReceipt.atOrBeforeBlockPin",
+      "pass": true,
+      "detail": {
+        "receiptBlock": "75052068",
+        "blockPin": "75052068"
+      }
+    },
+    {
+      "name": "deployReceipt.isContractCreation",
+      "pass": true,
+      "detail": {
+        "to": null
+      }
+    },
+    {
+      "name": "deployReceipt.carriesCoreBytecode",
+      "pass": true,
+      "detail": {
+        "inputPrefix": "0x60c03461019657601f613c013881900391820160"
+      }
+    },
+    {
+      "name": "core.hasCode",
+      "pass": true,
+      "detail": {
+        "bytes": 14930
+      }
+    },
+    {
+      "name": "runtime.lengthMatchesArtifact",
+      "pass": true,
+      "detail": {
+        "expectedBytes": 14930,
+        "actualBytes": 14930
+      }
+    },
+    {
+      "name": "runtime.matchesArtifactOutsideImmutables",
+      "pass": true,
+      "detail": {
+        "maskedKeccak": "0x754bb01b220efb92fa321ae095c9e400fb6d045d238a383207069c1af0b8c919"
+      }
+    },
+    {
+      "name": "getter.TOKEN",
+      "pass": true,
+      "detail": {
+        "expected": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "actual": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+      }
+    },
+    {
+      "name": "getter.FEE_RECIPIENT",
+      "pass": true,
+      "detail": {
+        "expected": "0x4a1447FC0466cECFCa2966E1116204E7906B5aF7",
+        "actual": "0x4a1447FC0466cECFCa2966E1116204E7906B5aF7"
+      }
+    },
+    {
+      "name": "runtime.immutableSlotsEqualGetters",
+      "pass": true,
+      "detail": {
+        "slots": [
+          {
+            "start": 1739,
+            "word": "0000000000000000000000004a1447fc0466cecfca2966e1116204e7906b5af7"
+          },
+          {
+            "start": 5846,
+            "word": "000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          {
+            "start": 7665,
+            "word": "0000000000000000000000004a1447fc0466cecfca2966e1116204e7906b5af7"
+          },
+          {
+            "start": 8298,
+            "word": "0000000000000000000000004a1447fc0466cecfca2966e1116204e7906b5af7"
+          },
+          {
+            "start": 12667,
+            "word": "000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          {
+            "start": 13127,
+            "word": "000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          {
+            "start": 13766,
+            "word": "0000000000000000000000004a1447fc0466cecfca2966e1116204e7906b5af7"
+          }
+        ]
+      }
+    },
+    {
+      "name": "canonicalHash.equalsArtifactWithPins",
+      "pass": true,
+      "detail": {
+        "canonical": "0xf9abdf8f06088fec77552cf8d10c530d4571dc21fd334b9c5d42d871f880caa9",
+        "onchain": "0xf9abdf8f06088fec77552cf8d10c530d4571dc21fd334b9c5d42d871f880caa9"
+      }
+    },
+    {
+      "name": "canonicalHash.equalsPin",
+      "pass": true,
+      "detail": {
+        "expected": "0xf9abdf8f06088fec77552cf8d10c530d4571dc21fd334b9c5d42d871f880caa9",
+        "actual": "0xf9abdf8f06088fec77552cf8d10c530d4571dc21fd334b9c5d42d871f880caa9"
+      }
+    },
+    {
+      "name": "token.hasCode",
+      "pass": true,
+      "detail": {
+        "bytes": 1798
+      }
+    },
+    {
+      "name": "token.symbolReadable",
+      "pass": true,
+      "detail": "USDC"
+    },
+    {
+      "name": "constant.VERSION",
+      "pass": true,
+      "detail": {
+        "expected": "3.0.0",
+        "actual": "3.0.0"
+      }
+    },
+    {
+      "name": "constant.NAME",
+      "pass": true,
+      "detail": {
+        "expected": "MAD Bounty v3",
+        "actual": "MAD Bounty v3"
+      }
+    },
+    {
+      "name": "constant.BPS",
+      "pass": true,
+      "detail": {
+        "expected": "10000",
+        "actual": "10000"
+      }
+    },
+    {
+      "name": "constant.FEE_DIVISOR",
+      "pass": true,
+      "detail": {
+        "expected": "20",
+        "actual": "20"
+      }
+    },
+    {
+      "name": "constant.MIN_WINDOW",
+      "pass": true,
+      "detail": {
+        "expected": "86400",
+        "actual": "86400"
+      }
+    },
+    {
+      "name": "constant.MAX_WINDOW",
+      "pass": true,
+      "detail": {
+        "expected": "2592000",
+        "actual": "2592000"
+      }
+    },
+    {
+      "name": "constant.MAX_OPEN",
+      "pass": true,
+      "detail": {
+        "expected": "2592000",
+        "actual": "2592000"
+      }
+    },
+    {
+      "name": "constant.COOLING",
+      "pass": true,
+      "detail": {
+        "expected": "86400",
+        "actual": "86400"
+      }
+    },
+    {
+      "name": "constant.MAX_REVISIONS",
+      "pass": true,
+      "detail": {
+        "expected": "3",
+        "actual": "3"
+      }
+    },
+    {
+      "name": "constant.MAX_SPEC_BYTES",
+      "pass": true,
+      "detail": {
+        "expected": "2048",
+        "actual": "2048"
+      }
+    },
+    {
+      "name": "constant.MAX_BODY_BYTES",
+      "pass": true,
+      "detail": {
+        "expected": "2048",
+        "actual": "2048"
+      }
+    },
+    {
+      "name": "constant.MAX_REF_BYTES",
+      "pass": true,
+      "detail": {
+        "expected": "256",
+        "actual": "256"
+      }
+    },
+    {
+      "name": "constant.MAX_ENC_REF_BYTES",
+      "pass": true,
+      "detail": {
+        "expected": "256",
+        "actual": "256"
+      }
+    },
+    {
+      "name": "constant.MAX_FEEDBACK_BYTES",
+      "pass": true,
+      "detail": {
+        "expected": "512",
+        "actual": "512"
+      }
+    },
+    {
+      "name": "constant.BURN",
+      "pass": true,
+      "detail": {
+        "expected": "0x000000000000000000000000000000000000dEaD",
+        "actual": "0x000000000000000000000000000000000000dEaD"
+      }
+    },
+    {
+      "name": "constant.RULE_EXACT_BYTES",
+      "pass": true,
+      "detail": {
+        "expected": "0xc489e0423a279b397dec458dc553b870a09761b84280912f039d6fa4a6519bac",
+        "actual": "0xc489e0423a279b397dec458dc553b870a09761b84280912f039d6fa4a6519bac"
+      }
+    },
+    {
+      "name": "state.nextIdZero",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "state.totalOutstandingZero",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "getter.feeOn",
+      "pass": true,
+      "detail": {
+        "input": "1000",
+        "expected": "50",
+        "actual": "50"
+      }
+    },
+    {
+      "name": "readOnly.pinnedBlockHashUnchanged",
+      "pass": true,
+      "detail": {
+        "before": "0xa033c437c206580935e0b56db61f3be919d609737125527739fbc20a47a4489d",
+        "after": "0xa033c437c206580935e0b56db61f3be919d609737125527739fbc20a47a4489d"
+      }
+    },
+    {
+      "name": "readOnly.onlyReadMethods",
+      "pass": true,
+      "detail": {
+        "methods": [
+          "eth_getBlockByNumber",
+          "eth_chainId",
+          "eth_getTransactionReceipt",
+          "eth_getTransactionByHash",
+          "eth_getCode",
+          "eth_call"
+        ]
+      }
+    },
+    {
+      "name": "readOnly.readsPinnedToBlock",
+      "pass": true,
+      "detail": {
+        "blockNumber": "75052068",
+        "stateReads": 24,
+        "offPin": 0
+      }
+    }
+  ],
+  "failed": [],
+  "methods": [
+    "eth_getBlockByNumber",
+    "eth_chainId",
+    "eth_getTransactionReceipt",
+    "eth_getTransactionByHash",
+    "eth_getCode",
+    "eth_call"
+  ],
+  "blockNumberAfter": "75052068",
+  "blockHashAfter": "0xa033c437c206580935e0b56db61f3be919d609737125527739fbc20a47a4489d",
+  "canonicalRuntimeHash": "0xf9abdf8f06088fec77552cf8d10c530d4571dc21fd334b9c5d42d871f880caa9",
+  "onchainRuntimeHash": "0xf9abdf8f06088fec77552cf8d10c530d4571dc21fd334b9c5d42d871f880caa9"
+}

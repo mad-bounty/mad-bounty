@@ -660,3 +660,41 @@ details.adv summary::after { margin-left: 4px; color: var(--accent); }
 /* compact chain toggle in the top bar on phones (the app bar is hidden there) */
 .chain-m { display: none; }
 @media (max-width: 640px) { .chain-m { display: inline-flex; } .chain-m .seg-chain button { padding: 3px 9px; font-size: .74rem; min-height: 26px; } }
+
+/* ---------- Protocol v3 preview (local only, not deployed) */
+.v3page .v3sec { margin: 26px 0; }
+.v3page .v3sec > p { max-width: 78ch; }
+.v3grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+.v3card { border: 1px solid var(--line, #1e2633); border-radius: 12px; padding: 14px 16px; background: var(--card, rgba(255,255,255,.02)); }
+.v3card h3 { margin: 0 0 6px; font-size: .98rem; }
+.v3card p { margin: 0; color: var(--muted, #9aa4b2); font-size: .86rem; line-height: 1.5; }
+.v3list { margin: 10px 0 0; padding-left: 18px; line-height: 1.6; max-width: 86ch; }
+.v3list li { margin-bottom: 6px; }
+.v3code { background: rgba(0,0,0,.28); border: 1px solid var(--line, #1e2633); border-radius: 10px; padding: 10px 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; max-width: 100%; }
+.v3check { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0; font-size: .9rem; }
+.v3row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.v3form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; margin-top: 8px; }
+.v3form label, .v3wide { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted, #9aa4b2); }
+.v3form input, .v3form select, .v3form textarea, .v3wide textarea, .v3ta { width: 100%; box-sizing: border-box; background: rgba(0,0,0,.25); color: inherit; border: 1px solid var(--line, #1e2633); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: .9rem; }
+.v3form .v3wide { grid-column: 1 / -1; }
+.v3jobs { list-style: none; padding: 0; margin: 8px 0 0; }
+.v3jobs li { border-bottom: 1px solid var(--line, #1e2633); }
+.v3jobs a { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 2px; text-decoration: none; color: inherit; }
+.v3facts { margin: 8px 0 0; padding-left: 18px; line-height: 1.6; }
+.v3facts li { overflow-wrap: anywhere; margin-bottom: 4px; }
+.v3actions { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.v3actions li { display: flex; justify-content: space-between; gap: 12px; align-items: center; border: 1px solid var(--line, #1e2633); border-radius: 10px; padding: 10px 12px; }
+.v3actions li > div { min-width: 0; }
+.v3history { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.v3h { border-left: 3px solid var(--line, #1e2633); padding: 4px 0 4px 10px; }
+.v3h-evidence { border-left-color: #2e9bff; }
+.v3h-review, .v3h-rejection { border-left-color: #e0a33a; }
+.v3h-close { border-left-color: #35c27a; }
+.v3h-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.v3h-detail { overflow-wrap: anywhere; color: var(--muted, #9aa4b2); white-space: pre-wrap; }
+.v3details { margin-top: 10px; }
+.v3details summary { cursor: pointer; font-size: .86rem; }
+@media (max-width: 640px) {
+  .v3actions li { flex-direction: column; align-items: flex-start; }
+  .v3page .ptitle { font-size: 1.3rem; }
+}

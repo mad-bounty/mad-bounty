@@ -17,6 +17,7 @@ import {
 } from './write.js';
 import type { MadBountyToolOptions } from './options.js';
 import { createV2ToolGroups, type MadBountyV2Options } from './v2/index.js';
+import { createV3ToolGroups, type MadBountyV3Options } from './v3/index.js';
 
 export type { MadBountyToolOptions } from './options.js';
 export {
@@ -31,6 +32,7 @@ export {
 export type { UnsignedTx } from './write.js';
 export { createReadTools, createWriteTools };
 export * from './v2/index.js';
+export * from './v3/index.js';
 export type { ReadTools, WriteTools };
 
 /**
@@ -53,17 +55,25 @@ export type { ReadTools, WriteTools };
  *
  * Pass `{ v2: { core, rpcUrl | publicClient } }` to add the MAD Bounty v2 tools (`*V2`: asset,
  * funder, referrer, batch, revisions) next to the unchanged v1 tools.
+ *
+ * Pass `{ v3: { chainId, core, token, runtimeCodeHash, sender, publicClient | rpcUrl } }` to add the
+ * local-only MAD Bounty v3 preview tools (`*V3`): list, terms, evidence/revisions replay, credit and
+ * unsigned plans for every action. Every pin is explicit and v3 is never defaulted or shipped as an
+ * address. v3 tools need an SDK build that exports `createClientV3`; without one, only the opt-in v3
+ * call fails and the v1/v2 tools keep working.
  */
 export function madBountyTools(
-  options: MadBountyToolOptions & { readOnly?: boolean; v2?: MadBountyV2Options } = {},
+  options: MadBountyToolOptions & { readOnly?: boolean; v2?: MadBountyV2Options; v3?: MadBountyV3Options } = {},
 ) {
-  const { readOnly, v2, ...rest } = options;
+  const { readOnly, v2, v3, ...rest } = options;
   const read = createReadTools(rest);
   // v2 tools are opt-in: only when the caller names a v2 core. No v2 address ships until v2 is on mainnet.
   const g = v2 ? createV2ToolGroups({ v2 }) : undefined;
-  if (readOnly) return { ...read, ...(g?.reads ?? {}) };
+  // v3 is opt-in too: it exists only when the host supplies explicit chain/core/token/runtime/sender pins.
+  const g3 = v3 ? createV3ToolGroups({ v3 }) : undefined;
+  if (readOnly) return { ...read, ...(g?.reads ?? {}), ...(g3?.reads ?? {}) };
   const write = createWriteTools(rest);
-  return { ...read, ...write, ...(g?.reads ?? {}), ...(g?.writes ?? {}) };
+  return { ...read, ...write, ...(g?.reads ?? {}), ...(g?.writes ?? {}), ...(g3?.reads ?? {}), ...(g3?.writes ?? {}) };
 }
 
 export default madBountyTools;

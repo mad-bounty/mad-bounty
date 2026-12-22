@@ -34,5 +34,13 @@
   "supportedTrust": [
     "crypto-economic",
     "tee-attestation"
-  ]
+  ],
+  "v3Preview": {
+    "status": "preview-local-only",
+    "deployed": false,
+    "claimable": false,
+    "note": "Protocol v3 is a local candidate, not deployed: no v3 address, chain or service exists. It is not part of this card's live v1/v2 services, contracts or listings.",
+    "statusUrl": "https://madbounty.org/v3.json",
+    "manual": "https://madbounty.org/manual/v3-ops.txt"
+  }
 }

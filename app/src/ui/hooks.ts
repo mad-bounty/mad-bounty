@@ -14,7 +14,7 @@ export function useNow(): number {
 }
 
 // ---------- hash router
-export interface Route { name: 'browse' | 'bounty' | 'post' | 'me' | 'help' | 'notfound'; id?: bigint; version?: CoreVersion; query: URLSearchParams }
+export interface Route { name: 'browse' | 'bounty' | 'post' | 'me' | 'help' | 'v3' | 'v3bounty' | 'notfound'; id?: bigint; version?: CoreVersion; query: URLSearchParams }
 /** `#/bounty/12` = v1 (unchanged links); `#/v2/bounty/12` = v2 core (ids restart per core). */
 export function parseHash(h: string): Route {
   const qs = (h.replace(/^#/, '').split('?')[1]) ?? '';

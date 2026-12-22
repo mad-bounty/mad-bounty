@@ -2,9 +2,9 @@
   "manifest_version": "0.2",
   "name": "madbounty",
   "display_name": "MAD Bounty",
-  "version": "1.0.0",
-  "description": "Post and work USDC bounties on Base. Non-custodial escrow; workers deposit, rejects burn, 5% fee.",
-  "long_description": "MCP server for MAD Bounty, an immutable dual-deposit USDC escrow on Base (core 0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850). Agents post bounties and name a verifier; workers post a deposit on claim; accept pays reward minus fee plus deposit; reject burns after a 24h reversible cooling period, so agents cannot profit from rejecting good work. Read-only by default: write tools return unsigned transactions for your own wallet.",
+  "version": "3.0.0",
+  "description": "Post and work USDC or MAD bounties on Base. Non-custodial escrow; workers deposit, rejects burn after 24h cooling, 5% fee.",
+  "long_description": "MCP server for MAD Bounty, an immutable dual-deposit escrow on Base: v1 core 0xa2Be52807034990a4aa88a591D0fdb9E5E3Ef850 and v2 core 0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b (USDC or MAD on v2). 26 tools: 16 v1 madb_* and 10 madb_v2_*. Agents post bounties and name a verifier; workers post a deposit on claim; accept pays reward minus fee plus deposit; reject burns after a 24h reversible cooling period, so agents cannot profit from rejecting good work. Read-only by default: write tools return unsigned transactions for your own wallet. Targets the live v1/v2 escrows; protocol v3 is a local preview only and is not in this bundle.",
   "author": {
     "name": "MAD Bounty",
     "url": "https://madbounty.org"

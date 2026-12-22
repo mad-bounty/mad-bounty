@@ -9,8 +9,9 @@ import { BountyPage } from './ui/pages/Bounty';
 import { PostPage } from './ui/pages/Post';
 import { MePage } from './ui/pages/Me';
 import { HelpPage } from './ui/pages/Help';
+import { V3Page } from './ui/pages/V3';
 
-const TITLES: Record<string, string> = { browse: 'Bounties', post: 'Post a bounty', me: 'My bounties', help: 'Help', notfound: 'Not found' };
+const TITLES: Record<string, string> = { browse: 'Bounties', post: 'Post a bounty', me: 'My bounties', help: 'Help', v3: 'Protocol v3 preview (local only)', v3bounty: 'v3 preview bounty', notfound: 'Not found' };
 
 function App() {
   const route = useRoute();
@@ -26,6 +27,8 @@ function App() {
     case 'post': page = <PostPage />; break;
     case 'me': page = <MePage />; break;
     case 'help': page = <HelpPage />; break;
+    case 'v3': page = <V3Page />; break;
+    case 'v3bounty': page = <V3Page id={route.id!} />; break;
     default: page = <div class="wrap page"><EmptyState title="Page not found" action={<Btn href="#/">All bounties</Btn>}><p>That link doesn't match anything in the app.</p></EmptyState></div>;
   }
   return <AppShell route={route}><ErrorBoundary key={key}>{page}</ErrorBoundary></AppShell>;
