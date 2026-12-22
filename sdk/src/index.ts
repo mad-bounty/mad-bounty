@@ -19,4 +19,5 @@ export type { AgentStats, WorkerStats, SubjectStats, ScoreInput } from './reputa
 export * from './abiV3.js';
 export * from './typesV3.js';
 export * from './clientV3.js';
+export * from './deploymentsV3.js';
 export * from './v3Replay.js';

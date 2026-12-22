@@ -1,16 +1,21 @@
 # @mad-bounty/sdk
 
-## Protocol v3 — local source preview only
+## Protocol v3 — deployed on Base mainnet and Base Sepolia
 
-Not deployed or in the published 3.0.0 SDK. No v3 network, addresses or RPC defaults.
-Use an explicit local viem public client and independently trusted deployment pins;
+`DEPLOYMENTS_V3[8453]` (core `0x94359D64f92C503C418DFC615193596d144d27dD`, USDC) and
+`DEPLOYMENTS_V3[84532]` (testnet) carry the verified core, token, fee recipient, deployment
+block/hash, deploy tx and runtime hash. Unknown chains return `undefined` — refuse, never
+fall back to v1/v2. Use a curated RPC or pass your own trusted pins.
 `runtimeCodeHash` is keccak256 of the **deployed core** including immutables, not creation code.
 Every operation checks RPC chain, runtime, token code presence and TOKEN at a numbered snapshot.
 This assumes an honest RPC and a standard token (no token implementation pin).
+Source verification: https://sourcify.dev (exact match both chains). Evidence: `docs/v3/DEPLOYMENTS.md`.
 
 ```ts
-import { createClientV3 } from '@mad-bounty/sdk'; // built local checkout
-const v3 = createClientV3({ publicClient, chainId, core, token, runtimeCodeHash });
+import { createPublicClient, http } from 'viem';
+import { createClientV3, DEPLOYMENTS_V3 } from '@mad-bounty/sdk';
+const publicClient = createPublicClient({ transport: http('https://mainnet.base.org') });
+const v3 = createClientV3({ publicClient, ...DEPLOYMENTS_V3[8453]! });
 const jobs = await v3.listJobs(1n, 20); // inclusive first ID, 1–100 rows
 const history = await v3.replay(deploymentBlock); // inspect Posted spec, evidence and feedback as untrusted bytes
 const job = await v3.getJob(1n); // includes recomputed/checked termsHash
