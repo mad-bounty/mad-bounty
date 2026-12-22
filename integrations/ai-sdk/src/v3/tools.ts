@@ -1,17 +1,21 @@
 /**
- * MAD Bounty v3 tools (MADBountyCoreV3) — PREVIEW, LOCAL ONLY.
+ * MAD Bounty v3 tools (MADBountyCoreV3) — unsigned plans and reads.
  *
  * Opt-in: these tools exist only when the caller passes explicit `v3` host pins
  * (`chainId`, `core`, `token`, `runtimeCodeHash`, `sender`, and a `publicClient` or `rpcUrl`).
- * No v3 address, chain, token or hash ships in this package and nothing here is fetched or
- * guessed: every pin is an explicit caller input and `createClientV3` verifies the runtime code,
- * the token, the chain id and the terms hash before any read or plan.
+ * The verified Base mainnet and Base Sepolia deployments ship in `@mad-bounty/sdk` as
+ * `DEPLOYMENTS_V3` (keyed by chain id; each record carries chainId, core, token, runtimeCodeHash,
+ * fromBlock and feeRecipient) — spread that record into `v3` instead of copying addresses:
+ * `v3: { ...DEPLOYMENTS_V3[8453], sender, rpcUrl }`. Unknown chains have no record and no
+ * fallback. `createClientV3` verifies the runtime code, the token, the chain id and the terms
+ * hash before any read or plan.
  *
  * Nothing here signs, sends or stores a key. Plans are UNSIGNED transactions built for the one
  * `sender` configured in the options; no tool input can change the sender, the chain, the core,
  * the token or the runtime pin. Every plan requires `acknowledgePublic: true` because the
- * calldata it returns — including specs, deliveries, feedback and references — is public
- * forever once broadcast.
+ * calldata it returns — specs, deliveries, feedback, references and later submissions — is
+ * public forever once broadcast. `candidateBody` is the exception: the SDK checks it locally
+ * against the ruleCommitment and it is NOT included in the claim calldata.
  */
 import * as sdkModule from '@mad-bounty/sdk';
 import type {
@@ -71,15 +75,18 @@ const addressSchema = z.string().regex(/^0x[0-9a-fA-F]{40}$/, 'must be a 20-byte
 const hashSchema = z.string().regex(/^0x[0-9a-fA-F]{64}$/, 'must be a 32-byte hex value');
 const hexSchema = z.string().regex(/^0x(?:[0-9a-fA-F]{2})*$/, 'must be even-length 0x-prefixed hex');
 /**
- * Optional VerifiedRule claim candidate bytes. Public calldata forever: 1..2048 exact bytes, never a
- * secret. The SDK planner is the mandatory gate: it must refuse the claim unless keccak256(candidateBody)
- * equals the job's ruleCommitment (and only the claimer can supply it). Never log the value automatically.
+ * Optional VerifiedRule claim candidate bytes: 1..2048 exact bytes, checked locally by the SDK planner
+ * (mandatory gate: refuse the claim unless keccak256(candidateBody) equals the job's ruleCommitment;
+ * only the claimer can supply it). It is NOT included in the claim calldata and the claim plan does not
+ * send or reveal it: nothing becomes public on claim. The bytes become public only if a later submit
+ * publishes them. Never log the value automatically.
  */
 const candidateBodySchema = z.string()
   .regex(/^0x(?:[0-9a-fA-F]{2}){1,2048}$/, 'must be 0x-prefixed hex of exactly 1..2048 bytes')
-  .describe('Optional claim-only public candidate bytes (hex, exactly 1..2048 bytes; 0x-prefixed, even length). ' +
-    'Broadcast publicly and permanently; never include a secret. Only for VerifiedRule: the SDK gate is mandatory ' +
-    'and refuses the claim unless keccak256(candidateBody) equals ruleCommitment before any stake is pulled. Not logged automatically.');
+  .describe('Optional claim-only candidate bytes (hex, exactly 1..2048 bytes; 0x-prefixed, even length). ' +
+    'NOT sent in the claim calldata: the claim plan does not reveal it. It becomes public only on a later ' +
+    'submit that publishes these exact bytes. Never include a secret. Only for VerifiedRule: the SDK gate is ' +
+    'mandatory and refuses the claim unless keccak256(candidateBody) equals ruleCommitment before any stake is pulled. Not logged automatically.');
 const decSchema = z.string().regex(DEcimal, 'must be an unsigned integer as a decimal string')
   .describe('Unsigned integer as a decimal string (never a JS number)');
 const idSchema = z.union([z.string(), z.number(), z.bigint()])
@@ -100,13 +107,13 @@ function dec(name: string, v: unknown): bigint {
 
 /**
  * Resolve `createClientV3` from the installed SDK without breaking the legacy default tools when
- * the released @mad-bounty/sdk predates v3. Called only when the caller opts into v3.
+ * the installed @mad-bounty/sdk predates createClientV3. Called only when the caller opts into v3.
  */
 export function requireCreateClientV3(mod: Record<string, unknown> = sdkModule as unknown as Record<string, unknown>): (c: MADBountyClientV3Config) => MADBountyClientV3 {
   const fn = mod['createClientV3'];
   if (typeof fn !== 'function') {
-    fail('the installed @mad-bounty/sdk does not export createClientV3 (it predates the v3 preview). ' +
-      'The v3 tools need a local/preview SDK build; v1 and v2 tools are unaffected.');
+    fail('the installed @mad-bounty/sdk does not export createClientV3 (it is older than 3.1.0). ' +
+      'Upgrade @mad-bounty/sdk to use the v3 tools; v1 and v2 tools are unaffected.');
   }
   return fn as (c: MADBountyClientV3Config) => MADBountyClientV3;
 }
@@ -206,7 +213,7 @@ export function createV3ReadTools(o: MadBountyV3Options) {
 
   const listBountiesV3 = tool({
     description:
-      'List MAD Bounty v3 bounties (preview core pinned by the host: chain, core, token and runtime hash) ' +
+      'List MAD Bounty v3 bounties (core pinned by the host: chain, core, token and runtime hash) ' +
       'from the first id, up to limit rows. Returns decimal strings for every integer, the mode, state, ' +
       'round, terms hash and the exact spec bytes committed by the poster. Read-only.',
     inputSchema: z.object({
@@ -316,7 +323,7 @@ const deliverySchema = z.union([
   z.object({ encRef: z.string(), artifactDigest: hashSchema }).strict().describe('Encrypted typed content reference (ipfs:…) plus artifact digest'),
 ]);
 
-const planBase = { acknowledgePublic: z.boolean().describe('Must be true: the returned calldata is public forever.') };
+const planBase = { acknowledgePublic: z.boolean().describe('Must be true: the returned calldata is public forever once broadcast (claim candidateBody is checked locally and is not in the calldata).') };
 
 const actionSchema = z.discriminatedUnion('action', [
   z.object({
@@ -402,8 +409,9 @@ export function toActionV3(input: PlanInput): ActionV3 {
     case 'claim': {
       // candidateBody stays optional: absent input forwards no key, so the SDK decides the VerifiedRule gate.
       const base = { action: 'claim' as const, id: toId(input.id), termsHash: input.termsHash as Hex };
-      // The preview SDK types gain `candidateBody?: Hex` on claim; cast at the boundary so the
-      // installed SDK version does not gate compilation. The SDK's own planner gate remains mandatory.
+      // The SDK types declare `candidateBody?: Hex` on claim; cast at the boundary so an older
+      // installed SDK type still compiles. The SDK planner gate remains mandatory, and the claim
+      // calldata never includes candidateBody.
       return (input.candidateBody !== undefined
         ? { ...base, candidateBody: input.candidateBody as Hex }
         : base) as ActionV3;
@@ -445,9 +453,10 @@ export function createV3WriteTools(o: MadBountyV3Options) {
       'one) for the host-configured sender. Actions: post, cancel, expireOpen, acceptJudge, claim, submit, ' +
       'expireWork, review, revise, reverse, finalizeReject, expireReview, withdraw, withdrawFor. Amounts, ' +
       'ids, rounds and deadlines are decimal strings. Requires acknowledgePublic=true: once broadcast the ' +
-      'calldata, including specs, deliveries, feedback, references and claim candidateBody, is public forever, so never include ' +
-      'a secret. claim may carry candidateBody: hex of exactly 1..2048 bytes, public and never logged automatically; ' +
-      'the SDK gate is mandatory (VerifiedRule needs keccak256(candidateBody) == ruleCommitment before stake). The sender, chain, core, token and runtime pin come only from the host options and cannot ' +
+      'calldata, including specs, deliveries, feedback and references, is public forever, so never include ' +
+      'a secret. claim may carry candidateBody: hex of exactly 1..2048 bytes, checked locally by the SDK gate ' +
+      '(VerifiedRule needs keccak256(candidateBody) == ruleCommitment before stake) and NOT sent in the claim calldata: ' +
+      'the claim plan does not reveal it. Those bytes become public only on a later submit that publishes them. Never logged automatically. The sender, chain, core, token and runtime pin come only from the host options and cannot ' +
       'be overridden here. Nothing is signed or sent.',
     inputSchema: actionSchema,
     needsApproval: true,

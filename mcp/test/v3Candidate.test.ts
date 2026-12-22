@@ -31,4 +31,8 @@ it('tool description explains candidateBody boundaries and the mandatory SDK gat
   expect(src).toMatch(/candidateBody/);
   expect(src).toMatch(/1\.\.2048 bytes/);
   expect(src).toMatch(/SDK/);
+  expect(src).toMatch(/NOT included in the claim calldata/);
+  expect(src).toMatch(/become public only if a later submit publishes/);
+  expect(src).not.toMatch(/Public forever in calldata/);
+  expect(src).not.toMatch(/Preview:/);
 });

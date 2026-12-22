@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Address, Hex } from 'viem';
 import { madBountyTools, requireCreateClientV3, type MadBountyV3Options } from '../src/index.js';
+import { DEPLOYMENTS_V3 } from '@mad-bounty/sdk';
 import { toActionV3, v3PlanInputSchema } from '../src/v3/tools.js';
 
 const CORE = '0x00000000000000000000000000000000000c0e03' as Address;
@@ -50,6 +51,29 @@ describe('v3 tools: opt-in host pins', () => {
     }
     expect(() => madBountyTools({ v3: { ...pins, publicClient: undefined } })).toThrow(/publicClient or options\.v3\.rpcUrl/);
     expect(() => madBountyTools({ v3: { ...pins, runtimeCodeHash: '0x1234' as Hex } })).toThrow(/options\.v3\.runtimeCodeHash/);
+  });
+
+  it('DEPLOYMENTS_V3 carries the verified Base and Sepolia pins that spread into options.v3', () => {
+    for (const chainId of [8453, 84532]) {
+      const d = DEPLOYMENTS_V3[chainId]!;
+      expect(d.chainId).toBe(chainId);
+      expect(d.core).toMatch(/^0x[0-9a-fA-F]{40}$/);
+      expect(d.token).toMatch(/^0x[0-9a-fA-F]{40}$/);
+      expect(d.feeRecipient).toMatch(/^0x[0-9a-fA-F]{40}$/);
+      expect(d.runtimeCodeHash).toMatch(/^0x[0-9a-fA-F]{64}$/);
+      expect(typeof d.fromBlock).toBe('bigint');
+      const t = madBountyTools({ v3: { ...d, sender: SENDER, publicClient: noRpc } });
+      expect(Object.keys(t)).toEqual(expect.arrayContaining(['listBountiesV3', 'preparePlanV3']));
+    }
+    expect((DEPLOYMENTS_V3 as Record<number, unknown>)[31337]).toBeUndefined();
+  });
+
+  it('copy says candidateBody is not sent in claim calldata and is only public on submit', async () => {
+    const src = await import('node:fs').then((fs) => fs.readFileSync(new URL('../src/v3/tools.ts', import.meta.url), 'utf8'));
+    expect(src).toMatch(/NOT sent in the claim calldata/);
+    expect(src).toMatch(/only on a later submit/);
+    expect(src).not.toMatch(/Public calldata forever/);
+    expect(src).not.toMatch(/PREVIEW, LOCAL ONLY/);
   });
 
   it('a released SDK without createClientV3 fails only the opt-in v3 path', () => {

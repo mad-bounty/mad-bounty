@@ -56,11 +56,13 @@ export type { ReadTools, WriteTools };
  * Pass `{ v2: { core, rpcUrl | publicClient } }` to add the MAD Bounty v2 tools (`*V2`: asset,
  * funder, referrer, batch, revisions) next to the unchanged v1 tools.
  *
- * Pass `{ v3: { chainId, core, token, runtimeCodeHash, sender, publicClient | rpcUrl } }` to add the
- * local-only MAD Bounty v3 preview tools (`*V3`): list, terms, evidence/revisions replay, credit and
- * unsigned plans for every action. Every pin is explicit and v3 is never defaulted or shipped as an
- * address. v3 tools need an SDK build that exports `createClientV3`; without one, only the opt-in v3
- * call fails and the v1/v2 tools keep working.
+ * Pass `{ v3: { ...DEPLOYMENTS_V3[chainId], sender, publicClient | rpcUrl } }` to add the MAD Bounty v3
+ * tools (`*V3`): list, terms, evidence/revisions replay, credit and unsigned plans for every action.
+ * Protocol v3 is deployed on Base mainnet (8453) and Base Sepolia (84532); `DEPLOYMENTS_V3` in
+ * `@mad-bounty/sdk` carries the verified core, token, runtime hash, fromBlock and fee recipient per
+ * chain. The pins are still explicit: nothing is defaulted and an unknown chain has no record to
+ * spread (there is no fallback). v3 tools need an SDK that exports `createClientV3` and
+ * `DEPLOYMENTS_V3`; without one, only the opt-in v3 call fails and the v1/v2 tools keep working.
  */
 export function madBountyTools(
   options: MadBountyToolOptions & { readOnly?: boolean; v2?: MadBountyV2Options; v3?: MadBountyV3Options } = {},
