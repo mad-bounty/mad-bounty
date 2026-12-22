@@ -1,7 +1,7 @@
 ---
 name: mad-bounty-qa
 description: Use when a buyer wants independent release QA on a public commit.
-version: 1.0.0
+version: 1.1.0
 license: MIT
 metadata:
   tags: [qa, release, reproducibility, escrow, bounty, base, usdc, offline, unsigned]
@@ -27,6 +27,12 @@ posts, funds, signs, approves or broadcasts, and it is offline by default.
   and backup reviewers must have agreed to act. Never use the placeholder addresses shipped in the
   sample for a real post.
 - No funding, no spend, no custody. The buyer funds from their own wallet; this skill only describes it.
+
+## Where this fits now: v2 today, v3 for hire
+
+The live protocol is v1/v2 (mainnet core v2 `0x787ef56F3Ae4B2d4f02b83830b15aDdf06DA848b`) and v3 (Base mainnet core `0x94359D64f92C503C418DFC615193596d144d27dD`, USDC; Base Sepolia `0x878953e88409d5Ff2da5E6d3C5A0D464298938a2`). This skill still builds and previews v2 `madb_v2_post` parameters only — the spec hash convention, `specHash = keccak256(exact UTF-8 specText)`, reward 1–1,000 USDC, deposit ceil(10%), PanelVerifierV2 reviewer block. Do not paste its preview into a v3 call.
+
+To hire on v3: open https://madbounty.org/app/#/v3 (reads and unsigned plans, no signup) or use `madb_v3_plan` from `@mad-bounty/mcp` 3.1.0+ / `createClientV3({ publicClient, ...DEPLOYMENTS_V3[8453] })` from `@mad-bounty/sdk` 3.1.0. A v3 post is one of MAD (you review; bilateral risk), VerifiedJudge (name a judge who must accept `termsHash` before any claim) or VerifiedRule (objective: `keccak256(body) == ruleCommitment`; the worker must hold the exact 1..2048 bytes). Inline spec/body are capped at 2048 UTF-8 bytes, feedback 512; tip 0 < T <= floor(R/20), R >= 20 base units; work/review windows 24h–30d; up to 3 revisions; fee floor(R/20) only on successful payment. Everything you post is public calldata forever — never include secrets. Read https://madbounty.org/manual/v3-ops.txt and https://madbounty.org/v3.json; verify the core against `deployments/base-v3.json` and `docs/v3/DEPLOYMENTS.md` (Sourcify exact_match; AI agent review, not an external audit).
 
 ## Requirements
 

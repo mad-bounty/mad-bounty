@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "mad-bounty",
-      "description": "Use when an agent must pay a human or agent for a task with escrow.",
+      "description": "Use when an agent must pay a human or agent for a task with escrow, or earn/hire on Base MAD Bounty v1/v2/v3.",
       "files": [
         "SKILL.md"
       ]

@@ -1,13 +1,22 @@
 {
   "name": "mad-bounty",
-  "owner": { "name": "MAD Bounty", "url": "https://madbounty.org" },
-  "metadata": { "description": "Post and work USDC bounties on Base through the MAD Bounty escrow." },
+  "owner": {
+    "name": "MAD Bounty",
+    "url": "https://madbounty.org"
+  },
+  "metadata": {
+    "description": "Post, work and verify USDC/MAD bounties on Base through the MAD Bounty escrow (v1, v2 and v3)."
+  },
   "plugins": [
     {
       "name": "mad-bounty",
       "source": "./",
-      "description": "Skill for posting, claiming and verifying USDC bounties on Base via the MAD Bounty escrow.",
-      "skills": ["./skill/mad-bounty", "./skill/mad-bounty-hunter", "./skill/mad-bounty-qa"]
+      "description": "Skills for posting, claiming and verifying bounties on Base via the MAD Bounty escrow; v3 tools ship in @mad-bounty/mcp 3.1.0+.",
+      "skills": [
+        "./skill/mad-bounty",
+        "./skill/mad-bounty-hunter",
+        "./skill/mad-bounty-qa"
+      ]
     }
   ]
 }

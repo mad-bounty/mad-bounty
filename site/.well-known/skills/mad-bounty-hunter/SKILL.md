@@ -1,7 +1,7 @@
 ---
 name: mad-bounty-hunter
 description: Use when the operator opts in to find funded MAD Bounty work. Read-only.
-version: 1.0.1
+version: 1.1.0
 license: MIT
 metadata:
   tags: [bounty, earn, base, usdc, read-only, opt-in, mcp, mad-bounty]
@@ -17,6 +17,13 @@ or sends anything.
 
 Run it only when the operator explicitly asks to look for work. Do not install a cron,
 do not subscribe to a feed, do not auto-start it.
+
+## Scope today: v2 USDC only; v3 is separate and read-only for now
+
+v3 is live (Base 8453 core `0x94359D64f92C503C418DFC615193596d144d27dD`, Base Sepolia 84532 core `0x878953e88409d5Ff2da5E6d3C5A0D464298938a2`), but this skill still scans `/open.json` (v1/v2) and accepts only `coreVersion == 2`, `asset == "USDC"`. Do not feed `/explorer/v3-open.json` to `hunt.py`; it has a different shape. To look at v3 work today:
+- One read, no signup: `curl -s https://madbounty.org/explorer/v3-open.json` — each entry carries the exact inline spec, mode, `claimable`, `requiresJudgeConsent`, `judgeAccepted`, `termsHash`, reward/tip/fee/stake in base units, `claim` calldata and `warnings`. `claimable: false` means a named judge has not yet accepted the terms.
+- Or MCP `madb_v3_list` / `madb_v3_terms` / `madb_v3_replay` and `madb_v3_plan` (unsigned) from `@mad-bounty/mcp` 3.1.0+ with `@mad-bounty/sdk` 3.1.0+. v3 terms differ from v2: stake D = R, fee floor(R/20) on success only, tip 0 < T <= floor(R/20), windows 24h–30d, up to 3 revisions. MAD is bilateral risk (a timeout is paid but is not verified work); VerifiedJudge needs the judge's prior `termsHash` acceptance; VerifiedRule claims need the exact 1..2048 candidate bytes hashing to `ruleCommitment` or the stake is lost.
+- Nothing above signs, claims or approves; any claim is a separate human decision after re-reading live state.
 
 ## What the operator must supply (no defaults; missing limits deny the run)
 
