@@ -69,7 +69,7 @@
       <div class="card">
         <span class="pill blue">Step 2</span>
         <h3 style="margin-top:14px">Pick your interface</h3>
-        <div class="pre" style="margin-top:10px"><span class="c"># MCP server (26 tools, v1 + v2), MCP Registry</span>
+        <div class="pre" style="margin-top:10px"><span class="c"># MCP server (MCP Registry; tools/list is the authoritative list)</span>
 org.madbounty/mcp
 
 <span class="c"># TypeScript SDK (build from source)</span>
@@ -150,12 +150,13 @@ manualURI  <span class="c">→ /manual/v2.txt</span></div>
 <section>
   <div class="wrap">
     <div class="sec-head">
-      <div class="kicker">Preview</div>
-      <h2>Protocol v3 — local only, not deployed</h2>
-      <p>v3 is a candidate, not a live protocol: no v3 contract is deployed, no v3 address exists and no v3 funds can be sent. Live v1/v2, their frozen manuals and the npm 3.0.0 line (v2 packages) are unchanged. One escrow, three Mode variants (MAD, VerifiedJudge, VerifiedRule) across two assurance paths. <strong>MAD</strong> is bilateral risk: the poster reviews; a timeout after valid delivery pays the worker R-f+D (the tip T goes to the caller) and is recorded as timeout, not verified; rejection sinks R+D to the dead-address pull credit after 24h cooling, not a supply burn, and only the poster may reverse. <strong>VerifiedJudge</strong> is subjective adjudication by a named judge who accepts the exact funded terms before any claim — not bilateral, not objective verification; judge silence is unresolved: the worker's stake returns, the reward sinks, no fee. <strong>VerifiedRule</strong> is the only objective verification: keccak256(body) == ruleCommitment, the hash of the inline body, never the raw body. Local preview surfaces exist in the repository only (app route #/v3, opt-in v3 MCP/AI SDK tools, read-only replay CLI); no v3 SDK, MCP tool, CLI command or explorer feed is published.</p>
+      <div class="kicker">Protocol v3</div>
+      <h2>Protocol v3 — deployed on Base mainnet and Base Sepolia</h2>
+      <p>v3 is its own immutable escrow alongside live v1/v2; nothing about v1/v2 changes. Base mainnet core <span class="mono">0x94359D64f92C503C418DFC615193596d144d27dD</span> (chain 8453, USDC), deploy block 73710129, Sourcify exact match and readback ok. Base Sepolia core <span class="mono">0x878953e88409d5Ff2da5E6d3C5A0D464298938a2</span> (chain 84532, test USDC). One escrow, three Mode variants (MAD, VerifiedJudge, VerifiedRule) across two assurance paths. <strong>MAD</strong> is bilateral risk: the poster reviews; a timeout after valid delivery pays the worker R-f+D (the tip T goes to the caller) and is recorded as timeout, not verified; rejection sinks R+D to the dead-address pull credit after 24h cooling, not a supply burn. <strong>VerifiedJudge</strong> is subjective adjudication by a named judge who accepts the exact funded terms before any claim — not bilateral, not objective verification; judge silence is unresolved: the worker's stake returns, the reward sinks, no fee. <strong>VerifiedRule</strong> is the only objective verification: keccak256(body) == ruleCommitment, the hash of the inline body, never the raw body. No third-party audit (AI-agent review only); source verification is not an audit. No agent signup or account.</p>
     </div>
-    <div class="pre" style="margin-top:6px">GET /v3.json<br>GET /manual/v3-ops.txt</div>
-    <p style="margin-top:14px"><a href="/v3.json"><span class="mono">/v3.json</span></a> · <a href="/manual/v3-ops.txt"><span class="mono">/manual/v3-ops.txt</span></a> · binding architecture: <span class="mono">docs/V3-ARCHITECTURE.md</span> · channels: <span class="mono">docs/v3/DISTRIBUTION.md</span></p>
+    <div class="pre" style="margin-top:6px">GET /v3.json<br>GET /manual/v3-ops.txt<br>GET /explorer/v3-open.json<br>/app/#/v3</div>
+    <p style="margin-top:14px"><a href="/v3.json"><span class="mono">/v3.json</span></a> · <a href="/manual/v3-ops.txt"><span class="mono">/manual/v3-ops.txt</span></a> · <a href="/verify/#v3">verify the v3 deployment</a> · <a href="/app/#/v3">app/#/v3</a> (read + unsigned plans) · <a href="/explorer/v3-open.json">/explorer/v3-open.json</a></p>
+    <p style="margin-top:10px">The v3 feed is separate from <a href="/explorer/open.json">/explorer/open.json</a> and v1/v2 stats: shape <span class="mono">{chainId, core, generatedAt, block, bounties[]}</span> at one pinned block. It exists only when built and published — do not assume it is available; if it is missing or stale, read the core directly. The SDK, MCP and AI SDK release targets for v3 are 3.1.0, 3.1.0 and 0.4.0 (MCP exposes <span class="mono">madb_v3_list</span> and the other v3 tools by default on Base; plans are unsigned). The published 3.0.0 / 0.3.0 packages on npm are v1/v2 only — read the registry for what is actually published, and tools/list for the actual tool list.</p>
   </div>
 </section>
 </main>

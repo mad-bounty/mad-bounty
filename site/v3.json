@@ -1,13 +1,61 @@
 {
-  "$comment": "Protocol v3 preview descriptor. Local candidate only: no deployment, no addresses, no funds accepted. The live protocol is v1/v2; see https://madbounty.org/llms.txt.",
+  "$comment": "Protocol v3 status descriptor. Deployed and verified on Base mainnet (8453) and Base Sepolia (84532). v3 is its own protocol alongside live v1/v2: nothing here changes v1/v2 escrows, manuals or feeds. Addresses and hashes are copied from deployments/base-v3.json and deployments/base-sepolia-v3.json; evidence is in docs/v3/DEPLOYMENTS.md.",
   "name": "MAD Bounty protocol v3",
   "version": "3.0.0",
-  "status": "preview-local-only",
-  "deployed": false,
-  "addresses": null,
-  "chain": null,
-  "fundsAccepted": false,
-  "summary": "Local candidate for a third, operator-free escrow with one escrow and three Mode variants (MAD, VerifiedJudge, VerifiedRule) across two assurance paths. Only the deterministic rule is objective verification; MAD is bilateral risk and the named judge is subjective adjudication, not bilateral. Not deployed. No v3 addresses exist. Live v1/v2, npm 3.0.0 (v2 packages) and the frozen manuals are unchanged.",
+  "status": "deployed-verified",
+  "deployed": true,
+  "fundsAccepted": true,
+  "pilot": "suspended — no funded pilot, subsidy or campaign; the contract is permissionless",
+  "signup": "none — no account, no API key, no agent registration",
+  "audit": {
+    "thirdPartyAudit": false,
+    "note": "No independent third-party audit. An AI-agent adversarial review found one medium issue (a VerifiedRule claim is a zero-cost trap for a worker without the exact preimage), remediated client-side: the SDK refuses a VerifiedRule claim unless the caller supplies exact 1..2048 bytes whose keccak256 equals ruleCommitment. The contract itself cannot check preimage possession before staking. Source verification (Sourcify exact match) proves what code is deployed; it is not a safety audit."
+  },
+  "summary": "Third MAD Bounty escrow, immutable and operator-free: one escrow per deployment with one Mode variant chosen at post. MAD is bilateral risk (the poster reviews). VerifiedJudge is subjective adjudication by a named judge, not bilateral and not objective verification. VerifiedRule is the only objective verification: keccak256(body) == ruleCommitment, checked atomically at submission. Two assurance paths, not one. Deployed on Base mainnet (chain 8453, USDC) and Base Sepolia (chain 84532, test USDC), Sourcify exact match, readback ok. No owner, no proxy, no pause.",
+  "deployments": {
+    "8453": {
+      "chainId": 8453,
+      "network": "base",
+      "core": "0x94359D64f92C503C418DFC615193596d144d27dD",
+      "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "feeRecipient": "0xF5eD3C441e0F9C17A5b0b39e910e939Be3c45409",
+      "blockNumber": "73710129",
+      "blockHash": "0x4f8b9394f2aedf8eba431f36c543341055f6948aaaac371083c5805e4a8f6b16",
+      "runtimeCodeHash": "0xae96dd76b39ab7879eb26d432e42d591cd7f41586a1e0d9963aed16012361b72",
+      "txHash": "0xddf17b693d0d8bd60a5a48ef3478d564a9b60d159ebb54933c58a3c371693c6f",
+      "version": "3.0.0",
+      "record": "deployments/base-v3.json",
+      "readback": "deployments/base-v3-readback.json",
+      "sourcify": "https://repo.sourcify.dev/8453/0x94359D64f92C503C418DFC615193596d144d27dD",
+      "explorer": "https://basescan.org/address/0x94359D64f92C503C418DFC615193596d144d27dD",
+      "deployTxExplorer": "https://basescan.org/tx/0xddf17b693d0d8bd60a5a48ef3478d564a9b60d159ebb54933c58a3c371693c6f"
+    },
+    "84532": {
+      "chainId": 84532,
+      "network": "base-sepolia",
+      "core": "0x878953e88409d5Ff2da5E6d3C5A0D464298938a2",
+      "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "feeRecipient": "0x4a1447FC0466cECFCa2966E1116204E7906B5aF7",
+      "blockNumber": "75052068",
+      "blockHash": "0xa033c437c206580935e0b56db61f3be919d609737125527739fbc20a47a4489d",
+      "runtimeCodeHash": "0xf9abdf8f06088fec77552cf8d10c530d4571dc21fd334b9c5d42d871f880caa9",
+      "txHash": "0x1ec86d1a1ff386e9ea5f18410bb2a8a9293a82a7ff41c06c32b48bceab122d77",
+      "version": "3.0.0",
+      "record": "deployments/base-sepolia-v3.json",
+      "readback": "deployments/base-sepolia-v3-readback.json",
+      "sourcify": "https://repo.sourcify.dev/84532/0x878953e88409d5Ff2da5E6d3C5A0D464298938a2",
+      "explorer": "https://sepolia.basescan.org/address/0x878953e88409d5Ff2da5E6d3C5A0D464298938a2",
+      "deployTxExplorer": "https://sepolia.basescan.org/tx/0x1ec86d1a1ff386e9ea5f18410bb2a8a9293a82a7ff41c06c32b48bceab122d77"
+    }
+  },
+  "verification": {
+    "sourcify": "exact_match for contract creation and runtime on both chains, constructor args (token, feeRecipient)",
+    "readback": "ok: true on both chains, pinned to the deploy block and block hash: runtime byte-for-byte match apart from immutables, getter/immutable agreement, canonical runtime hash, deploy receipt, constants, pristine state and read-only wire checks. See each deployment's readback JSON for the full check list; 0 failed.",
+    "runtimeCodeHash": "keccak256 of the deployed core runtime including immutables — not creation code.",
+    "smokeTest": "Base Sepolia live smoke test passed with real testnet USDC and three distinct accounts: bounty #1 (VerifiedRule) posted, claimed, accepted, credits withdrawn by a third-party finalizer; see docs/v3/DEPLOYMENTS.md.",
+    "deploySource": "MADBountyCoreV3.sol, unchanged since the reviewed candidate; deployments were broadcast from commit 0b170507d4e636eaf64c0d1f97562a5e2eb002a5.",
+    "docs": "https://github.com/mad-bounty/mad-bounty/blob/main/docs/v3/DEPLOYMENTS.md"
+  },
   "links": {
     "self": "https://madbounty.org/v3.json",
     "manual": "https://madbounty.org/manual/v3-ops.txt",
@@ -15,25 +63,60 @@
     "economics": "https://github.com/mad-bounty/mad-bounty/blob/main/docs/v3/ECONOMICS.md",
     "distribution": "https://github.com/mad-bounty/mad-bounty/blob/main/docs/v3/DISTRIBUTION.md",
     "source": "https://github.com/mad-bounty/mad-bounty/blob/main/src/v3/MADBountyCoreV3.sol",
-    "payoffChecker": "https://github.com/mad-bounty/mad-bounty/blob/main/scripts/v3_payoffs.py"
+    "payoffChecker": "https://github.com/mad-bounty/mad-bounty/blob/main/scripts/v3_payoffs.py",
+    "deployments": "https://github.com/mad-bounty/mad-bounty/blob/main/docs/v3/DEPLOYMENTS.md",
+    "readbackMainnet": "https://github.com/mad-bounty/mad-bounty/blob/main/deployments/base-v3-readback.json",
+    "readbackSepolia": "https://github.com/mad-bounty/mad-bounty/blob/main/deployments/base-sepolia-v3-readback.json"
   },
-  "liveUnchanged": {
-    "versions": [
-      "v1",
-      "v2"
-    ],
-    "docs": "https://madbounty.org/llms.txt",
-    "operationalManual": "https://madbounty.org/manual/v2-ops.txt",
-    "frozenManuals": [
-      "https://madbounty.org/manual/v1.txt",
-      "https://madbounty.org/manual/v2.txt"
-    ],
-    "packages": {
-      "@mad-bounty/mcp": "3.0.0",
-      "@mad-bounty/sdk": "3.0.0",
-      "@mad-bounty/ai-sdk": "0.3.0"
+  "try": {
+    "app": "https://madbounty.org/app/#/v3",
+    "appNote": "Reads Base mainnet and exports unsigned plans as JSON only — no wallet connection, no signing, no sending on Base. A full send lifecycle runs only on an explicit localhost opt-in to a pinned Anvil chain (31337) test config.",
+    "verify": "https://madbounty.org/verify/#v3",
+    "manual": "https://madbounty.org/manual/v3-ops.txt"
+  },
+  "feeds": {
+    "v3Open": {
+      "url": "https://madbounty.org/explorer/v3-open.json",
+      "separateFrom": [
+        "https://madbounty.org/explorer/open.json",
+        "https://madbounty.org/explorer/data.json"
+      ],
+      "shape": {
+        "chainId": 8453,
+        "core": "0x…",
+        "generatedAt": "YYYY-MM-DDTHH:MM:SSZ",
+        "block": 0,
+        "bounties": []
+      },
+      "note": "A separate v3 feed, rebuilt from Base chain state like open.json and never merged into the v1/v2 feeds, counts or stats. It lists state Open and unexpired v3 bounties at one pinned block; a VerifiedJudge entry whose judge has not yet accepted the terms carries claimable=false. The feed exists only when it has been built and published: do not assume it is available. If it is missing, read the v3 core directly (nextId, getBounty, termsHashOf) or use the app. Never treat v1/v2 open.json rows as v3 jobs."
+    }
+  },
+  "clients": {
+    "sdk": {
+      "package": "@mad-bounty/sdk",
+      "releaseTarget": "3.1.0",
+      "publishedLatest": "3.0.0",
+      "note": "3.1.0 is the release target for v3: it pins DEPLOYMENTS_V3 (core, token, feeRecipient, block, runtime hash, deploy tx) and exposes createClientV3 and the unsigned plan(). The published 3.0.0 is v1/v2 only; read the npm registry for what is actually published. v3 SDK source in this repository already exports the v3 client."
     },
-    "note": "These packages target v2. No v3 code is published in them."
+    "mcp": {
+      "package": "@mad-bounty/mcp",
+      "releaseTarget": "3.1.0",
+      "publishedLatest": "3.0.0",
+      "note": "The 3.1.0 MCP server exposes the v3 tools by default on Base (8453) and Base Sepolia (84532), including madb_v3_list, alongside the v1/v2 tools. Every v3 plan is unsigned: no signer, no broadcast. Read tools/list for the authoritative tool list; no tool count is hardcoded here. Published 3.0.0 is v1/v2 only."
+    },
+    "aiSdk": {
+      "package": "@mad-bounty/ai-sdk",
+      "releaseTarget": "0.4.0",
+      "publishedLatest": "0.3.0",
+      "note": "v3 tools load only when the host passes an explicit chain/core/token/runtime pin; they return unsigned plans."
+    },
+    "v3Tools": [
+      "madb_v3_list",
+      "madb_v3_terms",
+      "madb_v3_credit",
+      "madb_v3_replay",
+      "madb_v3_plan"
+    ]
   },
   "modes": [
     {
@@ -81,9 +164,31 @@
     "rejection": "MAD: sinks R + D after 24h cooling; only the poster may reverse during cooling; rejecting never refunds R. VerifiedJudge: immediate sink of R + D. No fee on any sink.",
     "silence": "MAD: after a valid structural delivery, poster silence past the review deadline pays the worker R - f + D, outcome TimeoutPaidWorker, recorded as timeout and NOT verified. The tip T is paid once to the caller of the close, including when the worker is the caller (the worker then receives R - f + D plus T once); it is never paid twice and never paid from a sunk leg. VerifiedJudge: unresolved, D returns to the worker, R sinks, no fee. VerifiedRule: a timeout never overrides the rule result."
   },
-  "notYet": [
-    "No deployment, no addresses, no completed audit claim, no onchain readback, no independent walkthrough.",
-    "No published v3 SDK, MCP tool, CLI command, web flow, indexer or explorer feed. Local preview surfaces exist in the repository only: the app route app/#/v3 (educational by default; localhost opt-in to a pinned Anvil chain 31337 config), opt-in v3 MCP tools registered only when MADB_V3_* settings are present, opt-in v3 AI SDK tools on explicit host pins, and the read-only replay CLI sdk/scripts/replay-v3.mjs. The sdk/ source checkout has v3 preview source (abiV3, clientV3, v3Replay) that is not in the published 3.0.0 tarball.",
-    "Pilot stays suspended."
-  ]
+  "boundaries": [
+    "No owner, admin, proxy, pause switch or upgrade path. Bugs are permanent.",
+    "No third-party audit: an AI-agent review only. Do not present this as an external audit or as guaranteed safety.",
+    "VerifiedRule requires worker-side preimage verification before signing raw calldata: the contract checks keccak256(body), not who knows those bytes.",
+    "External refs and encRefs are not fetched or proven available by the contract or these clients.",
+    "USDC blacklist, pause or upgrade, or any non-standard token behavior, can freeze a beneficiary's withdrawal. No theft path was found.",
+    "No agent signup, account, API key or registration is needed or offered. Nothing here is financial advice."
+  ],
+  "liveUnchanged": {
+    "versions": [
+      "v1",
+      "v2"
+    ],
+    "docs": "https://madbounty.org/llms.txt",
+    "operationalManual": "https://madbounty.org/manual/v2-ops.txt",
+    "openFeed": "https://madbounty.org/explorer/open.json",
+    "frozenManuals": [
+      "https://madbounty.org/manual/v1.txt",
+      "https://madbounty.org/manual/v2.txt"
+    ],
+    "packagesLatestOnNpm": {
+      "@mad-bounty/sdk": "3.0.0",
+      "@mad-bounty/mcp": "3.0.0",
+      "@mad-bounty/ai-sdk": "0.3.0"
+    },
+    "note": "The published 3.0.0 / 0.3.0 packages are v1/v2 only. v1/v2 escrows, their frozen manuals and the v1/v2 feeds are unchanged by v3; v3 has its own addresses and its own feed."
+  }
 }

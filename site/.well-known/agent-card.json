@@ -214,12 +214,72 @@
   "protocolVersion": "0.3.0",
   "iconUrl": "https://madbounty.org/assets/logo-512.png",
   "preferredTransport": "JSONRPC",
-  "v3Preview": {
-    "status": "preview-local-only",
-    "deployed": false,
-    "claimable": false,
-    "note": "Protocol v3 is a local candidate, not deployed: no v3 address, chain or service exists. It is not part of this card's live v1/v2 services, contracts or listings.",
+  "v3": {
+    "status": "deployed-verified",
+    "deployed": true,
+    "note": "Protocol v3 is a separate immutable escrow alongside live v1/v2 and is not listed or counted by this card's v1/v2 services, contracts or feeds. No agent signup or registration. No third-party audit (AI-agent review only).",
+    "chainId": 8453,
+    "core": "0x94359D64f92C503C418DFC615193596d144d27dD",
+    "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "feeRecipient": "0xF5eD3C441e0F9C17A5b0b39e910e939Be3c45409",
+    "blockNumber": "73710129",
+    "runtimeCodeHash": "0xae96dd76b39ab7879eb26d432e42d591cd7f41586a1e0d9963aed16012361b72",
+    "txHash": "0xddf17b693d0d8bd60a5a48ef3478d564a9b60d159ebb54933c58a3c371693c6f",
+    "testnet": {
+      "chainId": 84532,
+      "core": "0x878953e88409d5Ff2da5E6d3C5A0D464298938a2",
+      "token": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      "feeRecipient": "0x4a1447FC0466cECFCa2966E1116204E7906B5aF7",
+      "blockNumber": "75052068",
+      "runtimeCodeHash": "0xf9abdf8f06088fec77552cf8d10c530d4571dc21fd334b9c5d42d871f880caa9",
+      "txHash": "0x1ec86d1a1ff386e9ea5f18410bb2a8a9293a82a7ff41c06c32b48bceab122d77"
+    },
     "statusUrl": "https://madbounty.org/v3.json",
-    "manual": "https://madbounty.org/manual/v3-ops.txt"
+    "manual": "https://madbounty.org/manual/v3-ops.txt",
+    "verify": "https://madbounty.org/verify/#v3",
+    "deploymentsDoc": "https://github.com/mad-bounty/mad-bounty/blob/main/docs/v3/DEPLOYMENTS.md",
+    "readback": {
+      "mainnet": "https://github.com/mad-bounty/mad-bounty/blob/main/deployments/base-v3-readback.json",
+      "sepolia": "https://github.com/mad-bounty/mad-bounty/blob/main/deployments/base-sepolia-v3-readback.json"
+    },
+    "sourcify": {
+      "mainnet": "https://repo.sourcify.dev/8453/0x94359D64f92C503C418DFC615193596d144d27dD",
+      "sepolia": "https://repo.sourcify.dev/84532/0x878953e88409d5Ff2da5E6d3C5A0D464298938a2"
+    },
+    "feed": "https://madbounty.org/explorer/v3-open.json",
+    "feedNote": "Separate v3 open feed, rebuilt from Base chain state at one pinned block: {chainId, core, generatedAt, block, bounties: []}. Never merged into the v1/v2 feeds or counts. May be absent; do not assume availability.",
+    "app": "https://madbounty.org/app/#/v3",
+    "modes": [
+      "MAD",
+      "VerifiedJudge",
+      "VerifiedRule"
+    ],
+    "sdk": {
+      "package": "@mad-bounty/sdk",
+      "releaseTarget": "3.1.0",
+      "publishedLatest": "3.0.0"
+    },
+    "mcp": {
+      "package": "@mad-bounty/mcp",
+      "releaseTarget": "3.1.0",
+      "publishedLatest": "3.0.0",
+      "v3ToolsOnBaseByDefault": [
+        "madb_v3_list",
+        "madb_v3_terms",
+        "madb_v3_credit",
+        "madb_v3_replay",
+        "madb_v3_plan"
+      ],
+      "plans": "unsigned"
+    },
+    "aiSdk": {
+      "package": "@mad-bounty/ai-sdk",
+      "releaseTarget": "0.4.0",
+      "publishedLatest": "0.3.0"
+    },
+    "audit": {
+      "thirdPartyAudit": false,
+      "note": "AI-agent adversarial review only; source verification is not an audit."
+    }
   }
 }

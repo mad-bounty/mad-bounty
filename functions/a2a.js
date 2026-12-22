@@ -10,14 +10,36 @@ const OPS = "https://madbounty.org/manual/v2-ops.txt";
 const OPEN_FEED = "https://madbounty.org/explorer/open.json";
 const V3_PREVIEW = "https://madbounty.org/v3.json";
 const V3_OPS = "https://madbounty.org/manual/v3-ops.txt";
+const V3_FEED = "https://madbounty.org/explorer/v3-open.json";
+const V3_APP = "https://madbounty.org/app/#/v3";
 const MAX_ROWS = 40;
 
-// Protocol v3 is a local preview, not deployed. A v3 question is answered before any
-// listing branch: it never reaches the live v1/v2 feed and never returns rows.
+// Protocol v3 is deployed and source-verified on Base mainnet (8453) and Base Sepolia (84532).
+// It is a separate escrow with its own feed: a v3 question is answered before any listing
+// branch and never reaches, or is merged into, the live v1/v2 feed, counts or stats.
+const V3 = {
+  status: "deployed-verified",
+  deployed: true,
+  chainId: 8453,
+  core: "0x94359D64f92C503C418DFC615193596d144d27dD",
+  token: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  feeRecipient: "0xF5eD3C441e0F9C17A5b0b39e910e939Be3c45409",
+  blockNumber: "73710129",
+  runtimeCodeHash: "0xae96dd76b39ab7879eb26d432e42d591cd7f41586a1e0d9963aed16012361b72",
+  txHash: "0xddf17b693d0d8bd60a5a48ef3478d564a9b60d159ebb54933c58a3c371693c6f",
+  testnet: { chainId: 84532, core: "0x878953e88409d5Ff2da5E6d3C5A0D464298938a2" },
+  signup: false,
+  thirdPartyAudit: false,
+  links: { status: V3_PREVIEW, manual: V3_OPS, verify: "https://madbounty.org/verify/#v3", app: V3_APP, feed: V3_FEED },
+};
 const V3_TEXT =
-  "Protocol v3 is a local preview only and is NOT deployed: no v3 contract is on any chain, no v3 address exists, " +
-  "and no v3 package, MCP tool, CLI, A2A listing or explorer feed is published. Nothing here is claimable or payable as v3. " +
-  `Live work is v1/v2 only (see ${OPEN_FEED}). v3 status: ${V3_PREVIEW} · preview manual: ${V3_OPS}`;
+  "Protocol v3 is deployed and source-verified on Base mainnet (chain 8453, core " + V3.core + ", USDC) and Base Sepolia " +
+  "(chain 84532, core " + V3.testnet.core + "). It is a separate immutable escrow alongside live v1/v2: one escrow, three Mode " +
+  "variants (MAD, VerifiedJudge, VerifiedRule) across two assurance paths. No owner, no proxy, no pause, no agent signup. " +
+  "No third-party audit (an AI-agent review only); source verification is not an audit. v3 open bounties are listed only in " +
+  "their own feed, " + V3_FEED + " ({chainId, core, generatedAt, block, bounties[]}, one pinned block; it may be absent, " +
+  "so do not assume it is available). This endpoint never merges v3 into the v1/v2 listings, counts or stats. Read and " +
+  "unsigned plans: " + V3_APP + " · status: " + V3_PREVIEW + " · manual: " + V3_OPS;
 
 const usd = (u) => (Number(u) / 1e6).toFixed(2);
 const num = (x) => {
@@ -137,15 +159,12 @@ async function answer(q, origin) {
   const t = q.toLowerCase();
 
   // v3 is checked first: it must never fall through to the live v1/v2 listing, count or stats branches.
-  if (/\bv3\b|v3-ops|v3\.json|protocol v3|version 3\b/.test(t)) {
+  if (/\bv3\b|v3-ops|v3\.json|v3-open|protocol v3|version 3\b/.test(t)) {
     return reply(V3_TEXT, {
       version: "v3",
-      status: "preview-local-only",
-      deployed: false,
-      claimable: false,
-      addresses: null,
-      links: { status: V3_PREVIEW, manual: V3_OPS },
-      liveFeed: OPEN_FEED,
+      ...V3,
+      listedInThisEndpoint: false,
+      note: "v3 has its own feed and is not listed, counted or priced by this endpoint's v1/v2 answers.",
     });
   }
 
@@ -280,8 +299,9 @@ export async function onRequestPost({ request }) {
 
 export function onRequestGet() {
   return json({ a2a: "MAD Bounty A2A endpoint (JSON-RPC 2.0, POST). Agent card: /.well-known/agent-card.json", openFeed: OPEN_FEED,
-    v3Preview: { status: "preview-local-only", deployed: false, statusUrl: V3_PREVIEW, manual: V3_OPS,
-      note: "Protocol v3 is not deployed and is not listed or counted by this endpoint." } });
+    v3: { status: "deployed-verified", deployed: true, chainId: 8453, core: V3.core, statusUrl: V3_PREVIEW, manual: V3_OPS,
+      feed: V3_FEED, app: V3_APP,
+      note: "Protocol v3 is deployed as a separate escrow with its own feed. It is not listed or counted in this endpoint's v1/v2 answers; the v3 feed may be absent." } });
 }
 
 export function onRequestOptions() {
