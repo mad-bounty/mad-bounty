@@ -16,7 +16,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { foundry } from 'viem/chains';
 import { getV3Client, sendLocalV3Plan, type Eip1193 } from '../src/chain/v3';
 import { V3_ANVIL_PIN, V3_LOCAL_RPC } from '../src/v3/pinned';
-import { actionInput, buildPostV3, EMPTY_POST, historyOf, outcomeReason, v3Actions } from '../src/v3/model';
+import { snapshotJob, actionInput, buildPostV3, EMPTY_POST, historyOf, outcomeReason, v3Actions } from '../src/v3/model';
 import type { ActionV3, MADBountyClientV3, PlanV3, V3BountyReplay, V3Replay } from '@mad-bounty/sdk';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -198,13 +198,19 @@ test('v3 preview lifecycle on Anvil 8681 through the pinned config and SDK', { s
   });
 
   await t.test('VerifiedRule: trimming is not applied — whitespace must match exactly', async () => {
-    const ruleBodyWithSpace = '  spaced  ';
+    const ruleBodyWithSpace = '  spaced ☃\n';
     const ruleBodyTrimmed = 'spaced';
     const id = await post('VerifiedRule', ruleBodyWithSpace);
-    await act(worker, { action: 'claim', id, termsHash: (await replay(id)).termsHash, candidateBody: stringToHex(ruleBodyWithSpace) });
-    const b = await replay(id);
-    // Submit with the exact whitespace succeeds
-    await act(worker, { action: 'submit', id, round: b.round, delivery: { body: stringToHex(ruleBodyWithSpace) } });
+    const open = snapshotJob(await client.getJob(id));
+    const claim = v3Actions(open, worker, await now()).find(a => a.id === 'claim')!;
+    assert.throws(() => actionInput(claim, open, { body: ruleBodyWithSpace.trim() }));
+    await act(worker, actionInput(claim, open, { body: ruleBodyWithSpace }));
+    const b = snapshotJob(await client.getJob(id));
+    const submit = v3Actions(b, worker, await now()).find(a => a.id === 'submit')!;
+    assert.throws(() => actionInput(submit, b, { body: ruleBodyWithSpace.trim() }));
+    const exact = actionInput(submit, b, { body: ruleBodyWithSpace });
+    assert.deepEqual(exact, { action: 'submit', id, round: b.round, delivery: { body: stringToHex(ruleBodyWithSpace) } });
+    await act(worker, exact);
     const accepted = await replay(id);
     assert.equal(accepted.outcome, 'AcceptedRule');
 

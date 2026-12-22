@@ -1,7 +1,4 @@
-// PURE: the only way the v3 preview learns about a deployment.
-// A pinned local Anvil config lives in this module (or in localStorage after an explicit opt-in on
-// localhost). It is never read from the URL, the hash route, a query string, an env var or a network
-// response. Public hosts never see an interactive preview at all.
+// Base is fixed in source (deployments/base-v3.json). Only loopback can opt into Anvil.
 import { isAddress, getAddress, type Address, type Hex } from 'viem';
 
 export const V3_LOCAL_CHAIN_ID = 31337 as const;
@@ -111,3 +108,12 @@ export function savePinnedConfig(env: LocalEnv, raw: unknown, acknowledged: bool
 export function clearPinnedConfig(storage: ConfigStorage): void {
   try { storage.removeItem(V3_LOCAL_STORAGE_KEY); } catch { /* private mode */ }
 }
+
+export const V3_BASE_PIN = Object.freeze({
+  chainId: 8453,
+  rpcUrl: 'https://mainnet.base.org',
+  core: '0x94359D64f92C503C418DFC615193596d144d27dD',
+  token: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+  runtimeCodeHash: '0xae96dd76b39ab7879eb26d432e42d591cd7f41586a1e0d9963aed16012361b72',
+} as const);
+export type V3Pin = typeof V3_BASE_PIN | PinnedAnvilV3;

@@ -15,6 +15,7 @@ const SITE_LINKS = [
 
 const TABS: { name: Route['name']; href: string; label: string; short: string; icon: (p: { size?: number }) => preact.JSX.Element }[] = [
   { name: 'browse', href: '#/', label: 'Bounties', short: 'Bounties', icon: Icon.Search },
+  { name: 'v3', href: '#/v3', label: 'V3', short: 'V3', icon: Icon.Shield },
   { name: 'post', href: '#/post', label: 'Post a bounty', short: 'Post', icon: Icon.Plus },
   { name: 'me', href: '#/me', label: 'My bounties', short: 'Mine', icon: Icon.User },
   { name: 'help', href: '#/help', label: 'Help', short: 'Help', icon: Icon.Info },
@@ -22,7 +23,8 @@ const TABS: { name: Route['name']; href: string; label: string; short: string; i
 
 export function AppShell({ route, children }: { route: Route; children: ComponentChildren }) {
   const chain = useChain();
-  const active = route.name === 'bounty' ? 'browse' : route.name;
+  const v3 = route.name === 'v3' || route.name === 'v3bounty';
+  const active = v3 ? 'v3' : route.name === 'bounty' ? 'browse' : route.name;
   return (
     <>
       <a class="skip" href="#main">Skip to content</a>
@@ -32,7 +34,7 @@ export function AppShell({ route, children }: { route: Route; children: Componen
           <nav class="links" aria-label="Site">
             {SITE_LINKS.map(([h, t]) => <a href={h}>{t}</a>)}
           </nav>
-          <div class="nav-right"><span class="chain-m"><ChainToggle /></span><WalletButton /></div>
+          {!v3 && <div class="nav-right"><span class="chain-m"><ChainToggle /></span><WalletButton /></div>}
         </div>
         <div class="appbar">
           <div class="wrap appbar-in">
@@ -41,12 +43,11 @@ export function AppShell({ route, children }: { route: Route; children: Componen
                 <a href={t.href} class={`tab${active === t.name ? ' on' : ''}`} aria-current={active === t.name ? 'page' : undefined}>{t.label}</a>
               ))}
             </nav>
-            <span class="appbar-label">Network</span>
-            <ChainToggle />
+            {!v3 && <><span class="appbar-label">Network</span><ChainToggle /></>}
           </div>
         </div>
       </header>
-      {chain === 84532 && (
+      {!v3 && chain === 84532 && (
         <div class="testnet-banner" role="status">
           <div class="wrap">
             <Icon.Alert size={16} />
@@ -55,7 +56,7 @@ export function AppShell({ route, children }: { route: Route; children: Componen
         </div>
       )}
       <main id="main" tabIndex={-1}>{children}</main>
-      <Footer chain={chain} />
+      {!v3 && <Footer chain={chain} />}
       <nav class="tabbar" aria-label="App (mobile)">
         {TABS.map((t) => (
           <a href={t.href} class={active === t.name ? 'on' : ''} aria-current={active === t.name ? 'page' : undefined}>
@@ -64,7 +65,7 @@ export function AppShell({ route, children }: { route: Route; children: Componen
         ))}
       </nav>
       <ToastStack />
-      <WalletPicker />
+      {!v3 && <WalletPicker />}
     </>
   );
 }

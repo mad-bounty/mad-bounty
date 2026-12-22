@@ -235,6 +235,7 @@ test('actionInput maps UI actions to SDK actions with exact round and evidence h
   assert.throws(() => actionInput({ id: 'claim', label: '', why: '', enabled: true, role: 'worker' }, ruleJob, { body: 'raw bytes' }), /does not match/);
   const exact = actionInput({ id: 'claim', label: '', why: '', enabled: true, role: 'worker' }, ruleJob, { body: '  raw bytes  ' });
   assert.equal(exact.action === 'claim' && exact.candidateBody, stringToHex('  raw bytes  '));
-  const submitted = actionInput({ id: 'submit', label: '', why: '', enabled: true, role: 'worker', round: 2 }, j, { body: '  raw bytes  ' });
+  assert.throws(() => actionInput({ id: 'submit', label: '', why: '', enabled: true, role: 'worker' }, ruleJob, { body: 'raw bytes' }), /does not match/);
+  const submitted = actionInput({ id: 'submit', label: '', why: '', enabled: true, role: 'worker', round: 2 }, ruleJob, { body: '  raw bytes  ' });
   assert.equal(submitted.action === 'submit' && submitted.delivery.body, stringToHex('  raw bytes  '));
 });

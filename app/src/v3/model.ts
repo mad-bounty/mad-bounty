@@ -4,6 +4,7 @@ import { keccak256, stringToHex, isAddress, getAddress, type Address, type Hex }
 import type {
   ActionV3, PostV3, V3BountyReplay, V3ModeName, V3OutcomeName, V3Phase,
 } from '@mad-bounty/sdk';
+import { V3_MODE_NAMES, V3_STATE_NAMES, V3_OUTCOME_NAMES, V3_ZERO_ADDRESS, type JobV3 } from '@mad-bounty/sdk';
 import { validateRuleCandidate } from './ruleConfirmation';
 import { usdcShort, shortAddr } from '../model/format';
 
@@ -44,6 +45,19 @@ export interface V3Action {
   round?: number;
   evidenceHash?: Hex;
   beneficiary?: Address;
+}
+
+/** Direct read for public detail. Event-only fields are deliberately absent. */
+export function snapshotJob(job: JobV3) {
+  const mode = V3_MODE_NAMES[job.mode], phase = V3_STATE_NAMES[job.state], outcome = V3_OUTCOME_NAMES[job.outcome];
+  if (!mode || !phase || phase === 'None' || !outcome) throw new Error('Unknown v3 state.');
+  return {
+    ...job, mode, outcome: outcome === 'None' ? null : outcome,
+    judge: job.judge === V3_ZERO_ADDRESS ? null : job.judge,
+    worker: job.worker === V3_ZERO_ADDRESS ? null : job.worker,
+    phase: phase as V3Phase,
+    fee: job.reward / 20n, outstandingByBeneficiary: {},
+  };
 }
 
 export type V3JobLike = Pick<V3BountyReplay,
@@ -325,6 +339,8 @@ export function buildPostV3(d: PostDraft, now: number, me?: Address | null): Pos
       errors.push('Rule body must be 1 to 2048 UTF-8 bytes. No trimming is applied — the exact text you enter becomes the commitment.');
     } else {
       ruleCommitment = keccak256(stringToHex(body));
+      const checked = validateRuleCandidate(body, ruleCommitment);
+      if (!checked.valid) errors.push(checked.error!);
     }
   }
   if (errors.length) return { ok: false, errors };
@@ -369,7 +385,12 @@ export function actionInput(a: V3Action, job: Pick<V3BountyReplay, 'id' | 'round
       if (!checked.valid) throw new Error(checked.error);
       return { action: 'claim', id, termsHash: job.termsHash, candidateBody: checked.candidateBody! };
     }
-    case 'submit': return { action: 'submit', id, round: a.round ?? job.round, delivery: { body: stringToHex(input.body ?? '') as Hex } };
+    case 'submit':
+      if (job.mode === 'VerifiedRule') {
+        const checked = validateRuleCandidate(input.body ?? '', job.ruleCommitment);
+        if (!checked.valid) throw new Error(checked.error);
+      }
+      return { action: 'submit', id, round: a.round ?? job.round, delivery: { body: stringToHex(input.body ?? '') as Hex } };
     case 'expireWork': return { action: 'expireWork', id, round: a.round ?? job.round };
     case 'reviewAccept': return { action: 'review', id, round: a.round ?? job.round, evidenceHash: a.evidenceHash ?? job.evidenceHash, accepted: input.accepted ?? true, feedback: fb() };
     case 'reviewReject': return { action: 'review', id, round: a.round ?? job.round, evidenceHash: a.evidenceHash ?? job.evidenceHash, accepted: input.accepted ?? false, feedback: fb() };

@@ -1,4 +1,4 @@
-// PURE: the v3 preview may only learn about a deployment from a pinned local Anvil config.
+// Base pins and the separate local Anvil opt-in.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,8 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
   clearPinnedConfig, isLocalPreviewHost, loadPinnedConfig, savePinnedConfig, validatePinnedAnvilV3,
-  V3_ANVIL_PIN, V3_LOCAL_STORAGE_KEY, type ConfigStorage,
+  V3_BASE_PIN, V3_ANVIL_PIN, V3_LOCAL_STORAGE_KEY, type ConfigStorage,
 } from '../src/v3/pinned';
+
+import { v3PublicClient, sendLocalV3Plan } from '../src/chain/v3';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -88,4 +90,17 @@ test('the pinned config module never reads a URL, query or hash', () => {
   for (const banned of ['location.search', 'location.hash', 'URLSearchParams', 'location.href', 'document.URL']) {
     assert.equal(src.includes(banned), false, `pinned.ts must not reference ${banned}`);
   }
+});
+
+
+test('Base reads use the recorded mainnet deployment and cannot pass local send validation', async () => {
+  const d = JSON.parse(readFileSync(new URL('../../deployments/base-v3.json', import.meta.url), 'utf8'));
+  assert.deepEqual(V3_BASE_PIN, { chainId: 8453, core: d.core, token: d.token, runtimeCodeHash: d.runtimeCodeHash, rpcUrl: d.rpc });
+  assert.equal(v3PublicClient(V3_BASE_PIN).chain?.id, 8453);
+  assert.equal(validatePinnedAnvilV3(V3_BASE_PIN).ok, false);
+  let touched = false;
+  await assert.rejects(sendLocalV3Plan(V3_BASE_PIN as never, {
+    request: async () => { touched = true; },
+  }, null as never, null as never), /Only local Anvil/);
+  assert.equal(touched, false);
 });

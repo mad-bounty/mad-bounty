@@ -56,6 +56,10 @@ export function validateRuleCandidate(
     };
   }
 
+  // Match SDK delivery() restrictions before funding or staking, not just at submit.
+  if (byteLength === 32 || /^(?:0x)?[a-f\d]{32,}$/i.test(candidateBody.trim())) {
+    return { valid: false, error: 'The SDK cannot submit 32-byte bodies or naked hashes.', byteLength };
+  }
   // NO trimming: the exact string is hashed
   const candidateHex = stringToHex(candidateBody);
   const candidateHash = keccak256(candidateHex);

@@ -1,22 +1,21 @@
-// v3 local preview plumbing: an SDK client pinned to the local Anvil config, plus an injected-wallet
-// sender for chain 31337. Reads never touch Base mainnet or Base Sepolia.
+// Pinned reads on Base or Anvil. Only local Anvil may use an injected wallet.
 import { createPublicClient, http, custom, isAddressEqual, type Address, type Hex, type PublicClient } from 'viem';
-import { foundry } from 'viem/chains';
+import { base, foundry } from 'viem/chains';
 import { createClientV3, type ActionV3, type MADBountyClientV3, type PlanV3 } from '@mad-bounty/sdk';
-import { validatePinnedAnvilV3, V3_LOCAL_CHAIN_ID, V3_LOCAL_RPC, type PinnedAnvilV3 } from '../v3/pinned';
+import { validatePinnedAnvilV3, V3_LOCAL_CHAIN_ID, V3_LOCAL_RPC, type PinnedAnvilV3, type V3Pin, isLocalPreviewHost } from '../v3/pinned';
 
 export interface Eip1193 {
   request(args: { method: string; params?: unknown[] }): Promise<unknown>;
 }
 
-export function v3PublicClient(cfg: PinnedAnvilV3): PublicClient {
-  return createPublicClient({ chain: foundry, transport: http(cfg.rpcUrl, { retryCount: 0, timeout: 8_000 }), pollingInterval: 400 }) as PublicClient;
+export function v3PublicClient(cfg: V3Pin): PublicClient {
+  return createPublicClient({ chain: cfg.chainId === 8453 ? base : foundry, transport: http(cfg.rpcUrl, { retryCount: 0, timeout: 8_000 }), pollingInterval: 400 }) as PublicClient;
 }
 
 const clients = new Map<string, { key: string; client: MADBountyClientV3 }>();
 
-/** SDK client for the pinned local deployment. The SDK re-checks chain id, runtime hash and token on every read. */
-export function getV3Client(cfg: PinnedAnvilV3): MADBountyClientV3 {
+/** SDK client for the pinned deployment. The SDK re-checks chain id, runtime hash and token on every read. */
+export function getV3Client(cfg: V3Pin): MADBountyClientV3 {
   const key = `${cfg.core}:${cfg.token}:${cfg.runtimeCodeHash}`;
   const hit = clients.get(cfg.rpcUrl);
   if (hit && hit.key === key) return hit.client;
@@ -37,7 +36,7 @@ export async function waitV3Receipt(cfg: PinnedAnvilV3, hash: Hex) {
 }
 
 export function injectedLocalProvider(): Eip1193 | undefined {
-  if (typeof window === 'undefined') return undefined;
+  if (typeof window === 'undefined' || !isLocalPreviewHost(window.location.hostname)) return undefined;
   const eth = (window as unknown as { ethereum?: Eip1193 }).ethereum;
   return eth && typeof eth.request === 'function' ? eth : undefined;
 }
@@ -80,6 +79,7 @@ function matches(a: PlanV3, b: PlanV3) {
 
 export async function sendLocalV3Plan(cfg: PinnedAnvilV3, provider: Eip1193, plan: PlanV3,
   review: { input: ActionV3; account: Address; current: () => boolean }, onStep?: (label: string, hash: Hex) => void) {
+  if (typeof window !== 'undefined' && !isLocalPreviewHost(window.location.hostname)) throw new Error('Local host required.');
   const checked = validatePinnedAnvilV3(cfg);
   if (!checked.ok) throw new Error(checked.error);
   const pin = checked.config;
