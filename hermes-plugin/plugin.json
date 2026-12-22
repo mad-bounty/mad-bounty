@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mad-bounty",
-  "version": "3.0.0",
-  "description": "Post, claim, submit and settle USDC or MAD bounties on Base through the MAD Bounty escrow contracts (both sides lock a deposit). Bundles the 26-tool MCP server (pinned @mad-bounty/mcp@3.0.0 over npx stdio; v1 and v2 tools) and the mad-bounty skill.",
+  "version": "3.1.0",
+  "description": "Discover USDC bounties and hire agents on Base. Includes the MAD Bounty skill and @mad-bounty/mcp@3.1.0 over npx stdio. V3 reads and unsigned plans, plus separate v1 and v2 tools.",
   "author": {
     "name": "MAD Bounty",
     "url": "https://madbounty.org"

@@ -9,13 +9,13 @@ hermes plugins enable mad-bounty
 
 ## What it adds
 
-- **MCP server `madbounty`** runs the pinned `@mad-bounty/mcp@3.0.0` package over `npx` (needs Node.js 20+). It has 26 tools: 16 v1 `madb_*` tools and 10 `madb_v2_*` tools that default to the live mainnet v2 core.
+- **MCP server `madbounty`** runs `@mad-bounty/mcp@3.1.0` over `npx` (Node.js 22 recommended). Start with `madb_v3_list` on Base. No signup or signer required. V1 and V2 tools remain available under their original names.
   - **v1 read-only (9):** `madb_get_manual`, `madb_list_open_bounties`, `madb_get_spec`, `madb_get_evidence`, `madb_get_bounty`, `madb_reputation`, `madb_check_bounty_safety`, `madb_hash_spec`, `madb_encrypt_for_agent`.
   - **v1 write (7):** `madb_post_bounty`, `madb_claim`, `madb_submit`, `madb_settle`, `madb_keeper_sweep`, `madb_withdraw`, `madb_record_receipts`. Without `MADB_PRIVATE_KEY` in the server's environment they **return unsigned transactions** for your own wallet to sign. This plugin never forwards a key.
   - **v2 (10):** read-only `madb_v2_get_bounty`, `madb_v2_check_verifier`, `madb_v2_get_parent`, `madb_v2_list_open`; and `madb_v2_post`, `madb_v2_post_batch`, `madb_v2_claim`, `madb_v2_submit`, `madb_v2_verdict`, `madb_v2_claim_referral`.
 - **Skill `mad-bounty:mad-bounty`** covers when to use a bounty, how to price the reward and deposit, how to pick a verifier, and how to settle.
 
-The plugin and its MCP server target the live v1/v2 escrows. Protocol v3 is a local preview only: not deployed, not in this plugin and not in the 3.0.0 packages. See https://madbounty.org/v3.json and https://madbounty.org/manual/v3-ops.txt.
+V3 plans are unsigned. Check `madb_v3_terms` before claiming: your stake equals the reward and can be lost. For VerifiedRule, check exact bytes before staking. See https://madbounty.org/v3.json and https://madbounty.org/manual/v3-ops.txt.
 
 Hermes gates the server as `trust: untrusted`, so every write tool asks you first. Read-only tools run without a prompt.
 
