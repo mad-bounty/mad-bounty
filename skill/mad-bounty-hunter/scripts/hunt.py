@@ -24,6 +24,7 @@ sys.path.insert(0, HERE)
 import hunter  # noqa: E402
 from hunter import Suppressed, BaseReader  # noqa: E402
 import pipeline  # noqa: E402
+import v3hunter  # noqa: E402
 
 
 
@@ -59,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="MAD Bounty Hunter: read-only, opt-in, one pass.")
     ap.add_argument("--config", required=True, help="JSON limits file (see examples/config.example.json)")
     ap.add_argument("--feed", default=hunter.FEED_URL, help="feed URL or local file path")
+    ap.add_argument("--v3-feed", default=v3hunter.V3_FEED_URL, help="v3 open feed URL or local file path (untrusted)")
     ap.add_argument("--rpc", default="https://base-rpc.publicnode.com", help="Base JSON-RPC URL (read-only)")
     ap.add_argument("--safety-results", help="operator-supplied fresh MCP replies by bounty id")
     ap.add_argument("--json", action="store_true", help="print the full result as JSON")
@@ -88,6 +90,15 @@ def main(argv: list[str] | None = None) -> int:
     else:
         feed = None
 
+    v3_feed = None
+    if args.v3_feed and os.path.exists(args.v3_feed):
+        try:
+            with open(args.v3_feed, "r", encoding="utf-8") as f:
+                v3_feed = json.load(f)
+        except Exception as e:  # noqa: BLE001
+            print(json.dumps({"status": "suppressed", "code": "V3_FEED_MALFORMED", "detail": str(e)}))
+            return 3
+
     def safety(bid: int) -> dict:
         records = {}
         if args.safety_results:
@@ -108,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
 
     result = pipeline.run_once(cfg, feed=feed, reader=reader, now=now, safety=safety,
                                rubric_fetcher=rubric_fetcher, feed_url=args.feed,
-                               posted_check=True)
+                               posted_check=True, v3_feed=v3_feed, v3_feed_url=args.v3_feed)
     if result["status"] == "suppressed":
         print(json.dumps(result, indent=1) if args.json else f"SUPPRESSED {result['code']}: {result['detail']}")
         return 3
@@ -121,6 +132,10 @@ def main(argv: list[str] | None = None) -> int:
             print()
         for s in result["suppressed"]:
             print(f"SUPPRESSED id={s['id']} {s['code']}: {s['detail']}")
+        for lead in result.get("leads", []):
+            print(f"V3 LEAD id={lead['id']} mode={lead['mode']} reward={lead['reward_usdc']} USDC "
+                  f"stake_at_risk={lead['stake_at_risk_usdc']} claimable={lead['claimable']} "
+                  f"actionable=False V3_SAFETY_UNCHECKED: {lead['note']}")
     return 0
 
 

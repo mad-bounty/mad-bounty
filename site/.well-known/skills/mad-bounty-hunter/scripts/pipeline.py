@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 import hunter
+import v3hunter
 from hunter import Suppressed, BaseReader
 
 # --------------------------------------------------------------------------- config
@@ -280,34 +281,77 @@ def dedupe_key(entry: dict) -> str:
 def run_once(cfg: HunterConfig, feed: dict | None = None, reader: BaseReader | None = None, *,
              now: int | None = None, safety: Callable[[int], dict] | None = None,
              rubric_fetcher: Callable | None = None, feed_url: str = hunter.FEED_URL,
-             posted_check: bool = True) -> dict:
-    """One pass over the feed. Returns {status, ...}. No state is kept between runs."""
+             posted_check: bool = True, v3_feed: dict | None = None,
+             v3_feed_url: str = v3hunter.V3_FEED_URL, v3_reader=None,
+             v3_enabled: bool = True) -> dict:
+    """One pass over the legacy feed AND the untrusted v3 discovery feed.
+
+    V3 discovery runs even when the legacy feed is empty or refused. V3 results are
+    leads only (never drafts): discovery is untrusted and preflight is independent.
+    No state is kept between runs.
+    """
     now = int(now if now is not None else time.time())
     cfg.validate()
     reader = reader or BaseReader()
+    legacy: dict | None = None
     try:
         if feed is None:
             feed, summary = hunter.fetch_feed(feed_url, now=now, timeout=20.0, max_age=cfg.max_feed_age_seconds)
         else:
             summary = hunter.validate_feed(feed, now, max_age=cfg.max_feed_age_seconds)
     except Suppressed as e:
-        return {"status": "suppressed", "code": e.code, "detail": e.detail, "generated_at": None, "checked_at": now}
-    if safety is None:
-        return {"status": "suppressed", "code": "SAFETY_UNCHECKED", "detail": "no madb_check_bounty_safety result supplied", "generated_at": summary["generated_at"]}
-    seen: set[str] = set()
-    drafts: list[dict] = []
-    suppressed: list[dict] = []
-    for entry in feed["bounties"]:
-        k = dedupe_key(entry)
-        if k in seen:
-            suppressed.append(_suppressed("DUPLICATE", f"duplicate {k}", entry.get("id")))
-            continue
-        seen.add(k)
-        r = evaluate_entry(entry, cfg, reader, now=now, safety=safety, rubric_fetcher=rubric_fetcher, posted_check=posted_check)
-        (drafts if r["status"] == "draft" else suppressed).append(r)
-    return {"status": "ok", "generated_at": summary["generated_at"], "generated_at_iso": hunter.iso_utc(summary["generated_at"]),
-            "age_seconds": summary["age_seconds"], "block": summary["block"], "feed_count": summary["count"],
-            "checked_at": now, "drafts": drafts, "suppressed": suppressed}
+        legacy = {"status": "suppressed", "code": e.code, "detail": e.detail}
+    if legacy is None and safety is None:
+        legacy = {"status": "suppressed", "code": "SAFETY_UNCHECKED",
+                  "detail": "no madb_check_bounty_safety result supplied"}
+    if legacy is None:
+        seen: set[str] = set()
+        drafts: list[dict] = []
+        suppressed: list[dict] = []
+        for entry in feed["bounties"]:
+            k = dedupe_key(entry)
+            if k in seen:
+                suppressed.append(_suppressed("DUPLICATE", f"duplicate {k}", entry.get("id")))
+                continue
+            seen.add(k)
+            r = evaluate_entry(entry, cfg, reader, now=now, safety=safety, rubric_fetcher=rubric_fetcher, posted_check=posted_check)
+            (drafts if r["status"] == "draft" else suppressed).append(r)
+        legacy = {"status": "ok", "generated_at": summary["generated_at"], "generated_at_iso": hunter.iso_utc(summary["generated_at"]),
+                  "age_seconds": summary["age_seconds"], "block": summary["block"], "feed_count": summary["count"],
+                  "checked_at": now, "drafts": drafts, "suppressed": suppressed}
+
+    v3res: dict
+    if not v3_enabled:
+        v3res = {"status": "disabled", "leads": [], "suppressed": []}
+    else:
+        try:
+            if v3_feed is None:
+                v3_feed, _ = v3hunter.fetch_feed(v3_feed_url, now=now, max_age=cfg.max_feed_age_seconds)
+            vr = v3_reader or v3hunter.V3Reader(getattr(reader, "rpc_url", "https://base-rpc.publicnode.com"))
+            v3res = v3hunter.run_v3(v3_feed, cfg, vr, now)
+        except Suppressed as e:
+            v3res = {"status": "suppressed", "code": e.code, "detail": e.detail,
+                     "checked_at": now, "leads": [], "suppressed": []}
+
+    assert legacy is not None
+    out = {"status": "ok", "checked_at": now, "drafts": [], "leads": list(v3res.get("leads") or []),
+           "suppressed": list(v3res.get("suppressed") or []), "legacy": legacy, "v3": v3res}
+    if legacy["status"] == "ok":
+        out.update(generated_at=legacy["generated_at"], generated_at_iso=legacy["generated_at_iso"],
+                   age_seconds=legacy["age_seconds"], block=legacy["block"], feed_count=legacy["feed_count"])
+        out["drafts"] = legacy["drafts"]
+        out["suppressed"] = list(legacy["suppressed"]) + out["suppressed"]
+    else:
+        v3_has_work = v3res.get("status") == "ok" and (v3res.get("leads") or v3res.get("feed_count", 0) > 0)
+        if not v3_has_work:
+            detail = legacy["detail"]
+            if v3res.get("status") == "suppressed":
+                detail = f"{detail}; v3 {v3res.get('code')}: {v3res.get('detail')}"
+            return {"status": "suppressed", "code": legacy["code"], "detail": detail,
+                    "generated_at": None, "checked_at": now, "legacy": legacy, "v3": v3res}
+        out.update(generated_at=v3res["generated_at"], generated_at_iso=v3res["generated_at_iso"],
+                   age_seconds=v3res["age_seconds"], block=v3res["block"], feed_count=v3res["feed_count"])
+    return out
 
 
 # --------------------------------------------------------------------------- draft alert

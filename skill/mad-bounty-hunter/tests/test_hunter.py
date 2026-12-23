@@ -54,10 +54,17 @@ def entry43() -> dict:
     return load_feed("open_id43.json")["bounties"][0]
 
 
+def v3_empty(ts: int = FEED_TS) -> dict:
+    return {"chainId": 8453, "core": "0x94359D64f92C503C418DFC615193596d144d27dD",
+            "generatedAt": __import__("datetime").datetime.utcfromtimestamp(ts).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "block": 73710129, "blockHash": "0x" + "ab" * 32, "bounties": []}
+
+
 def run(feed=None, reader=None, config=None, **kw):
     return pipeline.run_once(config or cfg(), feed=feed if feed is not None else load_feed("open_id43.json"),
                              reader=reader or FakeReader(), now=kw.pop("now", FEED_TS), safety=kw.pop("safety", safety_ok),
-                             rubric_fetcher=kw.pop("rubric_fetcher", FakeRubric()), **kw)
+                             rubric_fetcher=kw.pop("rubric_fetcher", FakeRubric()),
+                             v3_feed=kw.pop("v3_feed", v3_empty()), **kw)
 
 
 class FeedValidation(unittest.TestCase):
@@ -66,7 +73,8 @@ class FeedValidation(unittest.TestCase):
         with self.assertRaises(hunter.Suppressed) as cm:
             hunter.validate_feed(feed, now=1797590340)
         self.assertEqual(cm.exception.code, "FEED_EMPTY")
-        r = pipeline.run_once(cfg(), feed=feed, reader=FakeReader(), now=1797590340, safety=safety_ok)
+        r = pipeline.run_once(cfg(), feed=feed, reader=FakeReader(), now=1797590340, safety=safety_ok,
+                              v3_feed=v3_empty(1797590340))
         self.assertEqual(r["status"], "suppressed")
         self.assertEqual(r["code"], "FEED_EMPTY")
         self.assertNotIn("drafts", r)

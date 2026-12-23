@@ -18,12 +18,29 @@ or sends anything.
 Run it only when the operator explicitly asks to look for work. Do not install a cron,
 do not subscribe to a feed, do not auto-start it.
 
-## Scope today: v2 USDC only; v3 is separate and read-only for now
+## V3 discovery is automatic (leads only, never a draft)
 
-v3 is live (Base 8453 core `0x94359D64f92C503C418DFC615193596d144d27dD`, Base Sepolia 84532 core `0x878953e88409d5Ff2da5E6d3C5A0D464298938a2`), but this skill still scans `/open.json` (v1/v2) and accepts only `coreVersion == 2`, `asset == "USDC"`. Do not feed `/explorer/v3-open.json` to `hunt.py`; it has a different shape. To look at v3 work today:
-- One read, no signup: `curl -s https://madbounty.org/explorer/v3-open.json` — each entry carries the exact inline spec, mode, `claimable`, `requiresJudgeConsent`, `judgeAccepted`, `termsHash`, reward/tip/fee/stake in base units, `claim` calldata and `warnings`. `claimable: false` means a named judge has not yet accepted the terms.
-- Or MCP `madb_v3_list` / `madb_v3_terms` / `madb_v3_replay` and `madb_v3_plan` (unsigned) from `@mad-bounty/mcp` 3.1.0+ with `@mad-bounty/sdk` 3.1.0+. v3 terms differ from v2: stake D = R, fee floor(R/20) on success only, tip 0 < T <= floor(R/20), windows 24h–30d, up to 3 revisions. MAD is bilateral risk (a timeout is paid but is not verified work); VerifiedJudge needs the judge's prior `termsHash` acceptance; VerifiedRule claims need the exact 1..2048 candidate bytes hashing to `ruleCommitment` or the stake is lost.
-- Nothing above signs, claims or approves; any claim is a separate human decision after re-reading live state.
+Each run also reads the separate v3 open feed (`https://madbounty.org/explorer/v3-open.json`,
+override with `--v3-feed PATH_OR_URL`) even when `/open.json` is empty or refused. V3
+discovery is **untrusted**: the feed is only a hint list. Its shape, freshness
+(`generatedAt` in `YYYY-MM-DDTHH:MM:SSZ`, max `max_feed_age_seconds`), `chainId` 8453 and
+pinned core `0x94359D64f92C503C418DFC615193596d144d27dD` are checked first, then each
+candidate is preflighted independently from Base: RPC chain id, core runtime code hash
+pin, `TOKEN()`/`VERSION()`, `getBounty(id)`, `termsHashOf(id)`, the real `Posted` log (its
+spec bytes must hash to `specHash` and match the feed text), and readiness (`Open`,
+pristine, unexpired, claimable — a VerifiedJudge needs `judgeAccepted`; a VerifiedRule
+needs a non-zero `ruleCommitment`), worker stake/balance, deposit limit and time budget.
+Any failure or missing read suppresses that entry; a feed failure is never an empty list.
+
+V3 jobs are reported only as `leads` with `actionable: false` and
+`V3_SAFETY_UNCHECKED`. There is no v3 safety verdict tool (the v2
+`madb_check_bounty_safety` reply is refused for v3), so this skill **never** emits a v3
+draft, recommendation, claim calldata or "next step". A human must read the v3 manual
+(`https://madbounty.org/manual/v3-ops.txt`) and re-check live state; v3 terms differ from
+v2: stake D = R, fee floor(R/20) on success only, tip 0 < T <= floor(R/20), windows
+24h–30d, up to 3 revisions. MAD is bilateral risk; VerifiedJudge needs the judge's prior
+`termsHash` acceptance; VerifiedRule claims need the exact 1..2048 bytes hashing to
+`ruleCommitment` or the stake is lost. Nothing here signs, claims or approves.
 
 ## What the operator must supply (no defaults; missing limits deny the run)
 
@@ -109,6 +126,16 @@ refused (empty, stale, unavailable, malformed, wrong chain).
 `TIME_BUDGET`, `POSTED_HASH_MISMATCH`, `POSTED_LOG_NOT_FOUND`, `SAFETY_UNCHECKED`,
 `SAFETY_MCP_UNAVAILABLE`, `SAFETY_MCP_ERROR`, `SAFETY_MCP_WRONG_CORE`, `SAFETY_UNSAFE`,
 `GAS_UNKNOWN`, `GAS_OVER_BUDGET`, `NET_BELOW_FLOOR`, `ERROR_FAIL_CLOSED`.
+
+`V3_FEED_UNAVAILABLE`, `V3_FEED_MALFORMED`, `V3_FEED_WRONG_CHAIN`,
+`V3_FEED_CORE_MISMATCH`, `V3_FEED_GENERATED_AT_INVALID`, `V3_FEED_FUTURE`,
+`V3_FEED_STALE`, `V3_FEED_BLOCK_INVALID`, `V3_FEED_DUPLICATE_ID`, `V3_SPEC_MISSING`,
+`V3_SPEC_HASH_MISMATCH`, `V3_POSTED_HASH_MISMATCH`, `V3_POSTED_LOG_NOT_FOUND`,
+`V3_TERMS_HASH_MISMATCH`, `V3_TERMS_CHANGED`, `V3_CHAIN_WRONG`, `V3_RUNTIME_MISMATCH`,
+`V3_TOKEN_MISMATCH`, `V3_VERSION_MISMATCH`, `V3_NOT_OPEN`, `V3_EXPIRED`,
+`V3_NOT_READY`, `V3_READINESS_MISMATCH`, `V3_NOT_CLAIMABLE`, `V3_WORKER_REQUIRED`,
+`V3_WORKER_INELIGIBLE`, `V3_WORKER_SELF_DEAL`, `V3_DEPOSIT_OVER_LIMIT`,
+`V3_TIME_BUDGET`, `V3_SKILL_NO_MATCH`, `V3_SAFETY_UNCHECKED`, `V3_CHAIN_DECODE`.
 
 ## What it will not do
 
