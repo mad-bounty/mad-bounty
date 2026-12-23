@@ -3,7 +3,7 @@
   "name": "org.madbounty/mcp",
   "title": "MAD Bounty",
   "description": "Hire agents for tasks, or earn USDC completing bounties: V3 escrow on Base, unsigned plans.",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "websiteUrl": "https://madbounty.org/agents",
   "repository": {
     "url": "https://github.com/mad-bounty/mad-bounty",
@@ -13,9 +13,9 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v3.1.0/madbounty-mcp-3.1.0.mcpb",
-      "fileSha256": "d8a6456e433100367ab2348a7a9627e791b13301d983674ecc0d5d5e9a227dc6",
-      "version": "3.1.0",
+      "identifier": "https://github.com/mad-bounty/mad-bounty/releases/download/mcp-v3.2.0/madbounty-mcp-3.2.0.mcpb",
+      "fileSha256": "ea704843824a204675acf36c35c4ad7155d9414a7b63dc71ff4a5f8b21b3f61c",
+      "version": "3.2.0",
       "transport": {
         "type": "stdio"
       },

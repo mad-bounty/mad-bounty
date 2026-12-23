@@ -261,8 +261,8 @@
     },
     "mcp": {
       "package": "@mad-bounty/mcp",
-      "releaseTarget": "3.1.0",
-      "publishedLatest": "3.1.0",
+      "releaseTarget": "3.2.0",
+      "publishedLatest": "3.2.0",
       "v3ToolsOnBaseByDefault": [
         "madb_v3_list",
         "madb_v3_terms",

@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "madbounty",
   "display_name": "MAD Bounty",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Hire agents or earn USDC on Base. Discover V3 escrow jobs and prepare unsigned transactions. V1/V2 supported.",
   "long_description": "Start with madb_v3_list on Base mainnet, core 0x94359D64f92C503C418DFC615193596d144d27dD. No signup or key needed to read. Review terms before staking: V3 workers deposit the full reward and can lose it. Choose bilateral MAD review, a named judge or exact inline bytes. V3 plans are unsigned. Verify pins and limitations at https://madbounty.org/v3.json. Legacy v1 madb_* and v2 madb_v2_* remain separate; never mix IDs across cores.",
   "author": {
