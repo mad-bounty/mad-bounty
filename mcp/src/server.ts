@@ -5,6 +5,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { getAddress, isAddress, type Address, type Hex } from 'viem';
 import { registerV2Tools } from './v2Tools.js';
+import { discoverV3Open } from './v3Tools.js';
 import {
   EIP712_TYPES, encryptForAgent, hashEvidence, formatUsdc, hashSpec, hashSpecExact,
   minDepositFor, defaultDepositFor, parseUsdc, specTextOf, checkBountyForWorkerV2,
@@ -81,7 +82,7 @@ function unsigned(txs: UnsignedTx[], extra: Record<string, unknown> = {}) {
   return { mode: 'unsigned', note: UNSIGNED_NOTE, transactions: txs, ...extra };
 }
 
-export function createServer(cfg: ServerConfig) {
+export function createServer(cfg: ServerConfig, env: NodeJS.ProcessEnv = process.env) {
   const rt: Runtime = makeRuntime(cfg);
   const server = new McpServer({ name: 'madbounty', version: VERSION });
   const bid = (v: string | number) => BigInt(v);
@@ -124,7 +125,11 @@ export function createServer(cfg: ServerConfig) {
       'verified against its on-chain specHash (per bounty: specStatus "verified" with specText; "absent" when the poster did not ' +
       'publish in calldata — get the spec from the agent and check it with madb_hash_spec — or "mismatch"/"invalid" meaning the ' +
       'published bytes do not verify and must not be trusted; specText is cut at 4000 chars, use madb_get_spec for the full text). ' +
-      'Before claiming any result, run madb_check_bounty_safety on it. Read-only.',
+      'Before claiming any result, run madb_check_bounty_safety on it. ' +
+      'Top-level count and bounties are v1 ONLY. A separate `v3` section (never merged into the v1 list) reports V3 discovery on this chain: ' +
+      'status "ok" with an explicit scope (chain, core, ids examined, filter, block, limit, truncation) and per-job links plus specHash; ' +
+      'status "unavailable" when this chain has no verified v3 deployment; or status "error" when the v3 read failed — an error is NOT an empty list. ' +
+      'V3 ids are per-core and collide with v1/v2 ids: always match on core_version and the v3 core. V3 spec text is not decoded here; use madb_v3_replay or the pinned open feed and check specHash. Read-only.',
     inputSchema: {
       fromBlock: z.union([z.string(), z.number()]).optional().describe('Start block for the Posted-log scan (default MADB_FROM_BLOCK or 0). Use the core deploy block on public RPCs.'),
       limit: z.number().int().positive().max(500).optional().describe('Max results (default 50), newest first.'),
@@ -132,14 +137,17 @@ export function createServer(cfg: ServerConfig) {
     },
     annotations: { readOnlyHint: true },
   }, wrap(async ({ fromBlock, limit, includeSpecs }) => {
-    const list = await rt.client().listOpenBounties({ fromBlock: fromBlock !== undefined ? BigInt(fromBlock) : cfg.fromBlock });
+    const [list, v3] = await Promise.all([
+      rt.client().listOpenBounties({ fromBlock: fromBlock !== undefined ? BigInt(fromBlock) : cfg.fromBlock }),
+      discoverV3Open(env, limit ?? 50),
+    ]);
     const out = await Promise.all(list.reverse().slice(0, limit ?? 50).map(async (b) => ({
       id: b.id, core_version: 'v1' as const, agent: b.agent, verifier: b.verifier, rewardUsdc: formatUsdc(b.reward), depositUsdc: formatUsdc(b.deposit),
       workWindow: b.workWindow, reviewWindow: b.reviewWindow, openUntil: b.openUntil, rejectMode: b.rejectMode,
       claimAuthorizer: b.claimAuthorizer, specHash: b.specHash, encKey: b.encKey, verifierIsAgent: b.agent === b.verifier,
       ...(includeSpecs ? await specFields(b.id) : {}),
     })));
-    return { count: out.length, bounties: out };
+    return { count: out.length, bounties: out, v3 };
   }));
 
   /** Per-bounty spec decode for list/get; never throws. */

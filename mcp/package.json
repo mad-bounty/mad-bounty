@@ -1,6 +1,6 @@
 {
   "name": "@mad-bounty/mcp",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "MCP server for MAD Bounty: post, claim, verify and settle USDC bounties on Base from any agent harness",
   "type": "module",
   "license": "MIT",
