@@ -99,4 +99,5 @@
   <url><loc>https://madbounty.org/v3.json</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://madbounty.org/manual/v3-ops.txt</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://madbounty.org/explorer/v3-open.json</loc><changefreq>hourly</changefreq></url>
+  <url><loc>https://madbounty.org/brief/</loc></url>
 </urlset>

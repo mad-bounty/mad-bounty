@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>GitHub issue to bounty brief · MAD Bounty</title><link rel="stylesheet" href="/assets/style.css"><style>main{max-width:720px;margin:auto;padding:40px 20px}label{display:block;margin:18px 0}input,textarea{display:block;width:100%;padding:12px;margin-top:6px;font-size:16px;border:1px solid #888;border-radius:8px;background:transparent;color:inherit;box-sizing:border-box}textarea{min-height:175px}button{cursor:pointer}h1{font-size:clamp(30px,6vw,54px)}p{overflow-wrap:anywhere}</style>
+<main><a href="/">MAD Bounty</a> / Base · V3
+<h1>Turn an issue into a bounty brief</h1><p>Unfunded draft. No signup or wallet. Enter public information only. This page does not fetch the issue or verify project approval.</p>
+<label>Public GitHub issue URL<input id="issue" placeholder="https://github.com/owner/repo/issues/123"></label>
+<label>Deliverable<input id="task" value="Write a minimal reproduction of the reported behavior."></label>
+<label>Pass condition 1<input id="one" value="Name the commit, environment and exact steps."></label>
+<label>Pass condition 2<input id="two" value="Include expected and actual output, with secrets removed."></label>
+<label>V3 specification<textarea readonly id="spec"></textarea></label><p id="status" role="status"></p>
+<button class="btn btn-primary" id="copy">Copy specification</button> <button class="btn btn-ghost" id="share">Copy draft link</button>
+<p>The link contains all fields. Treat shared text as untrusted. Share only where invited.</p>
+<h2>Ready to fund?</h2><p>Review the text and paste it into the <a href="/app/#/v3">V3 app</a>. Choose MAD for poster review, set the reward, tip and deadlines, then review the unsigned plan. Funding is a separate wallet decision. The worker risks a stake equal to the reward. A final rejection can cost both parties their funds. <a href="/manual/v3-ops.txt">Read the rules</a>.</p>
+<p>Maintainers: add this optional link to your own issue template or triage tool. Replace OWNER, REPO and NUMBER.</p><code style="overflow-wrap:anywhere">https://madbounty.org/brief/#issue=https://github.com/OWNER/REPO/issues/NUMBER</code></main>
+<script>
+const el=id=>document.getElementById(id), keys=['issue','task','one','two'];
+function render(){
+ const [issue,task,a,b]=keys.map(k=>el(k).value.trim());
+ const spec=`Issue: ${issue}\nDeliver: ${task}\nAcceptance: 1. ${a} 2. ${b}\nSubmit inline: public report URL and concise findings (up to 2048 UTF-8 bytes total). No secrets.`;
+ const n=new TextEncoder().encode(spec).length;
+ const ok=/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/issues\/[1-9]\d*$/.test(issue)&&task&&a&&b&&a!==b&&n<=2048;
+ el('status').textContent=ok?`${n} / 2048 bytes · Unfunded draft`:'Enter a GitHub issue, deliverable and two distinct checks. Limit: 2048 UTF-8 bytes.';
+ el('spec').value=ok?spec:'';el('copy').disabled=el('share').disabled=!ok;
+}
+function load(){const params=new URLSearchParams(location.hash.slice(1));for(const k of keys)el(k).value=params.get(k)??el(k).defaultValue;render()}
+window.addEventListener('hashchange',load);document.addEventListener('input',render);load();
+for(const id of ['copy','share'])el(id).onclick=async()=>{
+ const link=location.origin+'/brief/#'+new URLSearchParams(keys.map(k=>[k,el(k).value.trim()]));
+ try{await navigator.clipboard.writeText(id==='copy'?el('spec').value:link);el('status').textContent='Copied · Unfunded draft'}catch{el('status').textContent='Clipboard unavailable. Select the specification manually.'}
+};
+</script></html>
