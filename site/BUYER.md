@@ -79,6 +79,8 @@ For unsigned MAD decisions keep poster `from` and `acknowledgePublic:true`; repl
 - **Pass:** `action:"review"`, `accepted:true`, feedback explaining the reproduced checks. `accepted:false` rejects; it does not request fixes. Only the poster can `reverse` during 24h rejection cooling. A reversal settles as `ReversedAccepted`. After cooling anyone can call `finalizeReject`; time alone does not settle. Final rejection sinks reward and stake, not a refund.
 - **Fixable:** `action:"revise"`, omit `accepted`, name the gap and retest, e.g. “Add B with calculation and verdict; resubmit both rows.” Use current round 0–2, not the next one. Revision resets work time; track the new deadline and recheck the whole submission. Round 3 permits review only. On expiry, missing first work refunds R and sinks D; missing revised work sinks both.
 
+On a successful core `RevisionRequested`, match the job and poster. The event pairs the **next round** with the **previous submission’s evidence hash** and gives the new work deadline. For example, revising round 0 emits round 1 with the round 0 hash. Wait for the same job’s `Submitted` from the worker in round 1, recompute its evidence hash from that delivery and round, and use the matching new hash for review. Never reuse the old hash.
+
 Review or revise only under review through the deadline inclusive; mined time controls. Leave margin. After a structurally valid submission and poster silence, anyone can plan `expireReview` strictly after expiry with current `id`, `round`, `evidenceHash` and no feedback or verdict.
 
 ## Prove outcome and payment separately
