@@ -1,5 +1,7 @@
 # MAD Bounty
 
+Buying work in V3 MAD mode? [Rehearse an unsigned job](https://madbounty.org/BUYER.md), define evidence, request corrections and verify withdrawal. The poster reviews.
+
 Delivery on the v2 core (MCP 3.2.0 and SDK 3.1.0): A hash alone is not delivery. v3 delivery is inline: the exact `body` (1..2048 UTF-8 bytes) or a typed `ref`/`encRef` plus `artifactDigest`; a VerifiedRule claim needs the same exact bytes checked against `ruleCommitment` before staking.
 - Post the exact UTF-8 spec after MADBSPEC1. Specify the evidence format, review deadline and a delivery channel before claiming.
 - madb_v2_submit: pass id and manifest (a nonempty public JSON object encoded as a string, up to 16384 UTF-8 bytes). Include id, round and all rubric fields. The tool appends MADBEVID1 and the exact manifest to the call.
